@@ -92,7 +92,7 @@ if type(_G["OpenAllBags"]) == "function" then
 end
 
 -- Ear links in chat: hovering shows the ear's tooltip (ChatFrameMixin fires these
--- through EventRegistry), and clicking opens the pouch on it.
+-- through EventRegistry), and clicking opens the pouch on it, or shares it.
 local showingLink = false -- so leaving another addon's or Blizzard's link leaves its tooltip alone
 
 local function findEar(guid, at)
@@ -131,7 +131,9 @@ EventRegistry:RegisterCallback(
 	"SetItemRef",
 	Errors.Wrap("ear link", function(_, link)
 		local guid, at = Chat.ParseEarLink(link)
-		if guid and at and not ns.EarsTab.Focus(guid, at) then
+		if not guid or not at or ns.Share.Click(findEar(guid, at)) then
+			return
+		elseif not ns.EarsTab.Focus(guid, at) then
 			Chat.Print("That ear is no longer in your pouch.")
 		end
 	end),

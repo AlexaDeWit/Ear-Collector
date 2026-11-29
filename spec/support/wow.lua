@@ -62,6 +62,9 @@ function wow.reset(overrides)
 		settingsOpenedTo = nil, -- category ID the Settings screen was opened on
 		sounds = {}, -- PlaySound calls
 		printed = {},
+		modified = {}, -- modified-click actions held, e.g. CHATLINK = true for shift
+		chatOpen = false, -- the chat box is open for typing
+		chatText = "", -- what's typed in it
 	}
 	for k, v in pairs(overrides or {}) do
 		state[k] = v

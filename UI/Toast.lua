@@ -230,6 +230,9 @@ local function build()
 		"OnClick",
 		Errors.Wrap("toast", function(_, button)
 			local ear, death = toast.ear, toast.death
+			if button == "LeftButton" and ns.Share.Click(ear) then
+				return -- shared: the pop-up stays until it fades
+			end
 			release(toast)
 			if button == "RightButton" then
 				return

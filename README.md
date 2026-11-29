@@ -15,7 +15,8 @@ dropped in Diablo II.
 - Each ear shows the victim's race and a grade for how hard-won the kill was.
   Ears go in an Ear Pouch, with a Ledger of totals and a list of Rivals.
 - Everything stays on your screen. Ear Collector never posts to chat or sends
-  anything other players can see.
+  anything other players can see. If you turn on sharing, it puts an ear in
+  your chat box for you to send yourself.
 
 Ear Collector is heavily AI-authored. See [How it's made](#how-its-made).
 
@@ -36,6 +37,17 @@ shared by all your characters.
 Open the pouch with `/ears`, your bags, the minimap addon drawer, a key binding
 (Key Bindings > AddOns), or by clicking an ear's name in chat. Escape closes it.
 The options are in Options > AddOns > Ear Collector.
+
+To show off an ear, turn on "Shift-click an ear to share it" in the options.
+Then, with your chat box open, shift-click an ear in the pouch, its chat line or
+its pop-up, as you would link an item. Your chat box gets a line like this, which
+players without the addon can read too:
+
+```
+[Grimbash's Ear] (Legendary). Level 60 Orc Warrior, Tarren Mill on Nov 18.
+```
+
+Nothing is sent until you press Enter.
 
 The small coloured buttons at the top left of the Ears tab hide or show each
 grade. Click the grey one to put away your Poor ears; they stay saved and still

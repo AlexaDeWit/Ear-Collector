@@ -180,6 +180,16 @@ TooltipDataProcessor = {}
 ---@param func fun(tooltip: table, tooltipData: table)
 function TooltipDataProcessor.AddTooltipPostCall(tooltipType, func) end
 
+--- Chat box helpers. Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua.
+ChatFrameUtil = {}
+
+--- Insert `text` at the cursor of the open chat box (or a focused macro or
+--- community chat box). False when none is open.
+--- Blizzard_ChatFrameBase/Mainline/ChatFrameUtilOverrides.lua.
+---@param text string
+---@return boolean inserted
+function ChatFrameUtil.InsertLink(text) end
+
 --- Tooltip helpers. Blizzard_SharedXMLGame/Tooltip/TooltipUtil.lua.
 TooltipUtil = {}
 
