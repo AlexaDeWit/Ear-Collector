@@ -66,7 +66,8 @@ local function squares(n, colour)
 end
 
 --- An ear's tooltip, as lines: { text, r, g, b } or { left, right, r, g, b, lr?, lg?, lb? }.
---- Under who they were, set apart by blank lines, what counted; the story closes it.
+--- Under who they were, set apart by blank lines, what counted; the story closes
+--- it, then how to share it when sharing is on.
 ---@param ear table
 ---@return table[]
 function EarsTab.TooltipLines(ear)
@@ -128,6 +129,9 @@ function EarsTab.TooltipLines(ear)
 	if story then
 		add(('"%s"'):format(story), GOLD)
 	end
+	if ns.Share.On() then
+		add(ns.Share.HINT, GREY)
+	end
 	return lines
 end
 
@@ -183,6 +187,12 @@ local function newSlot(parent, index)
 	slot.count = slot:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
 	slot.count:SetPoint("BOTTOMRIGHT", -3, 3)
 
+	slot:SetScript(
+		"OnClick",
+		Errors.Wrap("pouch share", function()
+			ns.Share.Click(slot.ear)
+		end)
+	)
 	slot:SetScript("OnEnter", Errors.Wrap("pouch tooltip", showTooltip))
 	slot:SetScript("OnLeave", Errors.Wrap("pouch tooltip", hideTooltip))
 	return slot

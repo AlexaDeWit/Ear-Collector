@@ -166,6 +166,23 @@ This needs "Your deaths" to work, and enemy nameplates on (press V).
 5. If none of this happens for someone you know you owe, run `/ears debug`, look
    at them, and send the log.
 
+## Sharing
+
+1. In Options > AddOns > Ear Collector, turn on "Shift-click an ear to share
+   it". Hovering an ear now ends its tooltip with "Shift-click to put it in
+   chat".
+2. Press Enter to open your chat box, then shift-click an ear in the pouch. The
+   chat box gets a line like `[Grimbash's Ear] (Legendary). Level 60 Orc
+   Warrior, Tarren Mill on Nov 18.` and nothing is sent. Press Escape to clear
+   it.
+3. Do the same with an ear's name in its chat line, and with its pop-up. The
+   pop-up stays up.
+4. With the chat box closed, a shift-click does what a click does: nothing in
+   the pouch, and the pouch opens from a chat line or a pop-up.
+5. Send one in a party or guild chat with someone who doesn't have the addon,
+   and ask what they see. It should read exactly as it did in your chat box.
+   If the brackets or the line come out differently, send a screenshot.
+
 ## The pouch
 
 1. `/ears` opens the pouch with a bag-opening sound, and its close button and

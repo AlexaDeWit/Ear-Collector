@@ -190,7 +190,16 @@ addons such as Details read them instead of a combat log.
   `(owner, link, text, button, frame)`. Hovering any link fires
   `"ChatFrame.OnHyperlinkEnter"` with `(owner, chatFrame, link, text, ...)`, and
   leaving it `"ChatFrame.OnHyperlinkLeave"` with `(owner, chatFrame)`
-  (`ChatFrameMixin`, `Blizzard_ChatFrameBase/Shared/ChatFrame.lua`).
+  (`ChatFrameMixin`, `Blizzard_ChatFrameBase/Shared/ChatFrame.lua`). A
+  modified click (shift) on an addon link goes the same way, and Blizzard does
+  nothing more with it (`LinkUtil.ProcessLink` reports it handled), so the
+  addon checks `IsModifiedClick("CHATLINK")` itself.
+- **The chat box.** `ChatFrameUtil.InsertLink(text)` inserts at the cursor of
+  the open chat box, or of a focused macro or community chat box, and returns
+  false when none is open (`Blizzard_ChatFrameBase/Mainline/ChatFrameUtilOverrides.lua`).
+  Shift-clicking an item in your bags does the same. `ChatFrameUtil.OpenChat`
+  would open a closed box, but it sets the chat system's globals, which an
+  addon would taint, so Ear Collector doesn't call it.
 - **Escape.** The Escape binding runs `ToggleGameMenu` (`Blizzard_GameMenuEsc`),
   which offers the key to handlers in `GameMenuEscPriority` order: dialogs,
   menus, casting (`SpellStopCasting`), the game menu and settings, Blizzard's

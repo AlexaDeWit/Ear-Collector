@@ -27,8 +27,7 @@ function LedgerTab.ClassStyle(entry)
 	if entry.class == "UNKNOWN" then
 		return "Unknown", UNKNOWN_GREY
 	end
-	local name = entry.name or LOCALIZED_CLASS_NAMES_MALE[entry.class] or entry.class
-	return name, ns.Chat.ClassHex(entry.class) or UNKNOWN_GREY
+	return ns.Chat.LocalClassName(entry.class, entry.name), ns.Chat.ClassHex(entry.class) or UNKNOWN_GREY
 end
 
 --- The grade legend: "Poor 1  Common 4 ..." in grade colours, grades you have only.

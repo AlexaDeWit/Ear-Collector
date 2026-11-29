@@ -406,6 +406,21 @@ return function(state, frames)
 		state.printed[#state.printed + 1] = table.concat(parts, " ")
 	end
 	_G.date = os.date
+	-- Returns whether the modifier keys bound to `action` (e.g. "CHATLINK") are held.
+	_G.IsModifiedClick = function(action)
+		return state.modified[action] == true
+	end
+	-- Blizzard_ChatFrameBase: InsertLink adds `text` to the open chat box and
+	-- returns true, or returns false when none is open.
+	_G.ChatFrameUtil = {
+		InsertLink = function(text)
+			if not state.chatOpen then
+				return false
+			end
+			state.chatText = state.chatText .. text
+			return true
+		end,
+	}
 	_G.SlashCmdList = {}
 	_G.SLASH_EARCOLLECTOR1, _G.SLASH_EARCOLLECTOR2 = nil, nil
 	_G.EarCollectorDB = nil

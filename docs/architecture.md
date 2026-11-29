@@ -26,6 +26,7 @@ to the game stays thin.
 | `UI/EarsTab.lua`, `UI/LedgerTab.lua`, `UI/RivalsTab.lua` | The pouch's three tabs |
 | `UI/GradeFilter.lua` | The Ears tab's grade buttons, which hide or show each grade |
 | `UI/Toast.lua` | The pop-up when you collect an ear |
+| `UI/Share.lua` | Shift-click an ear to put a line about it in your chat box |
 | `UI/Options.lua` | The page in Options > AddOns |
 | `UI/Access.lua` | Ways to open the pouch: drawer, key binding, bags, chat links |
 | `UI/Chat.lua`, `UI/Slash.lua` | Chat lines, ear links, and the `/ears` commands |
@@ -370,6 +371,14 @@ Chat lines go to your own chat window through `print`, and pop-ups and sounds
 play only on your client. The addon never calls `SendChatMessage`,
 `C_ChatInfo.SendAddonMessage`, `DoEmote` or anything else other players could
 see or hear, so it can't break anyone's immersion on a roleplaying realm.
+
+Sharing (`UI/Share.lua`) is off unless the player turns it on. Then a shift-click
+on an ear puts a line about it in the open chat box, through Blizzard's
+`ChatFrameUtil.InsertLink`, as linking an item does, and the player decides
+whether to send it. The line is plain text, with the ear's name and grade as
+its chat line has them and who, where and when as its tooltip has them, so
+players without the addon can read it. The addon's own links, colours and
+icons never go in: they mean nothing to anyone else.
 
 ## The debug log
 

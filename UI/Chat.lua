@@ -151,13 +151,20 @@ function Chat.RGB(hex)
 	return tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, tonumber(hex:sub(7, 8), 16) / 255
 end
 
+--- A class's localized name, or nil when the class is unknown.
+---@param class string? English token, e.g. "WARRIOR"
+---@param className string? the localized name, when known
+---@return string|nil
+function Chat.LocalClassName(class, className)
+	return className or (class and LOCALIZED_CLASS_NAMES_MALE[class]) or class
+end
+
 --- A class's localized name in its class colour.
 ---@param class string? English token, e.g. "WARRIOR"
 ---@param className string? the localized name, when known
 ---@return string
 function Chat.ClassName(class, className)
-	local name = className or (class and LOCALIZED_CLASS_NAMES_MALE[class]) or class or "Unknown class"
-	return Chat.InClassColour(name, class)
+	return Chat.InClassColour(Chat.LocalClassName(class, className) or "Unknown class", class)
 end
 
 --- The ear an ear link points at.
