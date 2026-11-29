@@ -24,7 +24,7 @@ Database.DEFAULT_SETTINGS = {
 	toastSound = true, -- and play a loot sound with it
 	toastMinQuality = 0, -- the lowest grade that gets a pop-up
 	grudgeSound = true, -- the raid warning sound when an old grudge shows up (Detectors/Grudges.lua)
-	shareInChat = false, -- shift-click an ear to put a line about it in your chat box (UI/Share.lua)
+	shareInChat = true, -- shift-click an ear to put a line about it in your chat box (UI/Share.lua)
 }
 
 Database.DEBUG_LOG_SIZE = 300

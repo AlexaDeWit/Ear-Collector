@@ -1,6 +1,6 @@
--- Sharing an ear: with the setting on, shift-clicking an ear (in the pouch, a
--- chat line or a pop-up) puts a line about it in your open chat box, as linking
--- an item does. Nothing is sent until you press Enter. Other players see plain
+-- Sharing an ear: shift-clicking an ear (in the pouch, a chat line or a pop-up)
+-- puts a line about it in your open chat box, as linking an item does. Nothing
+-- is sent until you press Enter, so it's on unless the player turns it off. Other players see plain
 -- text, since the server lets only the game's own links and colours through.
 local _, ns = ...
 

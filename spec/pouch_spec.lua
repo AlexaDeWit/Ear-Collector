@@ -247,10 +247,11 @@ describe("Ear Pouch", function()
 				"Killing blow: you",
 				"You were level 60",
 				os.date("%b %d, %Y %H:%M", ns.db.ears[1].at),
+				ns.Share.HINT,
 			}, lines)
 		end)
 
-		it("lists what counted, with a sign and squares for each, and closes with the story", function()
+		it("lists what counted, with a sign and squares for each, then the story and how to share", function()
 			wow.state().players[GRIMBASH].level = 63 -- orange to you: raised a grade
 			wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
 			local ear = ns.db.ears[1]
@@ -264,7 +265,8 @@ describe("Ear Pouch", function()
 				table.concat({ square:format("26:255:26"), square:format("26:255:26"), square:format("74:77:84") }, " "),
 				reason.right
 			)
-			assert.are.equal('"They outlevelled me, and it didn\'t save them."', lines[#lines].text)
+			assert.are.equal('"They outlevelled me, and it didn\'t save them."', lines[#lines - 1].text)
+			assert.are.equal(ns.Share.HINT, lines[#lines].text)
 		end)
 
 		it("names group killers, assists, camping and unknown levels", function()

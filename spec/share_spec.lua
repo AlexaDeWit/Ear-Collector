@@ -56,10 +56,11 @@ describe("sharing an ear", function()
 		assert.are.equal(line(ear), wow.state().chatText)
 	end)
 
-	it("is off until you turn it on, and then a shift-click does what a click does", function()
-		assert.is_false(ns.db.settings.shareInChat)
+	it("is on until you turn it off, and then a shift-click does what a click does", function()
+		assert.is_true(ns.db.settings.shareInChat)
 		local ear = collect()
-		wow.state().chatOpen, wow.state().modified.CHATLINK = true, true
+		ready()
+		ns.db.settings.shareInChat = false
 		wow.clickLink(link(ear))
 		assert.are.equal("", wow.state().chatText)
 		assert.is_true(ns.Pouch.IsShown())
@@ -92,9 +93,9 @@ describe("sharing an ear", function()
 			local lines = ns.EarsTab.TooltipLines(ear)
 			return lines[#lines].text
 		end
-		assert.are_not.equal(Share.HINT, last())
-		ns.db.settings.shareInChat = true
 		assert.are.equal(Share.HINT, last())
+		ns.db.settings.shareInChat = false
+		assert.are_not.equal(Share.HINT, last())
 	end)
 
 	describe("the line", function()

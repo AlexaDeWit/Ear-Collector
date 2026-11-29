@@ -57,7 +57,8 @@ These bind everyone, human or agent. The mechanisms behind them are in
   a reason, and a bound on every saved log.
 - **Nothing leaves the player's screen.** Ear Collector never sends chat,
   emotes, whispers or addon messages. Any sharing feature needs the
-  maintainer's agreement and must be opt-in.
+  maintainer's agreement, and only the player's own action sends anything:
+  shift-clicking an ear fills their open chat box, and they press Enter.
 - **Saved data changes in place.** `ns.db`'s fields are the saved tables, so
   modify them rather than reassign them.
 - **Every release loads every earlier save, and leaves a newer one intact.**
