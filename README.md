@@ -80,8 +80,9 @@ Common, Uncommon, Rare, Epic and Legendary. Each of these counts for or against:
   unless they were lower than you and smaller, or you had them outnumbered.
 - **Whether they fought back:** picking off a smaller, lower player who never
   hit you counts against you.
-- **Your part:** your healing and shields, your side's interrupts and dispels,
-  and group members who fell.
+- **Your part:** your healing and shields, your interrupts and dispels, and
+  group members who fell. An assist where you took little damage and healed
+  little counts against you.
 - **Their level:** every level above you counts for you, and every level below
   against, most of all for orange and red, or green.
 - **Revenge:** each time they've killed you since you last killed them. Three
@@ -93,7 +94,8 @@ The fight is read from the game's damage meter, which addons can only see once
 combat ends. So an ear taken in a fight waits quietly, with nothing to distract
 you mid-fight, and once combat ends, chat and the pop-up show it graded. With no record
 of the fight, the grade follows the victim's level colour. Grey victims, who give
-no honor, are Poor unless revenge raises them.
+no honor, are Poor unless revenge raises them. When your group makes a kill
+without you, it's Common, unless revenge raises it.
 
 Hover an ear to see why it has its grade: each reason with a + or -, and
 squares for how much it counted. When the kill has a story worth telling, a

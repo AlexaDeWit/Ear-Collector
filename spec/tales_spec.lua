@@ -126,7 +126,7 @@ describe("the kill in your own words", function()
 			}, {
 				story({ level = 2 }, fought({ allies = 3 })),
 				story({ level = 2 }, fought({ allies = 5 })),
-				story({ level = 2 }, fought({ taken = 0, sideTaken = 0, size = 0.9 })),
+				story({ level = 2, gap = -1 }, fought({ taken = 0, sideTaken = 0, size = 0.9 })),
 				story({ level = 2, earlier = 2 }, fought({})),
 			})
 		end)
@@ -165,7 +165,7 @@ describe("the kill in your own words", function()
 		it("tells the numbers with no damage taken as one", function()
 			assert.are.equal(
 				"We had the numbers, and they never laid a finger on any of us.",
-				story({ level = 2 }, fought({ allies = 3, taken = 0, sideTaken = 0, size = 0.9 }))
+				story({ level = 2, gap = -1 }, fought({ allies = 3, taken = 0, sideTaken = 0, size = 0.9 }))
 			)
 		end)
 

@@ -50,7 +50,8 @@ end
 local CURRENT = "current" -- the meter's own fight in progress or just ended, not a listed session
 
 -- One meter view of a fight: your amount, everyone else's, how many sources
--- had one, and the enemy players among them. Nil when it can't be read.
+-- had one, the enemy players among them, and how many sources hid who they
+-- were. Nil when it can't be read.
 local function view(sessionID, kind)
 	local meter, types = C_DamageMeter, Enum.DamageMeterSessionType
 	local session
@@ -63,7 +64,7 @@ local function view(sessionID, kind)
 	if not Readable(sources) or type(sources) ~= "table" then
 		return nil
 	end
-	local out = { you = 0, others = 0, count = 0, othersCount = 0, players = {} }
+	local out = { you = 0, others = 0, count = 0, othersCount = 0, players = {}, hidden = 0 }
 	for _, source in ipairs(sources) do
 		local amount = Readable(source) and type(source) == "table" and number(source.totalAmount)
 		if amount and amount > 0 then
@@ -75,7 +76,9 @@ local function view(sessionID, kind)
 				out.others, out.othersCount = out.others + amount, out.othersCount + 1
 			end
 			local guid = source.sourceGUID
-			if Readable(guid) and type(guid) == "string" and guid:find("^Player%-") then
+			if not Readable(guid) then
+				out.hidden = out.hidden + 1
+			elseif type(guid) == "string" and guid:find("^Player%-") then
 				out.players[guid] = amount
 			end
 		end
@@ -95,8 +98,10 @@ end
 ---@return EarCollector.FightFacts
 function FightFacts.Read(entry)
 	local meter, types = C_DamageMeter, Enum.DamageMeterType
-	if not entry.fight or not meter or not types then
-		return { read = false, missing = "no fight" }
+	if not meter or not types then
+		return { read = false, missing = "meter unavailable" }
+	elseif not entry.fight then
+		return { read = false, missing = "no fight", absent = true }
 	elseif Context.InCombat() then
 		return { read = false, missing = "in combat" }
 	end
@@ -104,25 +109,28 @@ function FightFacts.Read(entry)
 	if not Readable(available) or available ~= true then
 		return { read = false, missing = "meter unavailable" }
 	end
-	local id = DamageMeter.SessionOf(entry.fight)
-	if not id then
-		-- In a brawl that comes and goes, the meter can keep one session across
-		-- several of your fights. Its current fight serves, if the victim is in it
-		-- (or the meter hides who everyone is).
-		local current = view(CURRENT, types.EnemyDamageTaken)
-		local players = current and current.count > 0 and current.players
-		id = players and (players[entry.ear.guid] or next(players) == nil) and CURRENT or nil
+	-- A fight grades the ear only if the victim is in it, as best the meter can
+	-- tell: a source that hides who it is might be them. In a brawl that comes
+	-- and goes, the meter can keep one session across several of your fights, so
+	-- its current fight serves when yours doesn't have the victim.
+	local id, others
+	for _, candidate in ipairs({ DamageMeter.SessionOf(entry.fight) or false, CURRENT }) do
+		local hit = candidate and view(candidate, types.EnemyDamageTaken)
+		if hit and hit.count > 0 then
+			if hit.players[entry.ear.guid] or hit.hidden > 0 then
+				id = candidate
+				break
+			end
+			others = true -- your side fought someone, but not the victim
+		end
 	end
 	if not id then
-		return { read = false, missing = "no session" }
+		return others and { read = false, missing = "not in your fight", absent = true }
+			or { read = false, missing = "no session" }
 	end
 	local enemies, taken = view(id, types.EnemyDamageTaken), view(id, types.DamageTaken)
 	local done, healing, absorbs = view(id, types.DamageDone), view(id, types.HealingDone), view(id, types.Absorbs)
 	local deaths = view(id, types.Deaths)
-	local recorded = (enemies and enemies.count or 0) + (taken and taken.count or 0) + (healing and healing.count or 0)
-	if recorded == 0 then
-		return { read = false, missing = "nothing recorded" }
-	end
 	local facts = { read = true, secs = entry.secs }
 	local count = 0
 	for _ in pairs(enemies and enemies.players or {}) do
@@ -142,9 +150,6 @@ function FightFacts.Read(entry)
 	facts.size = entry.health and health and health > 0 and entry.health / health or nil
 	local interrupts, dispels = view(id, types.Interrupts), view(id, types.Dispels)
 	facts.disrupts = sum(interrupts, dispels, "you")
-	if facts.disrupts then
-		facts.disrupts = facts.disrupts + sum(interrupts, dispels, "others")
-	end
 	facts.allyDeaths = deaths and deaths.othersCount
 	facts.died = deaths and deaths.you > 0
 	return facts

@@ -82,7 +82,7 @@ describe("Appraisal", function()
 		it("ganking a lower player who never fought back is Common", function()
 			local result = Appraisal.Appraise(
 				{ level = GREEN },
-				fight({ enemies = 1, allies = 1, secs = 3, taken = 0, sideTaken = 0 })
+				fight({ enemies = 1, allies = 1, secs = 3, taken = 0, sideTaken = 0, size = 0.8 })
 			)
 			assert.are.equal(1, result.quality)
 			assert.are.same({ "green", "oneSided" }, result.why)
@@ -116,9 +116,16 @@ describe("Appraisal", function()
 			assert.is_nil(Appraisal.Appraise({ level = RED }, withSize(0.8)).points.oneSided)
 		end)
 
-		it("still count against you on a smaller, lower foe", function()
-			assert.are.equal(-6, Appraisal.Appraise({ level = YELLOW }, withSize(0.8)).points.oneSided)
-			assert.are.equal(-6, Appraisal.Appraise({ level = GREEN }, fight(burst)).points.oneSided)
+		it("still count against you on a foe known to be smaller and lower", function()
+			assert.are.equal(-6, Appraisal.Appraise({ level = YELLOW, gap = -1 }, withSize(0.8)).points.oneSided)
+			assert.are.equal(-6, Appraisal.Appraise({ level = GREEN }, withSize(0.8)).points.oneSided)
+		end)
+
+		it("never count against you when their health is unknown, or they're not below you", function()
+			assert.are.same({ burst = 4 }, Appraisal.Appraise({ level = YELLOW }, fight(burst)).points)
+			assert.is_nil(Appraisal.Appraise({ level = GREEN }, fight(burst)).points.oneSided)
+			assert.is_nil(Appraisal.Appraise({ level = YELLOW, gap = 0 }, withSize(0.8)).points.oneSided)
+			assert.is_nil(Appraisal.Appraise({ level = YELLOW, gap = 2 }, withSize(0.8)).points.oneSided)
 		end)
 	end)
 
@@ -231,7 +238,8 @@ describe("Appraisal", function()
 
 		it("lose a little only when the meter shows you did little", function()
 			local little = Appraisal.Appraise({ level = YELLOW, assist = true }, fight({ taken = 0.1, healed = 0.1 }))
-			assert.are.equal(-4, little.points.assist)
+			assert.are.equal(-6, little.points.assist)
+			assert.are.equal(1, little.quality) -- an even-level scratch is Common
 			local healer = Appraisal.Appraise({ level = YELLOW, assist = true }, fight({ taken = 0.1, healed = 0.6 }))
 			assert.is_nil(healer.points.assist)
 			local fighter = Appraisal.Appraise({ level = YELLOW, assist = true }, fight({ taken = 0.6 }))
@@ -239,6 +247,38 @@ describe("Appraisal", function()
 			-- With no damage figure, "took little damage" would be a guess.
 			local unknown = Appraisal.Appraise({ level = YELLOW, assist = true }, fight({ taken = false }))
 			assert.is_nil(unknown.points.assist)
+		end)
+
+		it("don't also lose points because the victim never hit your side", function()
+			local facts = fight({ secs = 20, taken = 0, sideTaken = 0, size = 0.8 })
+			local result = Appraisal.Appraise({ level = GREEN, assist = true }, facts)
+			assert.are.same({ "green", "assist" }, result.why)
+		end)
+	end)
+
+	describe("your group's kill made without you", function()
+		local absent = { read = false, absent = true }
+
+		it("is Common whatever their level, with the rule that set it", function()
+			for _, level in ipairs({ YELLOW, ORANGE, RED }) do
+				local result = Appraisal.Appraise({ level = level, group = true }, absent)
+				assert.are.equal(1, result.quality)
+				assert.are.equal("absent", result.rule)
+			end
+		end)
+
+		it("is raised only by revenge, and Vengeance and grey victims keep their rules", function()
+			assert.are.equal(2, Appraisal.Appraise({ level = RED, group = true, debt = 1 }, absent).quality)
+			assert.are.equal(3, Appraisal.Appraise({ level = YELLOW, group = true, debt = 2 }, absent).quality)
+			assert.are.equal("vengeance", Appraisal.Appraise({ level = YELLOW, group = true, debt = 3 }, absent).rule)
+			assert.are.equal("grey", Appraisal.Appraise({ level = GREY, group = true }, absent).rule)
+		end)
+
+		it("needs your group's killing blow and a sign you weren't in the fight", function()
+			assert.is_nil(Appraisal.Appraise({ level = RED }, absent).rule) -- your own blow
+			assert.is_nil(Appraisal.Appraise({ level = RED, assist = true }, absent).rule)
+			assert.is_nil(Appraisal.Appraise({ level = RED, group = true }, { read = false }).rule) -- no sign either way
+			assert.are.equal(4, Appraisal.Appraise({ level = RED, group = true }).quality) -- before the fight is read
 		end)
 	end)
 

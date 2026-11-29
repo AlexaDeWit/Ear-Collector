@@ -10,6 +10,7 @@ local FightSummary = {}
 ns.FightSummary = FightSummary
 
 FightSummary.SHOWN = 6 -- reason lines before the rest share one line
+FightSummary.ABSENT = "Your group's kill: you weren't in the fight"
 FightSummary.NEAR = 3 -- points from the next grade that make an ear "just short" of it
 
 local function deaths(ear, fight)
@@ -56,8 +57,8 @@ function FightSummary.Lines(ear)
 		end
 		overflow(false)
 		return out
-	elseif fight.rule == "grey" then
-		add("Grey to you: no honor", "note")
+	elseif fight.rule == "grey" or fight.rule == "absent" then
+		add(fight.rule == "grey" and "Grey to you: no honor" or FightSummary.ABSENT, "note")
 		for _, r in ipairs(list) do
 			if r.key == "revenge" then
 				add(r.line, "up", r.strength)
@@ -92,8 +93,9 @@ function FightSummary.Short(ear)
 	elseif fight.rule == "vengeance" then
 		return ("Avenged %d deaths"):format(deaths(ear, fight))
 	end
+	local fixed = fight.rule == "grey" or fight.rule == "absent"
 	for _, r in ipairs(Reasons.List(fight, ear)) do
-		if fight.rule ~= "grey" or r.key == "revenge" then
+		if not fixed or r.key == "revenge" then
 			return r.line
 		end
 	end

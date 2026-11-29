@@ -57,7 +57,8 @@ describe("loot toast", function()
 
 	it("names a groupmate's killing blow, and marks assists", function()
 		wow.fireEvent("PARTY_KILL", GROUPMATE, GRIMBASH)
-		assert.are.equal("Uncommon · Level 60 Orc Warrior · Killing blow: Brakka", Toast.Active()[1].detail:GetText())
+		-- You weren't in the fight, so it's Common (spec/fight_facts_spec.lua).
+		assert.are.equal("Common · Level 60 Orc Warrior · Killing blow: Brakka", Toast.Active()[1].detail:GetText())
 
 		wow.fireEvent("PLAYER_ENTERING_WORLD", false, false)
 		wow.advance(30) -- a later fight, so this credit isn't the group kill's
