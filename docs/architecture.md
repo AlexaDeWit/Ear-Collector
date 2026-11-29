@@ -12,6 +12,8 @@ to the game stays thin.
 | Path | Role |
 |---|---|
 | `Core/Init.lua` | Namespace, version, grade colours |
+| `Locales/enUS.lua` | Every word the player reads, and the grammar that builds lines from them |
+| `Core/Locale.lua` | Picks the player's language (`ns.L`), falling back to English word by word |
 | `Core/Errors.lua` | Error containment |
 | `Core/Events.lua` | The `ns.On(event, fn)` dispatcher |
 | `Core/Database.lua` | Saved data: migration steps and repair on load, the `ns.db` view |
@@ -30,14 +32,15 @@ to the game stays thin.
 | `UI/Options.lua` | The page in Options > AddOns |
 | `UI/Access.lua` | Ways to open the pouch: drawer, key binding, bags, chat links |
 | `UI/Chat.lua`, `UI/Slash.lua` | Chat lines, ear links, and the `/ears` commands |
-| `UI/Reasons.lua` | Each reason for a grade in words: its tooltip line and its part in the story |
+| `UI/Reasons.lua` | Which reason line each band of a grade gets, from the facts it saved |
 | `UI/FightSummary.lua` | The lines under an ear's grade, and the pop-up's reason |
 | `UI/Tales.lua` | The gold line: the kill in the player's own words |
 | `UI/Art.lua` | Race to ear-texture mapping |
 | `Bindings.xml` | The "Toggle Ear Pouch" key binding |
 | `Media/Ears/` | Ear textures, painted by `art/paint_ears.py` ([art.md](art.md)) |
 
-The TOC loads `Core` first, then the UI helpers the detectors call, then the
+The TOC loads `Core/Init.lua`, the language files and `Core/Locale.lua` first,
+then the rest of `Core`, then the UI helpers the detectors call, then the
 detectors, then the windows.
 
 ## From a kill to an ear
@@ -123,7 +126,8 @@ Once the fight is read, its facts join them. `/ears debug` logs the arithmetic.
 Camped repeats are never graded.
 
 **Wording.** `FightSummary` lists the reasons from that saved record, with each
-reason's words from `Reasons`. Under who they were, set apart by blank lines, every reason that
+reason's line from the player's language (`Locales/`, picked by `Reasons`). The
+rules below are for English; a translation keeps their spirit. Under who they were, set apart by blank lines, every reason that
 counted gets a line with + or - and one to three squares for how much, so the
 list accounts for the whole grade, in these terms:
 

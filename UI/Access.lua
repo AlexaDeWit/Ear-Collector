@@ -7,7 +7,7 @@ local Chat, Ears, Errors, Pouch = ns.Chat, ns.Ears, ns.Errors, ns.Pouch
 
 -- Key binding: Bindings.xml shows these strings in Key Bindings > AddOns.
 BINDING_HEADER_EARCOLLECTOR = "Ear Collector"
-BINDING_NAME_EARCOLLECTOR_TOGGLE = "Toggle Ear Pouch"
+BINDING_NAME_EARCOLLECTOR_TOGGLE = ns.L.BINDING_TOGGLE
 
 EarCollector_TogglePouch = Errors.Wrap("key binding", function()
 	Pouch.Toggle()
@@ -31,12 +31,12 @@ EarCollector_OnAddonCompartmentEnter = Errors.Wrap("minimap drawer tooltip", fun
 		GameTooltip:AddLine(Chat.EarCount(#db.ears, Ears.CountAssists(db.ears)), 1, 1, 1)
 		local latest = db.ears[#db.ears]
 		if latest then
-			GameTooltip:AddLine("Latest: " .. Chat.EarName(latest), 1, 1, 1)
+			GameTooltip:AddLine(ns.L.DRAWER_LATEST:format(Chat.EarName(latest)), 1, 1, 1)
 		end
 		local week = Ears.CountSince(db, GetServerTime() - Ears.WEEK)
-		GameTooltip:AddLine(("%d in the last 7 days"):format(week), 0.62, 0.62, 0.62)
+		GameTooltip:AddLine(ns.L.DRAWER_WEEK:format(week), 0.62, 0.62, 0.62)
 	end
-	GameTooltip:AddLine("Click to open your Ear Pouch. Right-click for options.", 0.62, 0.62, 0.62)
+	GameTooltip:AddLine(ns.L.DRAWER_HINT, 0.62, 0.62, 0.62)
 	GameTooltip:Show()
 end)
 
@@ -134,7 +134,7 @@ EventRegistry:RegisterCallback(
 		if not guid or not at or ns.Share.Click(findEar(guid, at)) then
 			return
 		elseif not ns.EarsTab.Focus(guid, at) then
-			Chat.Print("That ear is no longer in your pouch.")
+			Chat.Print(ns.L.EAR_GONE)
 		end
 	end),
 	addonName
@@ -145,9 +145,6 @@ ns.On("PLAYER_LOGIN", function()
 	local db = ns.db
 	if db and not db.ui.welcomed then
 		db.ui.welcomed = true
-		Chat.Print(
-			db.settings.openWithBags and "Your Ear Pouch opens with your bags. Type /ears for commands."
-				or "Type /ears to open your Ear Pouch, and /ears help for commands."
-		)
+		Chat.Print(db.settings.openWithBags and ns.L.WELCOME_BAGS or ns.L.WELCOME)
 	end
 end)

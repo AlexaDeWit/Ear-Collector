@@ -14,79 +14,49 @@ Options.CAMP_MIN, Options.CAMP_MAX = 0, 60 -- minutes
 
 -- Checkboxes by section, in display order. Each `key` is a boolean in
 -- Database.DEFAULT_SETTINGS.
+local L = ns.L
 Options.SECTIONS = {
 	{
-		title = "When you collect an ear",
+		title = L.OPT_SECTION_COLLECT,
 		popup = true, -- the pop-up grade filter and the move button follow the checkboxes
 		checkboxes = {
-			{
-				key = "announce",
-				label = "Chat line for each ear and death",
-				tooltip = "Print a line in your chat window when you collect an ear or an enemy player kills you. "
-					.. "Only you see it. Click an ear's name in it to open the pouch on that ear.",
-			},
-			{
-				key = "toast",
-				label = "Show a pop-up",
-				tooltip = "Show a pop-up with the ear when you collect one. Click it to open the pouch on that ear.",
-			},
-			{
-				key = "toastSound",
-				label = "Play a loot sound",
-				tooltip = "Play a loot sound with the pop-up. Rare and better ears play the epic loot sound.",
-			},
+			{ key = "announce", label = L.OPT_ANNOUNCE, tooltip = L.OPT_ANNOUNCE_TIP },
+			{ key = "toast", label = L.OPT_TOAST, tooltip = L.OPT_TOAST_TIP },
+			{ key = "toastSound", label = L.OPT_TOAST_SOUND, tooltip = L.OPT_TOAST_SOUND_TIP },
 		},
 	},
 	{
-		title = "Grudges",
+		title = L.OPT_SECTION_GRUDGES,
 		checkboxes = {
-			{
-				key = "grudgeSound",
-				label = "Raid warning for an old grudge",
-				tooltip = "Play the raid warning sound when someone who took your ear three times in a row "
-					.. "shows up on a later day. Only you hear it.",
-			},
+			{ key = "grudgeSound", label = L.OPT_GRUDGE_SOUND, tooltip = L.OPT_GRUDGE_SOUND_TIP },
 		},
 	},
 	{
-		title = "Ear Pouch",
+		title = L.POUCH,
 		checkboxes = {
-			{
-				key = "openWithBags",
-				label = "Open with your bags",
-				tooltip = "Open the pouch when you open your bags, and close it with them if they opened it.",
-			},
+			{ key = "openWithBags", label = L.OPT_OPEN_WITH_BAGS, tooltip = L.OPT_OPEN_WITH_BAGS_TIP },
 		},
 	},
 	{
-		title = "What counts",
+		title = L.OPT_SECTION_COUNTS,
 		checkboxes = {
-			{
-				key = "includeFreeForAll",
-				label = "Free-for-all areas",
-				tooltip = "Count kills in free-for-all areas such as Gurubashi Arena.",
-			},
-			{
-				key = "includeBattlefields",
-				label = "Zone-wide battles",
-				tooltip = "Count kills in zones where a zone-wide battle is on. Battlegrounds, arenas and dungeons never count.",
-			},
+			{ key = "includeFreeForAll", label = L.OPT_FREE_FOR_ALL, tooltip = L.OPT_FREE_FOR_ALL_TIP },
+			{ key = "includeBattlefields", label = L.OPT_BATTLEFIELDS, tooltip = L.OPT_BATTLEFIELDS_TIP },
 		},
 		camp = true, -- the camping-window slider goes at the end of this section
 	},
 }
 
 Options.POPUP_FOR = {
-	{ 0, "Every ear" },
-	{ 2, "Uncommon and better" },
-	{ 3, "Rare and better" },
+	{ 0, L.OPT_POPUP_EVERY },
+	{ 2, L.OPT_POPUP_UNCOMMON },
+	{ 3, L.OPT_POPUP_RARE },
 }
-Options.POPUP_FOR_TOOLTIP = "Which ears get a pop-up. A Vengeance ear always does."
-Options.MOVE_TOOLTIP = "Shows a pop-up you can drag. Right-click it when you're done. Close this screen to see it."
+Options.POPUP_FOR_TOOLTIP = L.OPT_POPUP_FOR_TIP
+Options.MOVE_TOOLTIP = L.OPT_MOVE_TIP
 
-Options.CAMP_LABEL = "Repeat kill window"
-Options.CAMP_TOOLTIP = "Killing the same player again within this many minutes adds to that ear's count "
-	.. "instead of dropping a new ear. Each repeat restarts the window. At 0, every kill drops a new ear."
+Options.CAMP_LABEL = L.OPT_CAMP
+Options.CAMP_TOOLTIP = L.OPT_CAMP_TIP
 
 local category ---@type SettingsCategory?
 
@@ -147,7 +117,7 @@ local function minutesLabel(value)
 	if type(value) ~= "number" then
 		return ""
 	end
-	return ("%d min"):format(value)
+	return L.OPT_MINUTES:format(value)
 end
 
 --- Add the Ear Collector category to Blizzard's Settings screen.
@@ -179,14 +149,14 @@ local function register(db)
 				"toastMinQuality",
 				db.settings,
 				"number",
-				"Pop-up for",
+				L.OPT_POPUP_FOR,
 				Database.DEFAULT_SETTINGS.toastMinQuality
 			)
 			Settings.CreateDropdown(new, setting, popupForOptions, Options.POPUP_FOR_TOOLTIP)
 			layout:AddInitializer(
 				CreateSettingsButtonInitializer(
-					"Pop-up position",
-					"Move pop-up",
+					L.OPT_POPUP_POSITION,
+					L.OPT_MOVE_POPUP,
 					Errors.Wrap("options", function()
 						ns.Toast.Move()
 					end),
@@ -219,11 +189,11 @@ end
 ---@return boolean opened
 function Options.Open()
 	if not category then
-		Chat.Print("The options page isn't available. /ears help lists the commands.")
+		Chat.Print(ns.L.OPTIONS_UNAVAILABLE)
 		return false
 	end
 	if ns.Context.InCombat() then
-		Chat.Print("Options can't open during combat. Try again when it ends.")
+		Chat.Print(ns.L.OPTIONS_IN_COMBAT)
 		return false
 	end
 	Settings.OpenToCategory(category:GetID())

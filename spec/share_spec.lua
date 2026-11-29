@@ -31,7 +31,7 @@ describe("sharing an ear", function()
 	end
 
 	local function line(ear)
-		return ("Uncommon [Grimbash's Ear]. Level 60 Orc Warrior, Tarren Mill on %s."):format(ns.Chat.Date(ear.at))
+		return ("Uncommon [Grimbash's Ear]. Level 60 Orc Warrior, Tarren Mill on %s."):format(ns.L.Date(ear.at))
 	end
 
 	it("puts the ear in your open chat box when you shift-click its name in chat, and sends nothing", function()
@@ -78,7 +78,7 @@ describe("sharing an ear", function()
 
 	it("says how to share at the end of the ear's tooltip", function()
 		local lines = ns.EarsTab.TooltipLines(collect())
-		assert.are.equal(Share.HINT, lines[#lines].text)
+		assert.are.equal(ns.L.SHARE_HINT, lines[#lines].text)
 	end)
 
 	describe("for a reader with the addon", function()
@@ -166,9 +166,7 @@ describe("sharing an ear", function()
 				at = now,
 			}
 			assert.are.equal(
-				("Uncommon [Yopert Ton's Ear]. Level ?? Human Rogue, Hillsbrad Foothills on %s."):format(
-					ns.Chat.Date(now)
-				),
+				("Uncommon [Yopert Ton's Ear]. Level ?? Human Rogue, Hillsbrad Foothills on %s."):format(ns.L.Date(now)),
 				Share.Text(ear)
 			)
 		end)
@@ -177,7 +175,7 @@ describe("sharing an ear", function()
 			local at = now - 400 * DAY
 			local ear = { name = "Grimbash", quality = 1, level = 60, race = "Orc", className = "Krieger", at = at }
 			assert.are.equal(
-				("Common [Grimbash's Ear]. Level 60 Orc Krieger on %s."):format(ns.Chat.Date(at, "year")),
+				("Common [Grimbash's Ear]. Level 60 Orc Krieger on %s."):format(ns.L.Date(at, "year")),
 				Share.Text(ear)
 			)
 			assert.matches(", %d%d%d%d%.$", Share.Text(ear))
@@ -185,7 +183,7 @@ describe("sharing an ear", function()
 
 		it("leaves out what wasn't known, and carries no colours or links", function()
 			local text = Share.Text({ name = "Keldrin", quality = 5, at = now })
-			assert.are.equal(("Legendary [Keldrin's Ear]. Level ?? on %s."):format(ns.Chat.Date(now)), text)
+			assert.are.equal(("Legendary [Keldrin's Ear]. Level ?? on %s."):format(ns.L.Date(now)), text)
 			assert.is_nil(text:find("|", 1, true))
 		end)
 	end)

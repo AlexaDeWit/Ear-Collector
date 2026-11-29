@@ -35,7 +35,7 @@ describe("grudges", function()
 	local function grudgePopups()
 		local found = {}
 		for _, toast in ipairs(ns.Toast.Active()) do
-			if (toast.label:GetText() or ""):find(ns.Chat.GRUDGE) then
+			if (toast.label:GetText() or ""):find(ns.L.GRUDGE) then
 				found[#found + 1] = toast
 			end
 		end
@@ -67,7 +67,7 @@ describe("grudges", function()
 			1,
 			wow.printed(
 				("You owe .*Grimbash|r one%%. They took your ear three times in a row, last on %s%%. "):format(
-					ns.Chat.Date(last)
+					ns.L.Date(last)
 				) .. "Their next ear is Legendary%.$"
 			)
 		)
@@ -211,7 +211,7 @@ describe("grudges", function()
 			assert.are.same({
 				"You owe them one: their next ear is Legendary",
 				("Took your ear three times in a row, last on %s"):format(
-					ns.Chat.Date(ns.Deaths.LastFought(ns.db, GRIMBASH))
+					ns.L.Date(ns.Deaths.LastFought(ns.db, GRIMBASH))
 				),
 			}, hover(GRIMBASH))
 		end)

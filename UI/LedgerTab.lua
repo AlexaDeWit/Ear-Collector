@@ -9,7 +9,6 @@ local LedgerTab = {}
 ns.LedgerTab = LedgerTab
 
 LedgerTab.CLASS_ROWS = 9
-LedgerTab.STATS = { "Ears", "Last 7 days", "Assists", "Ears lost" }
 
 local PAD = Pouch.PAD
 local INNER = Pouch.WIDTH - 2 * PAD
@@ -25,7 +24,7 @@ local w = {} -- the tab's widgets
 ---@return string name, string hex "ffRRGGBB"
 function LedgerTab.ClassStyle(entry)
 	if entry.class == "UNKNOWN" then
-		return "Unknown", UNKNOWN_GREY
+		return ns.L.UNKNOWN, UNKNOWN_GREY
 	end
 	return ns.Chat.LocalClassName(entry.class, entry.name), ns.Chat.ClassHex(entry.class) or UNKNOWN_GREY
 end
@@ -57,8 +56,8 @@ local function build(panel)
 	w.content = content
 
 	w.stats = {}
-	local boxWidth = (INNER - 3 * 6) / #LedgerTab.STATS
-	for i, label in ipairs(LedgerTab.STATS) do
+	local boxWidth = (INNER - 3 * 6) / #ns.L.LEDGER_STATS
+	for i, label in ipairs(ns.L.LEDGER_STATS) do
 		local box = content:CreateTexture(nil, "BACKGROUND")
 		box:SetPoint("TOPLEFT", content, "TOPLEFT", PAD + (i - 1) * (boxWidth + 6), -30)
 		box:SetSize(boxWidth, 36)
@@ -71,7 +70,7 @@ local function build(panel)
 		w.stats[i] = value
 	end
 
-	header(content, "By grade", PAD, -74)
+	header(content, ns.L.BY_GRADE, PAD, -74)
 	local track = content:CreateTexture(nil, "BACKGROUND")
 	track:SetPoint("TOPLEFT", content, "TOPLEFT", PAD, -90)
 	track:SetSize(INNER, 10)
@@ -90,7 +89,7 @@ local function build(panel)
 	w.legend:SetJustifyH("LEFT")
 	w.legend:SetWordWrap(false)
 
-	header(content, "By class", PAD, -124)
+	header(content, ns.L.BY_CLASS, PAD, -124)
 	w.classes = {}
 	for i = 1, LedgerTab.CLASS_ROWS do
 		local y = -140 - (i - 1) * ROW
@@ -107,7 +106,7 @@ local function build(panel)
 		w.classes[i] = row
 	end
 
-	header(content, "Top zones", COLUMN_2, -124)
+	header(content, ns.L.TOP_ZONES, COLUMN_2, -124)
 	w.zones = {}
 	for i = 1, Ledger.TOP_ZONES do
 		local y = -140 - (i - 1) * ROW
@@ -125,9 +124,9 @@ local function build(panel)
 
 	-- Totals, under the zones in the right-hand column.
 	local totalsTop = -140 - Ledger.TOP_ZONES * ROW - 10
-	header(content, "Totals", COLUMN_2, totalsTop)
+	header(content, ns.L.TOTALS, COLUMN_2, totalsTop)
 	w.totals = {}
-	for i, label in ipairs({ "Players", "Kills (with repeats)" }) do
+	for i, label in ipairs({ ns.L.TOTAL_PLAYERS, ns.L.TOTAL_KILLS }) do
 		local y = totalsTop - 16 - (i - 1) * ROW
 		local name = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		name:SetPoint("TOPLEFT", content, "TOPLEFT", COLUMN_2, y)
@@ -141,7 +140,7 @@ local function build(panel)
 	w.empty = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 	w.empty:SetPoint("CENTER", panel, "CENTER", 0, 0)
 	w.empty:SetWidth(INNER - 20)
-	w.empty:SetText("Your ledger is empty. Collect an ear to start it.")
+	w.empty:SetText(ns.L.LEDGER_EMPTY)
 end
 
 local function refresh()
@@ -208,4 +207,4 @@ function LedgerTab.Widgets()
 	return w
 end
 
-Pouch.AddTab({ title = "Ledger", build = build, refresh = refresh })
+Pouch.AddTab({ id = "Ledger", title = ns.L.TAB_LEDGER, build = build, refresh = refresh })

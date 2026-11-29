@@ -406,6 +406,10 @@ return function(state, frames)
 		state.printed[#state.printed + 1] = table.concat(parts, " ")
 	end
 	_G.date = os.date
+	-- The game's language, e.g. "enUS".
+	_G.GetLocale = function()
+		return state.locale
+	end
 	-- Returns whether the modifier keys bound to `action` (e.g. "CHATLINK") are held.
 	_G.IsModifiedClick = function(action)
 		return state.modified[action] == true

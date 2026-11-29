@@ -199,6 +199,9 @@ addons such as Details read them instead of a combat log.
   the open chat box, or of a focused macro or community chat box, and returns
   false when none is open (`Blizzard_ChatFrameBase/Mainline/ChatFrameUtilOverrides.lua`).
   Shift-clicking an item in your bags does the same.
+- **The game's language.** `GetLocale()` returns its code, such as `"enUS"`
+  or `"deDE"`. English clients in Britain return `"enGB"`, which falls back to
+  English like any language the addon doesn't ship.
 - **Chat message filters.** `ChatFrameUtil.AddMessageEventFilter(event, filter)`
   runs `filter(chatFrame, event, message, sender, ...)` on each message before
   a chat frame shows it, for every frame that shows it. A first return that's

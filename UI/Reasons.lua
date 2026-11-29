@@ -1,70 +1,13 @@
--- One reason an ear got its grade, in words: each band's tooltip line, with
--- the amounts they share (health bars, health, time, levels). UI/FightSummary.lua
+-- One reason an ear got its grade, in words: which of the language's reason
+-- lines (Locales/) each band gets, from the facts it saved. UI/FightSummary.lua
 -- lists them; UI/Tales.lua tells the story. The voice is in docs/architecture.md,
 -- "Wording".
 local _, ns = ...
 
+local L = ns.L
+
 local Reasons = {}
 ns.Reasons = Reasons
-
-local WORDS = { "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten" }
-local ORDINALS = { "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth" }
-
-local function word(n)
-	return WORDS[n] or tostring(n)
-end
-
-local function capital(text)
-	return text:sub(1, 1):upper() .. text:sub(2)
-end
-
-local function lower(text)
-	return text:sub(1, 1):lower() .. text:sub(2)
-end
-
--- An amount in health bars, rounded down: "half a health bar", "over a full
--- health bar", "nearly two health bars". After "took", "over" reads as a
--- phrasal verb, so `took` makes it "more than".
-local function bars(value, took)
-	local tenths = math.floor(value * 10 + 0.5)
-	local whole, rest = math.floor(tenths / 10), tenths % 10
-	local text
-	if whole == 0 then
-		text = rest >= 8 and "nearly a full health bar"
-			or rest > 5 and "over half a health bar"
-			or rest == 5 and "half a health bar"
-			or "under half a health bar"
-	elseif rest >= 8 then
-		text = ("nearly %s health bars"):format(word(whole + 1))
-	else
-		text = whole == 1 and "a full health bar" or ("%s health bars"):format(word(whole))
-		text = rest > 0 and "over " .. text or text
-	end
-	return took and text:gsub("^over ", "more than ") or text
-end
-
-local function size(value)
-	if value >= 3 then
-		return ("%s times your health"):format(word(math.floor(value)))
-	elseif value >= 2 then
-		return "twice your health"
-	end
-	return value >= 1.5 and "far more health than you" or "more health than you"
-end
-
--- "45 seconds", "a minute", "over 2 minutes".
-local function duration(secs)
-	if secs < 60 then
-		return ("%d seconds"):format(secs)
-	end
-	local minutes = math.floor(secs / 60)
-	local text = minutes == 1 and "a minute" or ("%d minutes"):format(minutes)
-	return secs % 60 == 0 and text or "over " .. text
-end
-
-local function side(f)
-	return (f.allies or 1) > 1 and "your side" or "you"
-end
 
 -- Their level less yours: saved with the grade, or worked out from the ear.
 local function gap(f, ear)
@@ -75,98 +18,95 @@ local function gap(f, ear)
 	end
 end
 
--- "six levels above you", "a level below you"; `fallback` when the levels are unknown.
-local function levels(f, ear, fallback)
-	local n = gap(f, ear)
-	if not n or n == 0 then
-		return fallback
-	end
-	local direction = n > 0 and "above" or "below"
-	n = math.abs(n)
-	return n == 1 and ("a level %s you"):format(direction) or ("%s levels %s you"):format(word(n), direction)
-end
-
-local function levelLine(fallback)
+-- A level line: the gap in levels, or `fallback` when the levels are unknown.
+local function levels(fallback)
 	return function(f, ear)
-		return capital(levels(f, ear, fallback))
+		local n = gap(f, ear)
+		return n and n ~= 0 and L.ReasonLevels(n) or L[fallback]
 	end
 end
 
-local function fixed(text)
+local function fixed(key)
 	return function()
-		return text
+		return L[key]
 	end
 end
 
-local ODDS_FOR = function(f)
-	return ("Outnumbered %dv%d"):format(f.allies, f.enemies)
+local function odds(key)
+	return function(f)
+		return L[key]:format(f.allies, f.enemies)
+	end
 end
-local ODDS_AGAINST = function(f)
-	return ("Outnumbered them %dv%d"):format(f.allies, f.enemies)
+
+local function lost(f)
+	return L.ReasonLost(f.allyDeaths)
 end
-local BIGGER = function(f)
-	return capital(size(f.size))
+
+local function bigger(f)
+	return L.ReasonBigger(f.size)
 end
-local TOUGH = function(f)
-	return capital(bars(f.toughness)) .. " to kill"
+
+local function tough(f)
+	return L.ReasonTough(f.toughness)
 end
-local TAKEN = function(f)
-	return "Took " .. bars(f.taken, true)
+
+local function taken(f)
+	return L.ReasonTaken(f.taken)
 end
-local HEALED = function(f)
-	return "Healed " .. bars(f.healed)
+
+local function healed(f)
+	return L.ReasonHealed(f.healed)
 end
-local DISRUPTS = function(f)
-	return ("Interrupts and dispels: %d"):format(f.disrupts)
+
+local function disrupts(f)
+	return L.REASON_DISRUPTS:format(f.disrupts)
 end
-local LOST = function(f)
-	return f.allyDeaths == 1 and "Lost a group member" or ("Lost %d group members"):format(f.allyDeaths)
-end
-local COMBAT = function(f)
-	return "In combat for " .. duration(f.secs)
+
+local function combat(f)
+	return L.ReasonCombat(f.secs)
 end
 
 -- Each band's tooltip line, from the record (and the ear, for its levels).
 local LINES = {
-	overwhelmed = ODDS_FOR,
-	badlyOutnumbered = ODDS_FOR,
-	outnumbered = ODDS_FOR,
-	mob = ODDS_AGAINST,
-	zerg = ODDS_AGAINST,
-	outnumbering = ODDS_AGAINST,
-	red = levelLine("far above your level"),
-	orange = levelLine("above your level"),
-	above = levelLine("above your level"),
-	below = levelLine("below your level"),
-	green = levelLine("well below your level"),
-	giant = BIGGER,
-	muchBigger = BIGGER,
-	bigger = BIGGER,
-	veryTough = TOUGH,
-	tough = TOUGH,
-	againstAllOdds = TAKEN,
-	nearDeath = TAKEN,
-	hurt = TAKEN,
-	burst = fixed("Down in seconds"),
+	overwhelmed = odds("REASON_OUTNUMBERED"),
+	badlyOutnumbered = odds("REASON_OUTNUMBERED"),
+	outnumbered = odds("REASON_OUTNUMBERED"),
+	mob = odds("REASON_OUTNUMBERING"),
+	zerg = odds("REASON_OUTNUMBERING"),
+	outnumbering = odds("REASON_OUTNUMBERING"),
+	red = levels("REASON_FAR_ABOVE"),
+	orange = levels("REASON_ABOVE"),
+	above = levels("REASON_ABOVE"),
+	below = levels("REASON_BELOW"),
+	green = levels("REASON_WELL_BELOW"),
+	giant = bigger,
+	muchBigger = bigger,
+	bigger = bigger,
+	veryTough = tough,
+	tough = tough,
+	againstAllOdds = taken,
+	nearDeath = taken,
+	hurt = taken,
+	burst = fixed("REASON_BURST"),
 	oneSided = function(f)
-		return capital(side(f)) .. " took no damage"
+		return (f.allies or 1) > 1 and L.REASON_UNTOUCHED_SIDE or L.REASON_UNTOUCHED
 	end,
-	costYourLife = fixed("You died too"),
-	alliesFell = LOST,
-	allyFell = LOST,
-	carried = HEALED,
-	healer = HEALED,
-	disruptor = DISRUPTS,
-	disrupted = DISRUPTS,
-	epicFight = COMBAT,
-	longFight = COMBAT,
+	costYourLife = fixed("REASON_DIED"),
+	alliesFell = lost,
+	allyFell = lost,
+	carried = healed,
+	healer = healed,
+	disruptor = disrupts,
+	disrupted = disrupts,
+	epicFight = combat,
+	longFight = combat,
 	revenge = function(f)
-		return f.debt == 1 and "Avenged your death" or ("Avenged %d deaths"):format(f.debt)
+		return L.ReasonRevenge(f.debt)
 	end,
 	["repeat"] = function(f)
-		return ("%s ear from them in a day"):format(capital(ORDINALS[f.earlier + 1] or (f.earlier + 1) .. "th"))
+		return L.ReasonRepeat(f.earlier)
 	end,
-	assist = fixed("Assist, took little damage"),
+	assist = fixed("REASON_ASSIST"),
 }
 
 local function strength(points)
@@ -192,5 +132,3 @@ function Reasons.List(fight, ear)
 	end
 	return out
 end
-
-Reasons.Word, Reasons.Capital, Reasons.Lower = word, capital, lower

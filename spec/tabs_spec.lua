@@ -244,6 +244,7 @@ describe("pouch tabs", function()
 		it("leave out a tab whose build fails, and the pouch still opens", function()
 			local refreshed = false
 			Pouch.AddTab({
+				id = "Broken",
 				title = "Broken",
 				build = function()
 					error("bad build")

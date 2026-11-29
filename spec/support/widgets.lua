@@ -119,6 +119,9 @@ function widgetMethods:SetShown(shown)
 end
 function widgetMethods:SetText(text)
 	self.text = text
+	if state and text then
+		state.shown[#state.shown + 1] = text
+	end
 end
 function widgetMethods:GetText()
 	return self.text
@@ -258,9 +261,12 @@ function Widgets.tooltip()
 	end
 	function tip:AddLine(text)
 		self.lines[#self.lines + 1] = text
+		state.shown[#state.shown + 1] = text
 	end
 	function tip:AddDoubleLine(left, right)
 		self.lines[#self.lines + 1] = left .. " | " .. right
+		state.shown[#state.shown + 1] = left
+		state.shown[#state.shown + 1] = right
 	end
 	return tip
 end

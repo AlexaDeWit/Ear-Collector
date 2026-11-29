@@ -10,7 +10,7 @@ Write issues and discussion in **English**, so the next person with the same
 problem can find them. Rough English is welcome, and so is your own language
 run through a translator. If English is a real barrier, I also read **French**
 and **Swedish**. Source code, identifiers, comments, and commit messages stay
-in English.
+in English. What players read can be translated: see [Translations](#translations).
 
 ## Development
 
@@ -65,6 +65,11 @@ These bind everyone, human or agent. The mechanisms behind them are in
   Add saved fields; never rename, retype or reuse one. A change of shape is a
   numbered migration step with a saved-file fixture. The rules are in
   [`docs/architecture.md`](docs/architecture.md#changing-whats-saved).
+- **Every word the player reads comes from `Locales/enUS.lua`**, through
+  `ns.L`, so it can be translated. Grammar that differs between languages
+  (counts, dates, "a" or "an", health-bar amounts) is a function there too.
+  Joins made of punctuation alone (`" · "`, `", "`) may stay in code. The debug
+  log's decision lines stay in English: they're for bug reports and fixtures.
 - **WoW Forever only.** Interface `16001`, no Classic or Retail TOCs. The API
   facts the code relies on are in [`docs/forever-api.md`](docs/forever-api.md).
 - **WoW's Lua is 5.1** without `io`, `require`, `dofile`, `loadfile`, `package`
@@ -115,6 +120,40 @@ Someone should be able to fork this and find their way in an afternoon.
 - **The fake client follows the game.** A stub returns what Blizzard's docs
   say, in their order. When play shows the fake was wrong, fix the fake first,
   then the code.
+
+## Translations
+
+To add a language, say German:
+
+1. Create `Locales/deDE.lua`, named for the game's language code
+   (`GetLocale()`):
+
+   ```lua
+   local _, ns = ...
+   local L = {}
+   ns.Locales.deDE = L
+
+   L.GRADES = { [0] = "Schlecht", "Gewöhnlich", "Ungewöhnlich", "Selten", "Episch", "Legendär" }
+   L.EAR_NAME = "Ohr von %s"
+   ```
+
+2. Set the keys you translate, using `Locales/enUS.lua` as the list. Any key
+   you leave out shows in English.
+3. Keep each line's `%s` and `%d` in the same order, and any `|c%s` colour
+   code. A pair like `{ "…me.", "…us." }` is the line told alone and with your
+   group; either may be a single line.
+4. Replace the functions whose grammar differs from English: `L.Noun` and
+   `L.Count`, `L.Word`, `L.Ordinal`, `L.Capital`, `L.Lower`, `L.Article`,
+   `L.Date`, `L.Who`, `L.Times`, `L.GrudgeHistory` and the `L.Reason*` lines.
+5. `L.EAR_NAME` keeps one `%s`. A shared ear starts with its grade, a space and
+   the ear's name in brackets, and a reader's addon recognises that part in any
+   language the addon ships, so it isn't a line you can reword.
+6. Add the file to `EarCollector.toc` after `Locales\enUS.lua` and before
+   `Core\Locale.lua`.
+7. Run `scripts/check.sh`. `spec/locale_spec.lua` checks every key, kind and
+   slot against English.
+
+The `/ears` commands stay in English, since players type them.
 
 ## AI-assisted contributions
 

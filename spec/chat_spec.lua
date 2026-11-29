@@ -1,18 +1,19 @@
 local wow = require("spec.support.wow")
 
 describe("chat text", function()
-	local Chat
+	local ns, Chat, L
 
 	before_each(function()
 		wow.reset()
-		Chat = wow.loadAddon("EarCollector.toc").Chat
+		ns = wow.loadAddon("EarCollector.toc")
+		Chat, L = ns.Chat, ns.L
 	end)
 
 	it("counts with the right noun", function()
-		assert.are.equal("1 kill", Chat.Count(1, "kill"))
-		assert.are.equal("0 kills", Chat.Count(0, "kill"))
-		assert.are.equal("3 rivals", Chat.Count(3, "rival"))
-		assert.are.equal("2 people", Chat.Count(2, "person", "people"))
+		assert.are.equal("1 kill", L.Count(1, L.NOUN_KILL))
+		assert.are.equal("0 kills", L.Count(0, L.NOUN_KILL))
+		assert.are.equal("3 rivals", L.Count(3, L.NOUN_RIVAL))
+		assert.are.equal("2 honorable kills", L.Count(2, L.NOUN_HONORABLE_KILL))
 	end)
 
 	it("counts ears, with assists only when there are some", function()
@@ -23,10 +24,10 @@ describe("chat text", function()
 
 	it("writes dates without leading zeros", function()
 		local t = os.time({ year = 2026, month = 11, day = 1, hour = 9, min = 5 })
-		assert.are.equal("Nov 1", Chat.Date(t))
-		assert.are.equal("Nov 1 09:05", Chat.Date(t, "time"))
-		assert.are.equal("Nov 1, 2026", Chat.Date(t, "year"))
-		assert.are.equal("Nov 1, 2026 09:05", Chat.Date(t, "full"))
+		assert.are.equal("Nov 1", ns.L.Date(t))
+		assert.are.equal("Nov 1 09:05", ns.L.Date(t, "time"))
+		assert.are.equal("Nov 1, 2026", ns.L.Date(t, "year"))
+		assert.are.equal("Nov 1, 2026 09:05", ns.L.Date(t, "full"))
 	end)
 
 	it("names a class in its colour, falling back without one", function()

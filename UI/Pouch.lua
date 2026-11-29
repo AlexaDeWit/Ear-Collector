@@ -25,7 +25,8 @@ local PAD = Pouch.PAD
 ---@field CloseButton Button
 
 ---@class EarCollector.PouchTab
----@field title string
+---@field id string what code calls the tab: "Ears", "Ledger" or "Rivals"
+---@field title string what the tab says
 ---@field build fun(panel: Frame) creates the tab's widgets on `panel`, once
 ---@field refresh fun() redraws the tab while it is showing
 ---@field pages (fun(): integer, integer)? current page and page count, for a paged tab
@@ -99,7 +100,7 @@ local function updatePaging()
 	local current, pages = 1, 1
 	local paged = tab.pages ~= nil and not tab.broken
 	if paged then
-		local ok, p, n = Errors.Call("pouch " .. tab.title, tab.pages)
+		local ok, p, n = Errors.Call("pouch " .. tab.id, tab.pages)
 		if ok and type(p) == "number" and type(n) == "number" then
 			current, pages = p, n
 		end
@@ -107,7 +108,7 @@ local function updatePaging()
 	prevButton:SetShown(paged)
 	nextButton:SetShown(paged)
 	pageText:SetShown(paged)
-	pageText:SetText(("Page %d / %d"):format(current, pages))
+	pageText:SetText(ns.L.PAGE:format(current, pages))
 	prevButton:SetEnabled(current > 1)
 	nextButton:SetEnabled(current < pages)
 end
@@ -178,7 +179,7 @@ local function build()
 			end
 		end)
 	)
-	f.TitleText:SetText("Ear Pouch")
+	f.TitleText:SetText(ns.L.POUCH)
 
 	-- A panel per tab, the size of the window, with Blizzard's tab buttons under it.
 	for i, tab in ipairs(tabs) do
@@ -186,7 +187,7 @@ local function build()
 		panel:SetAllPoints()
 		panel:SetShown(i == activeIndex)
 		tab.panel = panel
-		tab.broken = not Errors.Call("pouch " .. tab.title, tab.build, panel)
+		tab.broken = not Errors.Call("pouch " .. tab.id, tab.build, panel)
 		local button = CreateFrame("Button", nil, f, "PanelTabButtonTemplate") --[[@as Button]]
 		button:SetID(i)
 		button:SetText(tab.title)
@@ -224,17 +225,17 @@ function Pouch.Refresh()
 	end
 	local tab = tabs[activeIndex]
 	if not tab.broken then
-		Errors.Call("pouch " .. tab.title, tab.refresh)
+		Errors.Call("pouch " .. tab.id, tab.refresh)
 	end
 	updatePaging()
 end
 
---- Show a tab, by index or title. Before the window is built, it's the tab the
+--- Show a tab, by index or id. Before the window is built, it's the tab the
 --- window opens on.
 ---@param which integer|string
 function Pouch.SelectTab(which)
 	for i, tab in ipairs(tabs) do
-		if i == which or tab.title == which then
+		if i == which or tab.id == which then
 			activeIndex = i
 		end
 	end
@@ -247,9 +248,9 @@ function Pouch.SelectTab(which)
 	end
 end
 
----@return string title of the showing tab
+---@return string id of the showing tab
 function Pouch.ActiveTab()
-	return tabs[activeIndex].title
+	return tabs[activeIndex].id
 end
 
 ---@return string[] titles in tab order
