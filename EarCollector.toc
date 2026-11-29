@@ -25,6 +25,7 @@
 
 Core\Init.lua
 Locales\enUS.lua
+Locales\itIT.lua
 Core\Locale.lua
 Core\Errors.lua
 Core\Events.lua
