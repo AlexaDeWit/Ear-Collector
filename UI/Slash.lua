@@ -148,7 +148,7 @@ SlashCmdList.EARCOLLECTOR = Errors.Wrap("/ears", function(message)
 	local key = command == "" and "pouch" or command
 	local handler = commands[key]
 	if not handler then
-		Chat.Print(('Unknown command "%s".'):format(command))
+		Chat.Print(L.UNKNOWN_COMMAND:format(command))
 	end
 	if not handler or key == "errors" or key == "help" then
 		-- Never switched off: /ears errors is how the player reads the error log.

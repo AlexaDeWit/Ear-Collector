@@ -58,7 +58,9 @@ describe("loot toast", function()
 	it("names a groupmate's killing blow, and marks assists", function()
 		wow.fireEvent("PARTY_KILL", GROUPMATE, GRIMBASH)
 		-- You weren't in the fight, so it's Common (spec/fight_facts_spec.lua).
-		assert.are.equal("Common · Level 60 Orc Warrior · Killing blow: Brakka", Toast.Active()[1].detail:GetText())
+		assert.are.equal("Common · Level 60 Orc Warrior · Killing blow: Brakka", Toast.Detail(ns.db.ears[1]))
+		-- Too long for the line, so it leaves out the grade the name's colour shows.
+		assert.are.equal("Level 60 Orc Warrior · Killing blow: Brakka", Toast.Active()[1].detail:GetText())
 
 		wow.fireEvent("PLAYER_ENTERING_WORLD", false, false)
 		wow.advance(30) -- a later fight, so this credit isn't the group kill's
@@ -74,7 +76,8 @@ describe("loot toast", function()
 		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
 		local detail = Toast.Active()[1].detail
 		assert.are.equal("BOTTOMLEFT", (detail:GetPoint(1)))
-		assert.are.equal("BOTTOMRIGHT", (detail:GetPoint(2)))
+		assert.are.equal(Toast.WIDTH - 66, detail:GetWidth())
+		assert.are.equal(Toast.Detail(ns.db.ears[1]), detail:GetText()) -- it fits, grade and all
 	end)
 
 	it("names the assist in the detail when the label says Vengeance", function()

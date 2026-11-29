@@ -266,6 +266,7 @@ L.HELP = {
 	"/ears popup move: 팝업을 원하는 곳으로 끌어서 옮기기 (되돌리기: /ears popup reset)",
 	"/ears errors: 애드온이 잡아낸 오류 (애드온은 계속 작동); 비우기: /ears errors clear",
 }
+L.UNKNOWN_COMMAND = "알 수 없는 명령어입니다: %s"
 L.OPTIONS_UNAVAILABLE =
 	"설정 화면을 열 수 없습니다. /ears help를 입력하면 명령어 목록을 볼 수 있습니다."
 L.OPTIONS_IN_COMBAT = "전투 중에는 설정을 열 수 없습니다. 전투가 끝나면 다시 시도하세요."

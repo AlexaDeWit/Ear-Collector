@@ -244,6 +244,7 @@ L.HELP = {
 	"/ears popup move: arraste os pop-ups para onde quiser (/ears popup reset os põe de volta)",
 	"/ears errors: erros que o addon capturou (ele continua funcionando); /ears errors clear",
 }
+L.UNKNOWN_COMMAND = 'Comando desconhecido: "%s".'
 L.OPTIONS_UNAVAILABLE = "A página de opções não está disponível. /ears help lista os comandos."
 L.OPTIONS_IN_COMBAT = "Não dá para abrir as opções em combate. Tente de novo quando o combate acabar."
 

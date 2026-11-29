@@ -243,6 +243,7 @@ L.HELP = {
 	"/ears popup move：把弹窗拖到你想要的位置（/ears popup reset 恢复原位）",
 	"/ears errors：插件捕获的错误（插件会继续运行）；/ears errors clear 清空",
 }
+L.UNKNOWN_COMMAND = "未知命令：“%s”。"
 L.OPTIONS_UNAVAILABLE = "选项页面无法使用。输入 /ears help 查看命令列表。"
 L.OPTIONS_IN_COMBAT = "战斗中无法打开选项。请在战斗结束后再试。"
 

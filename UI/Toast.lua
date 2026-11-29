@@ -105,16 +105,18 @@ end
 
 --- One line under the name: the grade and its strongest reason. Without one, the
 --- grade, level, race and class, then who landed the blow (the label already
---- says "Assist", except on a Vengeance ear).
+--- says "Assist", except on a Vengeance ear). `short` leaves out the grade,
+--- which the name's colour already shows.
 ---@param ear table
+---@param short boolean?
 ---@return string
-function Toast.Detail(ear)
-	local reason = ns.FightSummary.Short(ear)
+function Toast.Detail(ear, short)
+	local reason, grade = ns.FightSummary.Short(ear), not short and ns.Quality(ear.quality).name or nil
 	if reason then
-		return ("%s · %s"):format(ns.Quality(ear.quality).name, reason)
+		return grade and ("%s · %s"):format(grade, reason) or reason
 	end
 	local L = ns.L
-	local parts = { ns.Quality(ear.quality).name }
+	local parts = { grade }
 	local who = L.Who(ear.level, ear.raceName or ear.race, ear.className)
 	if who ~= "" then
 		parts[#parts + 1] = who
@@ -174,7 +176,7 @@ local function build()
 	toast.title:SetWordWrap(false)
 	toast.detail = toast:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	toast.detail:SetPoint("BOTTOMLEFT", toast.iconBorder, "BOTTOMRIGHT", 9, 1)
-	toast.detail:SetPoint("BOTTOMRIGHT", toast, "BOTTOMRIGHT", -8, 7)
+	toast.detail:SetWidth(Toast.WIDTH - 66) -- from the icon to 8 short of the edge
 	toast.detail:SetJustifyH("LEFT")
 	toast.detail:SetWordWrap(false)
 
@@ -296,6 +298,9 @@ function Toast.Show(ear, label)
 	)
 	toast.title:SetText(("|c%s%s|r"):format(quality.color, L.EAR_NAME:format(ear.name)))
 	toast.detail:SetText(Toast.Detail(ear))
+	if toast.detail:GetStringWidth() > toast.detail:GetWidth() then -- a longer language
+		toast.detail:SetText(Toast.Detail(ear, true))
+	end
 	present(toast)
 	playSound(db, ear.quality)
 end

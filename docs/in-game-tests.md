@@ -237,8 +237,9 @@ This needs "Your deaths" to work, and enemy nameplates on (press V).
 1. Collect an ear. Once the fight ends, and not before, a pop-up fades in near
    the top of the screen, in the middle: a bronze panel. It shows the ear framed in its grade colour, the name in that colour, and one line under it with the
    grade and the strongest reason, such as "Epic · Outnumbered 1v2". With no
-   reason, that line has the level, race and class instead. It says "Ear
-   collected" at the top, or "Assist collected" for an assist.
+   reason, that line has the level, race and class instead. A line too long
+   to show whole leaves out the grade, which the name's colour shows. It
+   says "Ear collected" at the top, or "Assist collected" for an assist.
 2. A loot sound plays, and a Rare or better ear plays the epic loot sound. A
    Poor ear is silent. Several ears in quick succession play one sound, unless a
    grander one follows.

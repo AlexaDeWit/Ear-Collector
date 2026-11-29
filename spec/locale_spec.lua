@@ -275,6 +275,7 @@ local function screenTexts(ns)
 		"debug",
 		"debug",
 		"errors",
+		"bogus",
 	}) do
 		wow.slash("/ears " .. command)
 	end
@@ -493,6 +494,7 @@ describe("languages", function()
 			"Tarren Mill",
 			"Ear Collector",
 			"dev",
+			"bogus", -- a command the player typed
 		}
 		local function untranslated(texts)
 			local found = {}

@@ -247,6 +247,7 @@ L.HELP = {
 	"/ears popup move: arrastra las ventanas emergentes adonde quieras (/ears popup reset las devuelve a su lugar)",
 	"/ears errors: errores capturados (Ear Collector sigue funcionando); /ears errors clear",
 }
+L.UNKNOWN_COMMAND = 'Comando desconocido: "%s".'
 L.OPTIONS_UNAVAILABLE = "La página de opciones no está disponible. /ears help muestra los comandos."
 L.OPTIONS_IN_COMBAT = "Las opciones no se pueden abrir en combate. Vuelve a intentarlo cuando termine."
 
