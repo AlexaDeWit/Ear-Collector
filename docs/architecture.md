@@ -383,10 +383,11 @@ play only on your client. The addon never calls `SendChatMessage`,
 `C_ChatInfo.SendAddonMessage`, `DoEmote` or anything else other players could
 see or hear, so it can't break anyone's immersion on a roleplaying realm.
 
-Sharing (`UI/Share.lua`) is off unless the player turns it on. Then a shift-click
-on an ear puts a line about it in the open chat box, through Blizzard's
+Sharing (`UI/Share.lua`) waits on the player: a shift-click on an ear puts a
+line about it in the open chat box, through Blizzard's
 `ChatFrameUtil.InsertLink`, as linking an item does, and the player decides
-whether to send it. The line is plain text, with the ear's name and grade as
+whether to send it. Opening the chat box and shift-clicking is already their
+choice, so there's no option for it. The line is plain text, with the ear's name and grade as
 its chat line has them and who, where and when as its tooltip has them, so
 players without the addon can read it. The addon's own links, colours and
 icons never go in: they mean nothing to anyone else.

@@ -15,8 +15,8 @@ dropped in Diablo II.
 - Each ear shows the victim's race and a grade for how hard-won the kill was.
   Ears go in an Ear Pouch, with a Ledger of totals and a list of Rivals.
 - Everything stays on your screen. Ear Collector never posts to chat or sends
-  anything other players can see. If you turn on sharing, it puts an ear in
-  your chat box for you to send yourself.
+  anything other players can see. Shift-clicking an ear puts it in your chat
+  box for you to send yourself.
 
 Ear Collector is heavily AI-authored. See [How it's made](#how-its-made).
 
@@ -38,9 +38,8 @@ Open the pouch with `/ears`, your bags, the minimap addon drawer, a key binding
 (Key Bindings > AddOns), or by clicking an ear's name in chat. Escape closes it.
 The options are in Options > AddOns > Ear Collector.
 
-To show off an ear, turn on "Shift-click an ear to share it" in the options.
-Then, with your chat box open, shift-click an ear in the pouch, its chat line or
-its pop-up, as you would link an item. Your chat box gets a line like this, which
+To show off an ear, open your chat box and shift-click the ear in the pouch, its
+chat line or its pop-up, as you would link an item. Your chat box gets a line like this, which
 players without the addon can read too:
 
 ```

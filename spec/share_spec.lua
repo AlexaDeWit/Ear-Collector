@@ -24,9 +24,8 @@ describe("sharing an ear", function()
 		return ("addon:EarCollector:ear:%s:%d"):format(ear.guid, ear.at)
 	end
 
-	-- Sharing on, the chat box open, shift held.
+	-- The chat box open, shift held.
 	local function ready()
-		ns.db.settings.shareInChat = true
 		wow.state().chatOpen = true
 		wow.state().modified.CHATLINK = true
 	end
@@ -56,15 +55,6 @@ describe("sharing an ear", function()
 		assert.are.equal(line(ear), wow.state().chatText)
 	end)
 
-	it("is off until you turn it on, and then a shift-click does what a click does", function()
-		assert.is_false(ns.db.settings.shareInChat)
-		local ear = collect()
-		wow.state().chatOpen, wow.state().modified.CHATLINK = true, true
-		wow.clickLink(link(ear))
-		assert.are.equal("", wow.state().chatText)
-		assert.is_true(ns.Pouch.IsShown())
-	end)
-
 	it("leaves a plain click alone", function()
 		local ear = collect()
 		ready()
@@ -86,15 +76,9 @@ describe("sharing an ear", function()
 		assert.are.equal(0, #ns.db.errors)
 	end)
 
-	it("says how to share in the ear's tooltip while sharing is on", function()
-		local ear = collect()
-		local function last()
-			local lines = ns.EarsTab.TooltipLines(ear)
-			return lines[#lines].text
-		end
-		assert.are_not.equal(Share.HINT, last())
-		ns.db.settings.shareInChat = true
-		assert.are.equal(Share.HINT, last())
+	it("says how to share at the end of the ear's tooltip", function()
+		local lines = ns.EarsTab.TooltipLines(collect())
+		assert.are.equal(Share.HINT, lines[#lines].text)
 	end)
 
 	describe("the line", function()

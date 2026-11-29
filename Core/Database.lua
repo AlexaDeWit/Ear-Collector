@@ -24,8 +24,9 @@ Database.DEFAULT_SETTINGS = {
 	toastSound = true, -- and play a loot sound with it
 	toastMinQuality = 0, -- the lowest grade that gets a pop-up
 	grudgeSound = true, -- the raid warning sound when an old grudge shows up (Detectors/Grudges.lua)
-	shareInChat = false, -- shift-click an ear to put a line about it in your chat box (UI/Share.lua)
 }
+-- Settings no longer used, which test builds may have saved. Never reuse the names.
+-- shareInChat: shift-click sharing had an option before it was always on.
 
 Database.DEBUG_LOG_SIZE = 300
 
