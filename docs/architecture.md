@@ -387,7 +387,7 @@ Sharing (`UI/Share.lua`) waits on the player: a shift-click on an ear puts a
 line about it in the open chat box, through Blizzard's
 `ChatFrameUtil.InsertLink`, as linking an item does, and the player decides
 whether to send it. Opening the chat box and shift-clicking is already their
-choice, so it's on by default, and the option turns it off. The line is plain text, with the ear's name and grade as
+choice, so there's no option for it. The line is plain text, with the ear's name and grade as
 its chat line has them and who, where and when as its tooltip has them, so
 players without the addon can read it. The addon's own links, colours and
 icons never go in: they mean nothing to anyone else.

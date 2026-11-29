@@ -66,8 +66,8 @@ local function squares(n, colour)
 end
 
 --- An ear's tooltip, as lines: { text, r, g, b } or { left, right, r, g, b, lr?, lg?, lb? }.
---- Under who they were, set apart by blank lines, what counted; the story closes
---- it, then how to share it when sharing is on.
+--- Under who they were, set apart by blank lines, what counted; then the story,
+--- and how to share it.
 ---@param ear table
 ---@return table[]
 function EarsTab.TooltipLines(ear)
@@ -129,9 +129,7 @@ function EarsTab.TooltipLines(ear)
 	if story then
 		add(('"%s"'):format(story), GOLD)
 	end
-	if ns.Share.On() then
-		add(ns.Share.HINT, GREY)
-	end
+	add(ns.Share.HINT, GREY)
 	return lines
 end
 

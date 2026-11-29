@@ -46,8 +46,7 @@ players without the addon can read too:
 [Grimbash's Ear] (Legendary). Level 60 Orc Warrior, Tarren Mill on Nov 18.
 ```
 
-Nothing is sent until you press Enter. "Shift-click an ear to share it" in the
-options turns it off.
+Nothing is sent until you press Enter.
 
 The small coloured buttons at the top left of the Ears tab hide or show each
 grade. Click the grey one to put away your Poor ears; they stay saved and still

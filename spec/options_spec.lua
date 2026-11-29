@@ -53,8 +53,6 @@ describe("options page", function()
 				"Raid warning for an old grudge",
 				"Ear Pouch",
 				"Open with your bags",
-				"Sharing",
-				"Shift-click an ear to share it",
 				"What counts",
 				"Free-for-all areas",
 				"Zone-wide battles",

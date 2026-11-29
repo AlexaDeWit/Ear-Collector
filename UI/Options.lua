@@ -59,18 +59,6 @@ Options.SECTIONS = {
 		},
 	},
 	{
-		title = "Sharing",
-		checkboxes = {
-			{
-				key = "shareInChat",
-				label = "Shift-click an ear to share it",
-				tooltip = "With your chat box open, shift-click an ear in the pouch, a chat line or a pop-up to "
-					.. "put its name, grade, level, race, class, place and date in your chat box, as you would "
-					.. "link an item. Nothing is sent until you press Enter. Players without Ear Collector see it as plain text.",
-			},
-		},
-	},
-	{
 		title = "What counts",
 		checkboxes = {
 			{

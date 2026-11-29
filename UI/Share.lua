@@ -1,7 +1,7 @@
 -- Sharing an ear: shift-clicking an ear (in the pouch, a chat line or a pop-up)
 -- puts a line about it in your open chat box, as linking an item does. Nothing
--- is sent until you press Enter, so it's on unless the player turns it off. Other players see plain
--- text, since the server lets only the game's own links and colours through.
+-- is sent until you press Enter, so there's no option for it. Other players see
+-- plain text, since the server lets only the game's own links and colours through.
 local _, ns = ...
 
 local Chat = ns.Chat
@@ -31,19 +31,14 @@ function Share.Text(ear)
 	)
 end
 
----@return boolean
-function Share.On()
-	return ns.db ~= nil and ns.db.settings.shareInChat == true
-end
-
 --- Put `ear` in the open chat box if this is a chat-link click (shift, unless
---- the player rebound it) and sharing is on. False when the click should do
---- what it normally does: sharing is off, it's a plain click, or no chat box is
---- open (Blizzard's InsertLink, the same as for an item).
+--- the player rebound it). False when the click should do what it normally
+--- does: it's a plain click, or no chat box is open (Blizzard's InsertLink, the
+--- same as for an item).
 ---@param ear table?
 ---@return boolean shared
 function Share.Click(ear)
-	if not ear or not Share.On() or not IsModifiedClick("CHATLINK") then
+	if not ear or not IsModifiedClick("CHATLINK") then
 		return false
 	end
 	return ChatFrameUtil.InsertLink(Share.Text(ear)) == true
