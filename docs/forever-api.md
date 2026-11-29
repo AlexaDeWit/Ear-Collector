@@ -198,7 +198,16 @@ addons such as Details read them instead of a combat log.
 - **The chat box.** `ChatFrameUtil.InsertLink(text)` inserts at the cursor of
   the open chat box, or of a focused macro or community chat box, and returns
   false when none is open (`Blizzard_ChatFrameBase/Mainline/ChatFrameUtilOverrides.lua`).
-  Shift-clicking an item in your bags does the same. `ChatFrameUtil.OpenChat`
+  Shift-clicking an item in your bags does the same.
+- **Chat message filters.** `ChatFrameUtil.AddMessageEventFilter(event, filter)`
+  runs `filter(chatFrame, event, message, sender, ...)` on each message before
+  a chat frame shows it, for every frame that shows it. A first return that's
+  true hides the message; a second return replaces the message and every
+  argument after it, so a filter that changes the message returns them all.
+  Filters run in the order addons added them, each on the one before's result,
+  and are skipped for a message addons can't read (`canaccessvalue`,
+  `Blizzard_ChatFrameBase/Shared/ChatFrameFilters.lua`). `print` doesn't pass
+  through them. `ChatFrameUtil.OpenChat`
   would open a closed box, but it sets the chat system's globals, which an
   addon would taint, so Ear Collector doesn't call it.
 - **Escape.** The Escape binding runs `ToggleGameMenu` (`Blizzard_GameMenuEsc`),

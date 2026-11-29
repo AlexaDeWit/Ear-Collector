@@ -387,10 +387,30 @@ Sharing (`UI/Share.lua`) waits on the player: a shift-click on an ear puts a
 line about it in the open chat box, through Blizzard's
 `ChatFrameUtil.InsertLink`, as linking an item does, and the player decides
 whether to send it. Opening the chat box and shift-clicking is already their
-choice, so there's no option for it. The line is plain text, with the ear's name and grade as
-its chat line has them and who, where and when as its tooltip has them, so
-players without the addon can read it. The addon's own links, colours and
-icons never go in: they mean nothing to anyone else.
+choice, so there's no option for it. The line is plain text, with the ear's
+grade and name as its chat line has them and who, where and when as its
+tooltip has them, so players without the addon can read it. The addon's own
+links, colours and icons never go in: they mean nothing to anyone else.
+
+A player with the addon sees a shared ear in its grade's colour. A chat
+message filter (`ChatFrameUtil.AddMessageEventFilter`) changes how the line
+looks on their own screen; nothing is sent. Other addons filter the same
+messages, Total RP 3 among them, so the line follows these rules:
+
+- **One part never changes shape**: a grade word, a space, then `[<name>'s Ear]`
+  (`Share.FORMS`, one row per language the addon speaks). Only that part is
+  recognised and coloured; the rest is plain words that can change freely.
+- **Stay clear of others' markup.** Roleplay addons mark up parentheses as
+  out-of-character, asterisks and angle brackets as emotes, and quotes as
+  speech, so the line uses none of them. Square brackets are the item-link
+  convention, which they leave alone.
+- **Change how it looks, never the words**, so other addons' patterns still
+  see the text as sent. If another addon has already marked up the ear, it's
+  left alone. Filters run in the order addons add them, so nothing may depend
+  on going first.
+- **Keep it cheap.** The filter runs on every chat message, so a plain search
+  for the ear's ending comes before any pattern. An error shows the message
+  as sent.
 
 ## The debug log
 

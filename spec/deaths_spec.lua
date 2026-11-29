@@ -216,7 +216,7 @@ describe("deaths and vengeance", function()
 			assert.are.equal(5, ear.quality)
 			assert.are.equal(3, ear.vengeance)
 			assert.matches(
-				'|r Vengeance! You collected .*%(Legendary%)%. "They .*%."$',
+				'|r Vengeance! You collected a |c%x+Legendary|r .*%. "They .*%."$',
 				wow.state().printed[#wow.state().printed]
 			)
 			local toast = ns.Toast.Active()[1]

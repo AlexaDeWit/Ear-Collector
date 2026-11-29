@@ -26,7 +26,7 @@ describe("PARTY_KILL detection", function()
 		assert.are.equal(1424, ear.mapID)
 		assert.are.equal("Tarren Mill", ear.subzone)
 		assert.are.equal(2, ear.quality)
-		assert.matches("You collected .*Grimbash's Ear.* %(Uncommon%)", wow.state().printed[1])
+		assert.matches("You collected an |c%x+Uncommon|r .*Grimbash's Ear", wow.state().printed[1])
 	end)
 
 	it("stores the victim's surname (Forever has surnames instead of realms)", function()

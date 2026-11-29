@@ -241,7 +241,10 @@ describe("Assists", function()
 			assert.is_nil(ear.surname)
 			assert.are.equal(4, ear.quality) -- 6 levels above you: red, Epic
 			assert.are.equal("Dalson's Tears", ear.subzone)
-			assert.matches("Tobble Sparkwhistle's Ear.*%(Epic%)%. Assist%.", wow.state().printed[1])
+			assert.matches(
+				"You collected an |c%x+Epic|r .*Tobble Sparkwhistle's Ear.*%. Assist%.",
+				wow.state().printed[1]
+			)
 		end)
 
 		it("collects an assist when PARTY_KILL names a killer outside the group", function()

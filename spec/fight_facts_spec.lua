@@ -66,7 +66,9 @@ describe("grading an ear from its fight", function()
 			})
 			assert.are.equal(
 				1,
-				wow.printed('You collected .*Grimbash\'s Ear.* %(Rare%)%. "They hit me hard%. I hit back harder%."$')
+				wow.printed(
+					'You collected a |c%x+Rare|r .*Grimbash\'s Ear.*%. "They hit me hard%. I hit back harder%."$'
+				)
 			)
 			assert.are.equal(1, #ns.Toast.Active())
 			assert.are.equal("|cff0070ddGrimbash's Ear|r", ns.Toast.Active()[1].title:GetText())
@@ -88,7 +90,7 @@ describe("grading an ear from its fight", function()
 			assert.is_nil(ear.pending)
 			assert.are.equal(2, ear.quality)
 			assert.is_false(ear.fight.read)
-			assert.are.equal(1, wow.printed("You collected .* %(Uncommon%)%. No record of the fight%.$"))
+			assert.are.equal(1, wow.printed("You collected an |c%x+Uncommon|r .*%. No record of the fight%.$"))
 		end)
 	end)
 
@@ -122,7 +124,10 @@ describe("grading an ear from its fight", function()
 		assert.is_nil(ear.pending)
 		assert.are.equal(1, #ns.Toast.Active())
 		assert.are.equal(0, wow.printed("Appraising"))
-		assert.are.equal(1, wow.printed("You collected .*Grimbash's Ear.* %(Uncommon%)%. No record of the fight%.$"))
+		assert.are.equal(
+			1,
+			wow.printed("You collected an |c%x+Uncommon|r .*Grimbash's Ear.*%. No record of the fight%.$")
+		)
 	end)
 
 	describe("matches a kill to its own fight", function()

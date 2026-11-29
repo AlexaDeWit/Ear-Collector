@@ -190,6 +190,11 @@ local function story(ear)
 	return type(fight) == "table" and not fight.read and " No record of the fight." or ""
 end
 
+-- "a Legendary", "an Epic": the grade in its colour, as a shared ear starts.
+local function graded(quality)
+	return ("%s |c%s%s|r"):format(quality.name:find("^[AEIOU]") and "an" or "a", quality.color, quality.name)
+end
+
 ---@param ear table
 ---@param isNew boolean
 function Chat.Announce(ear, isNew)
@@ -203,11 +208,11 @@ function Chat.Announce(ear, isNew)
 		end
 		if ear.vengeance then
 			Chat.Print(
-				("Vengeance! You collected %s (%s).%s%s"):format(Chat.EarLink(ear), quality.name, by, story(ear))
+				("Vengeance! You collected %s %s.%s%s"):format(graded(quality), Chat.EarLink(ear), by, story(ear))
 			)
 			return
 		end
-		Chat.Print(("You collected %s (%s).%s%s"):format(Chat.EarLink(ear), quality.name, by, story(ear)))
+		Chat.Print(("You collected %s %s.%s%s"):format(graded(quality), Chat.EarLink(ear), by, story(ear)))
 	else
 		local name = Chat.InClassColour(ear.name, ear.class)
 		Chat.Print(("Camped %s again (kill %d). No new ear."):format(name, ear.camped + 1))
