@@ -83,7 +83,7 @@ describe("the words for an ear's grade", function()
 
 		it("Common: five of you against one", function()
 			local e = ear({ level = 2 }, fought({ allies = 5, secs = 4, taken = 0, sideTaken = 0, size = 0.9 }))
-			assert.are.same({ "- Outnumbered them 5v1 ##", "- Your side took no damage ##" }, lines(e))
+			assert.are.same({ "- Outnumbered them 5v1 ##" }, lines(e))
 			assert.are.equal("Outnumbered them 5v1", FightSummary.Short(e))
 		end)
 
@@ -120,16 +120,15 @@ describe("the words for an ear's grade", function()
 				{ level = 56, yourLevel = 54, by = "assist" }
 			)
 			assert.are.same({
+				"- Assist, took little damage ##",
 				"+ Down in seconds #",
 				"+ Two levels above you #",
-				"- Assist, took little damage #",
-				"Just short of Rare",
 			}, lines(e))
 		end)
 
 		it("a small markdown alone", function()
 			local e = ear({ level = 2, assist = true }, fought({ secs = 20, taken = 0.1 }))
-			assert.are.same({ "- Assist, took little damage #" }, lines(e))
+			assert.are.same({ "- Assist, took little damage ##", "Just short of Uncommon" }, lines(e))
 		end)
 
 		it("Uncommon: nothing counted", function()
@@ -149,13 +148,11 @@ describe("the words for an ear's grade", function()
 				"Vengeance for 3 deaths",
 				"The fight didn't count",
 				"Outnumbered them 3v1",
-				"Your side took no damage",
 			}, lines(e))
-			assert.are.same({ "vengeance", "note", "context", "context" }, {
+			assert.are.same({ "vengeance", "note", "context" }, {
 				FightSummary.Lines(e)[1].kind,
 				FightSummary.Lines(e)[2].kind,
 				FightSummary.Lines(e)[3].kind,
-				FightSummary.Lines(e)[4].kind,
 			})
 			assert.are.equal("Avenged 3 deaths", FightSummary.Short(e))
 		end)
@@ -278,8 +275,19 @@ describe("the words for an ear's grade", function()
 		end)
 
 		it("say you took no damage when you fought without a group", function()
-			local e = ear({ level = 2 }, fought({ taken = 0, sideTaken = 0, size = 0.9 }))
-			assert.are.same({ "- You took no damage ##", "Just short of Uncommon" }, lines(e))
+			local e = ear({ level = 2, gap = -1 }, fought({ taken = 0, sideTaken = 0, size = 0.9 }))
+			assert.are.same({ "- You took no damage ##", "- A level below you #", "Just short of Uncommon" }, lines(e))
+		end)
+
+		it("say why your group's kill made without you is Common, and nothing more", function()
+			local e = ear({ level = 4, gap = 6, group = true }, { read = false, absent = true }, { by = "group" })
+			assert.are.same({ FightSummary.ABSENT }, lines(e))
+			assert.are.equal(1, e.quality)
+			assert.is_nil(FightSummary.Short(e))
+			assert.is_nil(ns.Tales.Story(e))
+			local owed = ear({ level = 2, group = true, debt = 1 }, { read = false, absent = true }, { by = "group" })
+			assert.are.same({ FightSummary.ABSENT, "+ Avenged your death ##" }, lines(owed))
+			assert.are.equal("Avenged your death", FightSummary.Short(owed))
 		end)
 
 		it("only say a Vengeance fight didn't count when there's a fight to show", function()

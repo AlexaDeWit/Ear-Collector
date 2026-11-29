@@ -78,7 +78,12 @@ leave in the files.
    apart, or the sentence wraps into a tall, narrow column, take a screenshot.
    If it says "No record of the fight", say so.
 4. In a group, let a groupmate land the killing blow on an enemy player. The line
-   ends in `new ear (group)`, and the ear names who landed the blow.
+   ends in `new ear (group)`, and the ear names who landed the blow. Then stand
+   back without fighting, healing or being hit while your group kills another
+   one: that ear is Common, and its tooltip says "Your group's kill: you weren't
+   in the fight". If you were fighting a mob nearby at the time, the ear is
+   graded from your fight instead. If a groupmate's kill far away, out of
+   sight, ever gives you an ear, say so.
 5. If you play a class with a pet, let your pet finish an enemy player. The line
    should end in `new ear (you)`. If it ends in `not you or your group`, say so.
 6. Kill an enemy player in a battleground. The line ends in `instance:pvp`, and

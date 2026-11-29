@@ -164,6 +164,7 @@ function ns.Collect(db, kill)
 		debt = debt,
 		earlier = ns.Ears.CountFrom(db, kill.guid, now - ns.Appraisal.DAY),
 		assist = kill.by == "assist",
+		group = kill.by == "group",
 	}
 	local ungraded = ns.Appraisal.Appraise(kill.appraise) -- until the fight is read
 	kill.quality, kill.fight = ungraded.quality, ns.Appraisal.Record(kill.appraise, ungraded)

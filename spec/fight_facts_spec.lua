@@ -333,4 +333,95 @@ describe("grading an ear from its fight", function()
 			"1 enemies, 1 allies, 40 s, took 1.2x; nearDeath +8, longFight +2 = 10: Rare (was Uncommon)",
 		}, wow.decisions("APPRAISAL"))
 	end)
+
+	describe("who was in the fight", function()
+		local BRAKKA = "Player-4395-0000BEEF"
+		local MOB = "Creature-0-4395-0-1-2738-0000ABCD"
+
+		before_each(function()
+			wow.addPlayer(BRAKKA, { name = "Brakka", class = "Warrior", race = "Human", level = 60 })
+			wow.state().group[BRAKKA] = true
+		end)
+
+		it("makes your group's kill Common when you weren't in a fight, and logs why", function()
+			ns.db.settings.debug = true
+			wow.state().players[GRIMBASH].level = 64 -- red: Epic for anyone who fought
+			wow.fireEvent("PARTY_KILL", BRAKKA, GRIMBASH)
+			local ear = ns.db.ears[1]
+			assert.are.same({ 1, "absent", false }, { ear.quality, ear.fight.rule, ear.fight.read })
+			assert.matches("^no fight record %(no fight%)", wow.decisions("APPRAISAL")[1])
+		end)
+
+		it("doesn't grade your group's kill from a mob fight you'd just finished", function()
+			wow.startCombat()
+			wow.meterFight({ { guid = MOB, name = "Syndicate Thug", amount = 800 } }, {
+				DamageTaken = { { amount = 300, me = true } },
+			})
+			wow.advance(5)
+			endFight()
+			wow.advance(20)
+			wow.fireEvent("PARTY_KILL", BRAKKA, GRIMBASH)
+			local ear = ns.db.ears[1]
+			assert.are.same({ 1, "absent" }, { ear.quality, ear.fight.rule })
+			assert.is_nil(ear.fight.points.burst) -- the mob fight's five seconds aren't a burst on them
+		end)
+
+		it("counts a mob's hits on you as part of the fight when the victim is in it", function()
+			wow.startCombat()
+			wow.advance(40)
+			wow.fireEvent("PARTY_KILL", BRAKKA, GRIMBASH)
+			hardFight({ { guid = MOB, name = "Syndicate Thug" }, { guid = GRIMBASH, name = "Grimbash", amount = 3000 } })
+			endFight()
+			local ear = ns.db.ears[1]
+			assert.are.same({ 3, nil }, { ear.quality, ear.fight.rule })
+			assert.are.equal(8, ear.fight.points.nearDeath)
+		end)
+
+		it("grades your group's kill as usual when you only healed", function()
+			wow.startCombat()
+			wow.advance(40)
+			wow.fireEvent("PARTY_KILL", BRAKKA, GRIMBASH)
+			wow.meterFight({ { guid = GRIMBASH, name = "Grimbash", amount = 5000 } }, {
+				DamageDone = { { amount = 5000 } },
+				HealingDone = { { amount = 1600, me = true } },
+				DamageTaken = { { amount = 300, me = true }, { amount = 1500 } },
+			})
+			endFight()
+			local ear = ns.db.ears[1]
+			assert.is_true(ear.fight.read)
+			assert.is_nil(ear.fight.rule)
+			assert.are.equal(1.6, ear.fight.healed)
+		end)
+
+		it("grades a kill from its own fight after the next one begins", function()
+			wow.startCombat()
+			wow.fireEvent("PARTY_KILL", BRAKKA, GRIMBASH)
+			hardFight()
+			wow.endCombat()
+			wow.startCombat() -- a mob pulled before the grade settles
+			wow.meterFight({ { guid = MOB, name = "Syndicate Thug" } })
+			endFight()
+			assert.is_true(ns.db.ears[1].fight.read)
+		end)
+
+		it("takes a fight that hides who everyone is as the victim's", function()
+			wow.startCombat()
+			wow.fireEvent("PARTY_KILL", BRAKKA, GRIMBASH)
+			hardFight({ { guid = wow.secret(), name = "Grimbash", amount = 5000 } })
+			endFight()
+			assert.is_true(ns.db.ears[1].fight.read)
+		end)
+
+		it("counts only your own interrupts and dispels", function()
+			wow.startCombat()
+			wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+			wow.meterFight({ { guid = GRIMBASH, name = "Grimbash", amount = 5000 } }, {
+				DamageTaken = { { amount = 300, me = true } },
+				Interrupts = { { amount = 2, me = true }, { amount = 3 } },
+				Dispels = { { amount = 4 } },
+			})
+			endFight()
+			assert.are.equal(2, ns.db.ears[1].fight.disrupts)
+		end)
+	end)
 end)

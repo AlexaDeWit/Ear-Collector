@@ -115,6 +115,8 @@ function Tales.Story(ear)
 	local debt = type(fight.debt) == "number" and fight.debt or ear.vengeance or 0
 	if fight.rule == "vengeance" then
 		return pick(VENDETTA, ear)
+	elseif fight.rule == "absent" then
+		return nil -- not your fight to tell
 	end
 	local group, told, by = (fight.allies or 1) > 1, {}, {}
 	for _, r in ipairs(ns.Reasons.List(fight, ear)) do

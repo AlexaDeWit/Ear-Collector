@@ -141,7 +141,8 @@ addons such as Details read them instead of a combat log.
   the meter. Blizzard's meter window shows only while the `damageMeterEnabled`
   setting is on.
 - `PLAYER_REGEN_DISABLED` and `PLAYER_REGEN_ENABLED` fire as you enter and leave
-  combat. `UnitAffectingCombat("player")` reports it too.
+  combat. `UnitAffectingCombat("player")` reports it too. Healing a player who's
+  in combat puts you in combat (seen in game).
 
 - Grading reads a fight's `DamageTaken`, `DamageDone`, `HealingDone`,
   `Absorbs`, `Interrupts`, `Dispels`, `Deaths` and `EnemyDamageTaken` views.

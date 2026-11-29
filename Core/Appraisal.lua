@@ -2,8 +2,9 @@
 -- Each signal (the level colour, the odds, the danger to you, the fight's
 -- length, revenge...) falls into a named band worth some points. The total falls
 -- into grade buckets that widen as grades rise. A signal the game didn't give is
--- worth nothing, so with no fight record the grade is the level colour's, as
--- before. Pure logic: Detectors/FightFacts.lua reads the fight. Design: issue #46.
+-- worth nothing, so with no fight record the grade is the level colour's,
+-- unless the meter shows your group made the kill without you. Pure logic:
+-- Detectors/FightFacts.lua reads the fight. Design: issue #46.
 local _, ns = ...
 
 local Appraisal = {}
@@ -19,6 +20,8 @@ Appraisal.DAY = 24 * 60 * 60 -- earlier ears from the same player within this lo
 
 ---@class EarCollector.FightFacts
 ---@field read boolean whether the damage meter had a record of the fight
+---@field missing string? why it had none, for the debug log
+---@field absent boolean? no fight of yours had the victim in it, as best the meter can tell
 ---@field enemies integer? enemy players your side damaged
 ---@field allies integer? your side: you and the group members who took part
 ---@field secs number? seconds from entering combat to the kill
@@ -27,7 +30,7 @@ Appraisal.DAY = 24 * 60 * 60 -- earlier ears from the same player within this lo
 ---@field healed number? your healing and absorbs, in multiples of your health
 ---@field toughness number? your side's damage to the victim, in multiples of their health
 ---@field size number? the victim's maximum health, in multiples of yours
----@field disrupts integer? your side's interrupts and dispels
+---@field disrupts integer? your interrupts and dispels
 ---@field allyDeaths integer? others on your side who died in the fight
 ---@field died boolean? you died in the fight
 
@@ -37,7 +40,7 @@ Appraisal.DAY = 24 * 60 * 60 -- earlier ears from the same player within this lo
 ---@field fightScore number the fight's bands only: odds, danger, length and the rest
 ---@field why string[] the bands that counted, strongest first
 ---@field points table<string, number> each counted band's points
----@field rule "vengeance"|"grey"|nil a fixed rule that set the grade instead of the score
+---@field rule "vengeance"|"grey"|"absent"|nil a fixed rule that set the grade instead of the score
 
 local LEVEL = { [4] = { "red", 16 }, [3] = { "orange", 8 }, [1] = { "green", -8 } }
 
@@ -78,6 +81,11 @@ local function oddsAtMost(ratio)
 	end
 end
 
+-- Below your level: their level less yours is under 0, or they're green or grey.
+local function below(kill)
+	return type(kill.gap) == "number" and kill.gap < 0 or (kill.level or 2) < 2
+end
+
 local function withContest(test)
 	return function(f)
 		return contested(f) and test(f)
@@ -110,18 +118,18 @@ Appraisal.SIGNALS = {
 		-- Down in seconds: a feat, but not on someone lower than you (unless they had
 		-- your health or more), nor when you had them outnumbered two to one.
 		band("burst", 4, function(f, kill)
-			local lower = type(kill.gap) == "number" and kill.gap < 0 or (kill.level or 2) < 2
 			local r = odds(f)
 			return type(f.secs) == "number"
 				and f.secs <= Appraisal.BURST
-				and not (lower and not (type(f.size) == "number" and f.size >= 1))
+				and not (below(kill) and not (type(f.size) == "number" and f.size >= 1))
 				and not (r and r <= 1 / 2)
 		end),
 	},
 	{
-		-- Only against a smaller, lower foe: a stronger one who never hit back was burst down.
+		-- Only against a foe known to be smaller and lower: anyone else who never
+		-- hit back was burst down. An assist's own band already says you took little.
 		band("oneSided", -6, function(f, kill)
-			return f.sideTaken == 0 and (f.size or 0) < 1 and (kill.level or 2) <= 2
+			return f.sideTaken == 0 and type(f.size) == "number" and f.size < 1 and below(kill) and not kill.assist
 		end),
 	},
 	{ band("veryTough", 6, atLeast("toughness", 2.5)), band("tough", 3, atLeast("toughness", 1.5)) },
@@ -138,7 +146,7 @@ Appraisal.SIGNALS = {
 -- Bands about you and the victim rather than the fight.
 local REVENGE = { [1] = 9, [2] = 18 }
 local REPEAT = -4 -- per earlier ear from them today, counting up to two
-local ASSIST = -4 -- an assist where the meter shows you did little
+local ASSIST = -6 -- an assist where the meter shows you did little: Common at even odds
 
 local function add(parts, key, points, isFight)
 	parts[#parts + 1] = { key = key, points = points, fight = isFight, order = #parts }
@@ -158,8 +166,8 @@ function Appraisal.Bucket(score)
 end
 
 --- Score a kill.
----@param kill { level: integer, gap: integer?, debt: integer?, earlier: integer?, assist: boolean? }
---- level: Ears.Grade's 0..4; gap: their level less yours
+---@param kill { level: integer, gap: integer?, debt: integer?, earlier: integer?, assist: boolean?, group: boolean? }
+--- level: Ears.Grade's 0..4; gap: their level less yours; group: your group's killing blow
 ---@param facts EarCollector.FightFacts? nil before the fight is read
 ---@return EarCollector.Appraisal
 function Appraisal.Appraise(kill, facts)
@@ -218,6 +226,8 @@ function Appraisal.Appraise(kill, facts)
 		quality, rule = 5, "vengeance" -- whatever the fight
 	elseif kill.level == 0 then
 		quality, rule = math.min(debt, 2), "grey" -- gave no honor, raised only by revenge
+	elseif kill.group and facts and facts.absent then
+		quality, rule = 1 + math.min(debt, 2), "absent" -- your group's kill without you, raised only by revenge
 	else
 		quality = Appraisal.Bucket(score)
 	end

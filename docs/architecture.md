@@ -78,12 +78,14 @@ victims give no honor (`Ears.IsTrivial`).
 - Each signal falls into a named band worth some points (`Appraisal.SIGNALS`):
   the odds, your damage taken in health bars, the victim's health against
   yours, the fight's length or a kill within `Appraisal.BURST` (8) seconds, a
-  one-sided fight against a smaller, lower foe, the victim's toughness, your
-  healing and absorbs, interrupts and dispels, group members who fell, your own
+  one-sided fight against a foe known to be smaller and lower, the victim's
+  toughness, your healing and absorbs, your interrupts and dispels, group
+  members who fell, your own
   death, the level (orange, red and green by colour, and within yellow
   `Appraisal.LEVEL_STEP` per level, no lower than `Appraisal.LEVEL_FLOOR`),
   revenge (deaths owed), earlier ears from the player that day, and an assist
-  where the meter shows you took little damage and healed little.
+  where the meter shows you took little damage and healed little (enough to
+  make an even assist Common, and in place of the one-sided band).
 - A burst doesn't count against someone lower than you (unless they had your
   health or more), nor when you had them outnumbered two to one.
 - Being outnumbered and the fight's length count only when you took a quarter of
@@ -91,7 +93,15 @@ victims give no honor (`Ears.IsTrivial`).
   worth nothing, so without a fight record the grade is the level colour's.
 - The total falls into `Appraisal.BUCKETS`, which widen as grades rise. Three
   deaths owed (`Deaths.VENGEANCE`) is always Legendary. A grey victim is Poor,
-  raised one grade per death owed. Any other ear is at least Common.
+  raised one grade per death owed. Your group's kill made without you (no fight
+  of yours had the victim in it) is Common whatever their level, raised the
+  same way. Any other ear is at least Common.
+- **Attribution is best-effort.** The meter says how much each of your side
+  dealt, took and healed, and which enemies your side hit, but not who hit
+  whom. So a mob's hits on you count as danger: mobs joining a world-PvP fight
+  are part of the challenge. When the meter can't tell, the rules lean towards
+  credit: a source that hides who it is might be the victim, and an unknown
+  victim health never counts as smaller.
 
 **Grading after the fight.** `ns.Collect` gives a new ear its grade from the
 kill alone, then hands it to `FightFacts.Hold`. Out of combat the ear is graded
@@ -101,13 +111,14 @@ an old fight. In combat it waits in silence, however long the fight runs, so
 nothing distracts you mid-fight: no chat line, no pop-up. A camped repeat in
 combat goes unsaid too. When combat ends (`PLAYER_REGEN_ENABLED`, then
 `DamageMeter.SETTLE`) the meter's views for that fight are read once, every
-waiting ear is graded, and each gets its chat line and pop-up. When the fight's
-own session can't be told (a brawl that comes and goes, kept as one session by
-the meter), the meter's current fight serves, if the victim is in it. With
+waiting ear is graded, and each gets its chat line and pop-up. A fight's record
+grades an ear only if the victim is in it. When the fight's own session doesn't
+have them (a brawl that comes and goes, kept as one session by the meter), the
+meter's current fight serves, if they're in it. With
 `/ears debug` on, an ear with no record logs why. Every new ear saves how it was graded
 as `fight` (`Appraisal.Record`): the bands that counted, each one's points, the
-level gap, and the rule (`vengeance` or `grey`) when one set the grade instead
-of the score.
+level gap, and the rule (`vengeance`, `grey` or `absent`) when one set the
+grade instead of the score.
 Once the fight is read, its facts join them. `/ears debug` logs the arithmetic.
 Camped repeats are never graded.
 
