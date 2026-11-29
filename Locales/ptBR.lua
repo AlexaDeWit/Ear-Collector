@@ -205,6 +205,7 @@ L.WELCOME_BAGS = "Sua Algibeira de Orelhas abre junto com suas bolsas. Digite /e
 L.WELCOME = "Digite /ears para abrir sua Algibeira de Orelhas, e /ears help para ver os comandos."
 
 L.UNKNOWN_PLACE = "lugar desconhecido"
+L.RECENT_EAR = "%s%s: %s, %s, %s"
 L.RECENT_LEVEL = "nível %d %s"
 L.RECENT_REPEATS = " x%d"
 L.BAGS_ON = "A algibeira abre junto com suas bolsas. Digite /ears bags off para desativar."

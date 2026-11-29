@@ -248,6 +248,7 @@ L.WELCOME = "Type /ears to open your Ear Pouch, and /ears help for commands."
 
 -- /ears. The commands themselves stay in English, as players type them.
 L.UNKNOWN_PLACE = "unknown place"
+L.RECENT_EAR = "%s%s: %s, %s, %s" -- the ear, L.RECENT_REPEATS, who, where, when
 L.RECENT_LEVEL = "level %d %s" -- level, then class
 L.RECENT_REPEATS = " x%d" -- after the ear's name: kills it counts
 L.BAGS_ON = "The pouch opens with your bags. /ears bags off to stop."

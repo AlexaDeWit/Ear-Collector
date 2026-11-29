@@ -13,7 +13,7 @@ end
 local function describeEar(ear)
 	local class = Chat.ClassName(ear.class, ear.className)
 	local camped = ear.camped > 0 and L.RECENT_REPEATS:format(ear.camped + 1) or ""
-	return ("%s%s: %s, %s, %s"):format(
+	return L.RECENT_EAR:format(
 		Chat.EarName(ear),
 		camped,
 		ear.level and L.RECENT_LEVEL:format(ear.level, class) or class,

@@ -200,6 +200,7 @@ L.WELCOME_BAGS = "Il sacchetto delle orecchie si apre con le borse. Scrivi /ears
 L.WELCOME = "Scrivi /ears per aprire il sacchetto delle orecchie e /ears help per i comandi."
 
 L.UNKNOWN_PLACE = "luogo sconosciuto"
+L.RECENT_EAR = "%s%s: %s, %s, %s"
 L.RECENT_LEVEL = "livello %d %s"
 L.RECENT_REPEATS = " x%d"
 L.BAGS_ON = "Il sacchetto si apre con le borse. /ears bags off per disattivare."

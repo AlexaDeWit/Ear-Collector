@@ -25,6 +25,7 @@
 
 Core\Init.lua
 Locales\enUS.lua
+Locales\frFR.lua
 Locales\itIT.lua
 Locales\ptBR.lua
 Core\Locale.lua

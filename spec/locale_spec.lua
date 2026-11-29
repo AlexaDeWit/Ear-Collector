@@ -452,8 +452,8 @@ describe("languages", function()
 		assert.is_true(shown["« " .. ns.Tales.Story(ear) .. " »"])
 	end)
 
-	it("speaks English when it has no file for the game's language", function()
-		local ns = load("koKR")
+	it("speaks English when it has no file for the game's language, as for a British client", function()
+		local ns = load("enGB")
 		assert.are.equal(ns.Locales.enUS, ns.L)
 	end)
 
