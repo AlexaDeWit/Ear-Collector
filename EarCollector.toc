@@ -1,6 +1,16 @@
 ## Interface: 16001
 ## Title: Ear Collector
 ## Notes: Collect an ear from every enemy player you kill in the open world.
+## Notes-deDE: Sammle ein Ohr von jedem feindlichen Spieler, den du in der offenen Welt tötest.
+## Notes-frFR: Récupérez une oreille sur chaque joueur ennemi que vous tuez en monde ouvert.
+## Notes-esES: Consigue una oreja de cada jugador enemigo que mates en el mundo abierto.
+## Notes-esMX: Consigue una oreja de cada jugador enemigo que mates en el mundo abierto.
+## Notes-itIT: Raccogli un orecchio da ogni giocatore nemico che uccidi nel mondo aperto.
+## Notes-ptBR: Colete uma orelha de cada jogador inimigo que você matar no mundo aberto.
+## Notes-ruRU: Собирайте ухо с каждого вражеского игрока, убитого вами в открытом мире.
+## Notes-koKR: 필드에서 처치한 적 플레이어마다 귀를 하나씩 모읍니다.
+## Notes-zhCN: 从你在野外击杀的每个敌对玩家身上收集一只耳朵。
+## Notes-zhTW: 從你在野外擊殺的每個敵對玩家身上收集一隻耳朵。
 ## Author: Alexa DeWit
 ## Version: @project-version@
 ## SavedVariables: EarCollectorDB

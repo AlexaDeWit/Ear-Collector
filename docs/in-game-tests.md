@@ -328,6 +328,25 @@ log). This test checks that closing the pouch with Escape never shows up there.
 5. Collect an ear with the Ledger open: the numbers update.
 6. Note anything that overlaps or runs off the window.
 
+## Languages
+
+If you can switch the game's language (in the Battle.net app, the game's
+settings, Text Language), try German or Russian, whose words run longest, and
+one of Chinese or Korean.
+
+1. In the addon list on the character screen, Ear Collector's description is
+   in that language.
+2. Open the pouch. The tab names, the Ledger's four boxes, the Rivals column
+   headings and marks all fit without being cut off. If the Ledger's grade
+   legend would run off, it shows coloured numbers without the grade names.
+3. Collect an ear. The chat line, the pop-up and the ear's tooltip read in that
+   language, with the grade names the game uses for items.
+4. Shift-click the ear into your chat box. The line starts with the grade and
+   the ear's name in brackets, like an item link. Send it in party or guild
+   chat to someone with Ear Collector in English: in their window, that part
+   shows in the grade's colour.
+5. Screenshot anything that's cut off, overlaps, or still shows English.
+
 ## Reporting back
 
 After a `/reload` or logout, attach these to your report (or paste them):

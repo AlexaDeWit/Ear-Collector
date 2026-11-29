@@ -59,7 +59,7 @@ local function remind(unit)
 	end
 	reminded[guid] = now
 	local lastAt = Deaths.LastFought(db, guid)
-	ns.Trace(db, "GRUDGE", nil, guid, ("reminder: %d owed, last fought %s"):format(debt, ns.L.Date(lastAt)))
+	ns.Trace(db, "GRUDGE", nil, guid, ("reminder: %d owed, last fought %s"):format(debt, date("%Y-%m-%d", lastAt)))
 	if db.settings.announce then
 		Errors.Call("chat", ns.Chat.AnnounceGrudge, who, debt, lastAt)
 	end

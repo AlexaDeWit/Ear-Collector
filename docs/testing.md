@@ -38,8 +38,10 @@ to assert an error stays contained.
 Specs assert English text exactly. `spec/locale_spec.lua` loads a test language
 that writes every word from `Locales/enUS.lua` in capitals, then shows the
 addon's chat lines, pop-ups, tooltips, tabs, options and commands. Any lowercase
-word left is one still written into the code. It also checks each language the
-addon ships against English.
+word left is one still written into the code. It also checks that each
+language the addon ships sets every English key with the same slots, shows the
+same screens in each with nothing left unfilled, and that a share in any of
+them is recognised by every reader.
 
 ## The fake client
 

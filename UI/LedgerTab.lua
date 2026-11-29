@@ -29,15 +29,18 @@ function LedgerTab.ClassStyle(entry)
 	return ns.Chat.LocalClassName(entry.class, entry.name), ns.Chat.ClassHex(entry.class) or UNKNOWN_GREY
 end
 
---- The grade legend: "Poor 1  Common 4 ..." in grade colours, grades you have only.
+--- The grade legend: "Poor 1  Common 4 ..." in grade colours, grades you have
+--- only; with `short`, the counts alone, for a language whose names don't fit.
 ---@param byQuality table<integer, integer>
+---@param short boolean?
 ---@return string
-function LedgerTab.GradeLegend(byQuality)
+function LedgerTab.GradeLegend(byQuality, short)
 	local parts = {}
 	for grade = 0, 5 do
 		local quality, count = ns.QUALITY[grade], byQuality[grade] or 0
 		if quality and count > 0 then
-			parts[#parts + 1] = ("|c%s%s|r %d"):format(quality.color, quality.name, count)
+			parts[#parts + 1] = short and ("|c%s%d|r"):format(quality.color, count)
+				or ("|c%s%s|r %d"):format(quality.color, quality.name, count)
 		end
 	end
 	return table.concat(parts, "  ")
@@ -174,6 +177,9 @@ local function refresh()
 		end
 	end
 	w.legend:SetText(LedgerTab.GradeLegend(summary.byQuality))
+	if w.legend:GetStringWidth() > INNER then
+		w.legend:SetText(LedgerTab.GradeLegend(summary.byQuality, true))
+	end
 
 	local most = summary.byClass[1] and summary.byClass[1].count or 1
 	for i, row in ipairs(w.classes) do

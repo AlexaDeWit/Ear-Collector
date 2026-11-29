@@ -79,6 +79,23 @@ describe("pouch tabs", function()
 			assert.is_true(ns.EarsTab.Widgets().slots[1].highlightLocked)
 		end)
 
+		it("shows only the counts when the grades' names don't fit", function()
+			local ears = {}
+			for grade = 0, 5 do
+				ears[#ears + 1] =
+					{ guid = "P" .. grade, class = "ROGUE", zone = "Hillsbrad Foothills", quality = grade }
+			end
+			collect(ears)
+			ns.QUALITY[5].name = ("Legendary"):rep(6)
+			wow.slash("/ears")
+			tab("Ledger"):Click()
+			local legend = ns.LedgerTab.Widgets().legend:GetText()
+			assert.are.equal(
+				"|cff9d9d9d1|r  |cffffffff1|r  |cff1eff001|r  |cff0070dd1|r  |cffa335ee1|r  |cffff80001|r",
+				legend
+			)
+		end)
+
 		it("hides the page buttons on the Ledger, which has one page", function()
 			wow.slash("/ears")
 			tab("Ledger"):Click()
@@ -129,8 +146,7 @@ describe("pouch tabs", function()
 			assert.is_false(w.grades[1]:IsShown())
 			local _, _, _, x = w.grades[2]:GetPoint(1)
 			assert.are.equal(Pouch.PAD + inner / 4, x) -- right after Poor
-			assert.matches("Poor|r 1", w.legend:GetText())
-			assert.is_nil(w.legend:GetText():find("Common"))
+			assert.are.equal("|cff9d9d9dPoor|r 1  |cff1eff00Uncommon|r 2  |cff0070ddRare|r 1", w.legend:GetText())
 
 			assert.are.equal("|cfffff468Rogue|r", w.classes[1].name:GetText())
 			assert.are.equal("3", w.classes[1].count:GetText())
