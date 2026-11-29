@@ -232,6 +232,7 @@ L.EAR_GONE = "Cette oreille n'est plus dans votre bourse."
 L.WELCOME_BAGS = "Votre Bourse à oreilles s'ouvre avec vos sacs. Tapez /ears pour les commandes."
 L.WELCOME = "Tapez /ears pour ouvrir votre Bourse à oreilles, et /ears help pour les commandes."
 
+L.PLACE = "%s, %s"
 L.UNKNOWN_PLACE = "lieu inconnu"
 L.RECENT_EAR = "%s%s : %s, %s, %s"
 L.RECENT_LEVEL = "niveau %d %s"

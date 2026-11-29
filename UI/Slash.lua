@@ -5,7 +5,7 @@ local Chat, Ears, Errors, L = ns.Chat, ns.Ears, ns.Errors, ns.L
 
 local function where(ear)
 	if ear.subzone and ear.zone then
-		return ("%s, %s"):format(ear.subzone, ear.zone)
+		return L.PLACE:format(ear.subzone, ear.zone)
 	end
 	return ear.zone or L.UNKNOWN_PLACE
 end

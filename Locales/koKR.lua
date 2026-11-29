@@ -225,6 +225,7 @@ L.WELCOME =
 	"/ears를 입력하면 귀 주머니가 열리고, /ears help를 입력하면 명령어를 볼 수 있습니다."
 
 -- /ears. A particle after a command suits how the command's last word sounds.
+L.PLACE = "%s, %s"
 L.UNKNOWN_PLACE = "알 수 없는 장소"
 L.RECENT_EAR = "%s%s: %s, %s, %s"
 L.RECENT_LEVEL = "레벨 %d %s"

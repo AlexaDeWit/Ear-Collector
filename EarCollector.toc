@@ -31,6 +31,8 @@ Locales\frFR.lua
 Locales\itIT.lua
 Locales\koKR.lua
 Locales\ptBR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 Core\Locale.lua
 Core\Errors.lua
 Core\Events.lua

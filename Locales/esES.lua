@@ -206,6 +206,7 @@ L.WELCOME_BAGS = "Tu faltriquera de orejas se abre con tus bolsas. Escribe /ears
 L.WELCOME = "Escribe /ears para abrir tu faltriquera de orejas, y /ears help para ver los comandos."
 
 -- /ears.
+L.PLACE = "%s, %s"
 L.UNKNOWN_PLACE = "lugar desconocido"
 L.RECENT_EAR = "%s%s: %s, %s, %s"
 L.RECENT_LEVEL = "nivel %d %s"

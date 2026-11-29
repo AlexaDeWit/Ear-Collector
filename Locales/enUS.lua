@@ -247,6 +247,7 @@ L.WELCOME_BAGS = "Your Ear Pouch opens with your bags. Type /ears for commands."
 L.WELCOME = "Type /ears to open your Ear Pouch, and /ears help for commands."
 
 -- /ears. The commands themselves stay in English, as players type them.
+L.PLACE = "%s, %s" -- a subzone, then its zone
 L.UNKNOWN_PLACE = "unknown place"
 L.RECENT_EAR = "%s%s: %s, %s, %s" -- the ear, L.RECENT_REPEATS, who, where, when
 L.RECENT_LEVEL = "level %d %s" -- level, then class
