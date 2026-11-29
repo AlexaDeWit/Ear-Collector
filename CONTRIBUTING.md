@@ -154,11 +154,13 @@ a single line.
 
 2. Set every key in `Locales/enUS.lua`, in its order. The grades are the game's
    own item quality names (`ITEM_QUALITY0_DESC` to `ITEM_QUALITY5_DESC`), and
-   other game terms are the client's.
+   other game terms are the client's. `scripts/setup-tools.sh` downloads every
+   client's strings to `.cache/wow-api/src/data/globalstring/`: find the
+   English term's key in `enUS.ts`, then the same key in your language's file.
 3. Replace the functions whose grammar differs from English: `L.Noun` and
    `L.Count`, `L.Word`, `L.Ordinal`, `L.Article` (`""` in a language without
-   one), `L.Date` (with your own month names: the game's `date("%b")` is
-   English), `L.Who`, `L.Times`, `L.GrudgeHistory` and the `L.Reason*` lines.
+   one), `L.Date` (with your own month names, not the game's `date("%b")`),
+   `L.Who`, `L.Times`, `L.GrudgeHistory` and the `L.Reason*` lines.
    English's `L.Capital` and `L.Lower` handle accented Latin and Cyrillic
    letters; set them only if your rules differ, as German does.
 4. `L.EAR_NAME` keeps one `%s`, which takes any name unchanged. A shared ear
