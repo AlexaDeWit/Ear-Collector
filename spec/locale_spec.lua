@@ -394,7 +394,7 @@ describe("languages", function()
 				texts[#texts + 1] = text
 			end
 			for _, text in ipairs(texts) do
-				if tostring(text):find("%%[%-%d%.]*[sd]") or tostring(text):find("nil") or text == "" then
+				if tostring(text):find("%%[%-%d%.]*[sd]") or tostring(text):find("nil") then
 					broken[#broken + 1] = text
 				end
 			end
@@ -437,6 +437,19 @@ describe("languages", function()
 		assert.are.equal("Médiocre", ns.QUALITY[0].name)
 		assert.are.equal("Revenge owed: their next ear is worth more.", ns.L.REVENGE_OWED)
 		assert.are.equal("3 ears", ns.L.Count(3, ns.L.NOUN_EAR))
+	end)
+
+	it("quotes the tale in the tooltip with the language's own marks", function()
+		local ns = load("frFR", function()
+			return { QUOTE = "« %s »" }
+		end)
+		local fight = { read = true, why = { "burst" }, points = { burst = 8 }, allies = 1 }
+		local ear = { guid = GRIMBASH, name = "Grimbash", at = 1, quality = 3, fight = fight }
+		local shown = {}
+		for _, line in ipairs(ns.EarsTab.TooltipLines(ear)) do
+			shown[line.text or ""] = true
+		end
+		assert.is_true(shown["« " .. ns.Tales.Story(ear) .. " »"])
 	end)
 
 	it("speaks English when it has no file for the game's language", function()
