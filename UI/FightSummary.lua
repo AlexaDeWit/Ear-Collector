@@ -42,7 +42,8 @@ function FightSummary.Lines(ear)
 			rest[#rest + 1] = signed and sign(list[i].points) .. list[i].line or L.Lower(list[i].line)
 		end
 		if #rest > 0 then
-			add(signed and table.concat(rest, ", ") or L.Capital(table.concat(rest, ", ")), "note")
+			local text = table.concat(rest, L.LIST_SEPARATOR)
+			add(signed and text or L.Capital(text), "note")
 		end
 	end
 	if fight.rule == "vengeance" then

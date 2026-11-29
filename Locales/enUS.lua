@@ -42,18 +42,48 @@ function L.Ordinal(n)
 	return ORDINALS[n] or n .. "th"
 end
 
---- Text with its first letter capitalised, or lowercased.
-function L.Capital(text)
-	return text:sub(1, 1):upper() .. text:sub(2)
+-- Letters with two cases beyond ASCII, in UTF-8: accented Latin (À to Þ) and
+-- Cyrillic (А to Я, Ё). Lua's upper and lower know only ASCII.
+local UPPER, LOWER = {}, {}
+local function pair(upper, lower)
+	UPPER[lower], LOWER[upper] = upper, lower
 end
-function L.Lower(text)
-	return text:sub(1, 1):lower() .. text:sub(2)
+for byte = 0x80, 0x9E do
+	if byte ~= 0x97 then -- ×
+		pair("\195" .. string.char(byte), "\195" .. string.char(byte + 0x20))
+	end
+end
+for byte = 0x90, 0x9F do
+	pair("\208" .. string.char(byte), "\208" .. string.char(byte + 0x20))
+end
+for byte = 0xA0, 0xAF do
+	pair("\208" .. string.char(byte), "\209" .. string.char(byte - 0x20))
+end
+pair("\208\129", "\209\145")
+
+local function change(text, case, ascii)
+	local first = text:match("^[^\128-\191][\128-\191]*") or ""
+	local changed = case[first] or #first == 1 and ascii(first) or first
+	return changed .. text:sub(#first + 1)
 end
 
---- "a" or "an" before a grade's name.
-function L.Article(grade)
-	return grade:find("^[AEIOU]") and "an" or "a"
+--- Text with its first letter capitalised, or lowercased. Letters without
+--- case, such as Chinese, stay as they are.
+function L.Capital(text)
+	return change(text, UPPER, string.upper)
 end
+function L.Lower(text)
+	return change(text, LOWER, string.lower)
+end
+
+--- "a " or "an " before a grade's name, with its space; "" in a language without.
+function L.Article(grade)
+	return grade:find("^[AEIOU]") and "an " or "a "
+end
+
+-- Between the sentences of a chat line, and the items of a list.
+L.SENTENCE_SEPARATOR = " "
+L.LIST_SEPARATOR = ", "
 
 --- A date without leading zeros: "Nov 1", or with `style` "time" ("Nov 1 14:05"),
 --- "year" ("Nov 1, 2026") or "full" ("Nov 1, 2026 14:05").
@@ -86,8 +116,8 @@ L.UNKNOWN_CLASS = "Unknown class"
 L.QUOTE = '"%s"' -- the kill told in the player's words
 
 -- Chat lines.
-L.COLLECTED = "You collected %s %s %s." -- "a", the grade, the ear
-L.VENGEANCE_COLLECTED = "Vengeance! You collected %s %s %s."
+L.COLLECTED = "You collected %s%s %s." -- L.Article, the grade, the ear
+L.VENGEANCE_COLLECTED = "Vengeance! You collected %s%s %s."
 L.KILLING_BLOW_BY = "Killing blow: %s."
 L.KILLING_BLOW_GROUP = "Killing blow: your group."
 L.ASSIST_NOTE = "Assist."

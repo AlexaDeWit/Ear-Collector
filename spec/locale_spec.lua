@@ -111,6 +111,195 @@ local function load(locale, words)
 	end)
 end
 
+-- Every reason, note and tale, from ears made up to reach each one.
+local function reasonTexts(ns)
+	local texts = {}
+	local function fight(fields)
+		local out = {
+			read = true,
+			enemies = 3,
+			allies = 1,
+			secs = 70,
+			taken = 1.8,
+			sideTaken = 0,
+			healed = 1.6,
+			toughness = 2.6,
+			size = 2.1,
+			disrupts = 3,
+			allyDeaths = 2,
+			died = true,
+			gap = 3,
+			debt = 1,
+			earlier = 1,
+		}
+		for key, value in pairs(fields) do
+			out[key] = value
+		end
+		return out
+	end
+	local function show(ear)
+		for _, line in ipairs(ns.FightSummary.Lines(ear)) do
+			texts[#texts + 1] = line.text
+		end
+		texts[#texts + 1] = ns.FightSummary.Short(ear)
+		texts[#texts + 1] = ns.Tales.Story(ear)
+	end
+	local keys = { "red", "orange", "green", "above", "below", "revenge", "repeat", "assist" }
+	for _, bands in ipairs(ns.Appraisal.SIGNALS) do
+		for _, band in ipairs(bands) do
+			keys[#keys + 1] = band.key
+		end
+	end
+	for _, key in ipairs(keys) do
+		for _, allies in ipairs({ 1, 4 }) do
+			for _, debt in ipairs({ 1, 2 }) do
+				show({
+					guid = GRIMBASH,
+					at = 1,
+					quality = 2,
+					fight = fight({ why = { key }, points = { [key] = 8 }, allies = allies, debt = debt }),
+				})
+			end
+		end
+		show({ quality = 2, fight = fight({ why = { key }, points = { [key] = -2 }, gap = false }) })
+	end
+	for _, pair in ipairs({
+		{ "costYourLife", "orange" },
+		{ "burst", "giant" },
+		{ "outnumbered", "red" },
+		{ "zerg", "oneSided" },
+		{ "veryTough", "carried" },
+		{ "tough", "healer" },
+	}) do
+		local points = { [pair[1]] = 8, [pair[2]] = 8 }
+		for _, allies in ipairs({ 1, 4 }) do
+			show({
+				guid = GRIMBASH,
+				at = 2,
+				quality = 3,
+				fight = fight({ why = pair, points = points, allies = allies }),
+			})
+		end
+	end
+	for _, ear in ipairs({
+		{ quality = 2, pending = true },
+		{
+			quality = 5,
+			vengeance = 3,
+			fight = fight({ rule = "vengeance", why = { "zerg" }, points = { zerg = -9 } }),
+		},
+		{ quality = 5, vengeance = 3, fight = fight({ rule = "vengeance", why = {}, points = {} }) },
+		{ quality = 1, fight = fight({ rule = "grey", why = { "revenge" }, points = { revenge = 9 } }) },
+		{ quality = 1, fight = fight({ rule = "absent", read = false, why = {}, points = {} }) },
+		{ quality = 2, fight = fight({ read = false, why = {}, points = {} }) },
+		{ quality = 2, fight = fight({ why = {}, points = {}, score = 4 }) },
+	}) do
+		show(ear)
+	end
+	local many = fight({ why = {}, points = {} })
+	for _, key in ipairs(keys) do
+		many.why[#many.why + 1] = key
+		many.points[key] = 2
+	end
+	show({ quality = 3, fight = many })
+	many.rule = "vengeance"
+	show({ quality = 5, vengeance = 4, fight = many })
+	texts[#texts + 1] = ns.Share.Text({ name = "Grimbash", quality = 3, at = 1 })
+	assert.is_true(#texts > 150, #texts .. " texts")
+	return texts
+end
+
+-- What a player reads in a session: a hard fight, a repeat, a group kill and
+-- an assist, deaths and a grudge, every tab and tooltip, every command, the
+-- options and a share.
+local function screenTexts(ns)
+	wow.fireEvent("PLAYER_ENTERING_WORLD", false, false)
+	wow.fireEvent("PLAYER_LOGIN")
+	-- A hard fight: a graded ear with reasons and a tale, its chat line and pop-up.
+	wow.startCombat()
+	wow.advance(40)
+	wow.state().units.target = GRIMBASH
+	wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+	wow.meterFight({ { guid = GRIMBASH, name = "Grimbash", amount = 9000 } }, {
+		DamageTaken = { { amount = 1200, me = true }, { amount = 900 } },
+		DamageDone = { { amount = 5000, me = true }, { amount = 4000 } },
+		HealingDone = { { amount = 600, me = true } },
+		Interrupts = { { amount = 2, me = true } },
+	})
+	wow.endCombat()
+	wow.advance(ns.DamageMeter.SETTLE)
+	ns.Toast.Active()[1]:Enter()
+	-- A repeat, your group's kill without you, and an assist.
+	wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+	wow.fireEvent("PARTY_KILL", BRAKKA, KORGA)
+	-- Deaths, a grudge, and its reminder a few days on.
+	for _ = 1, 3 do
+		ns.RecordDeath(ns.db, { guid = VELARIA, name = "Velaria", class = "ROGUE", race = "Troll", level = 61 })
+		wow.advance(60)
+	end
+	ns.Toast.Active()[1]:Enter()
+	for _ = 1, 2 do -- Korga, whose ear your group took, killing you more often: a nemesis
+		ns.RecordDeath(ns.db, { guid = KORGA, name = "Korga", class = "SHAMAN", race = "Orc", level = 60 })
+		wow.advance(60)
+	end
+	wow.advance(2 * DAY)
+	wow.state().units.nameplate1 = VELARIA
+	wow.fireEvent("NAME_PLATE_UNIT_ADDED", "nameplate1")
+	wow.state().units.mouseover = VELARIA
+	_G.GameTooltip:SetUnit("mouseover")
+	-- The pouch, its tabs and their tooltips, and the drawer.
+	wow.slash("/ears")
+	ns.EarsTab.Widgets().slots[1]:Enter()
+	for _, id in ipairs({ "Ledger", "Rivals" }) do
+		ns.Pouch.SelectTab(id)
+	end
+	for _, rival in ipairs(ns.Rivals.List(ns.db.ears, ns.db.deaths)) do
+		ns.Chat.ShowTooltip(_G.UIParent, "ANCHOR_RIGHT", ns.RivalsTab.TooltipLines(rival))
+	end
+	ns.Pouch.SelectTab("Ears")
+	ns.GradeFilter.Buttons()[2]:Enter()
+	_G.EarCollector_OnAddonCompartmentEnter(nil, _G.UIParent)
+	-- Every command.
+	for _, command in ipairs({
+		"help",
+		"stats",
+		"recent",
+		"bags on",
+		"bags off",
+		"popup on",
+		"popup off",
+		"popup move",
+		"popup reset",
+		"sound on",
+		"sound off",
+		"debug",
+		"debug",
+		"errors",
+	}) do
+		wow.slash("/ears " .. command)
+	end
+	-- The options page.
+	local texts = {}
+	for _, item in ipairs(wow.settingsCategory(ns.Options.TITLE).layout.initializers) do
+		texts[#texts + 1] = item.header or item.buttonText or item.name
+		texts[#texts + 1] = item.tooltip
+		texts[#texts + 1] = item.setting and item.setting.name
+		local options = type(item.options) == "function" and item.options() or {}
+		for _, option in ipairs(options.data or {}) do
+			texts[#texts + 1] = option.label
+		end
+	end
+	-- Sharing.
+	texts[#texts + 1] = ns.Share.Text(ns.db.ears[1])
+	for _, list in ipairs({ wow.state().printed, wow.state().shown }) do
+		for _, text in ipairs(list) do
+			texts[#texts + 1] = text
+		end
+	end
+	assert.is_true(#texts > 150, #texts .. " texts") -- enough of the addon was shown
+	return texts
+end
+
 describe("languages", function()
 	it("has every word the code asks for in the English file", function()
 		local ns = load("enUS")
@@ -158,6 +347,86 @@ describe("languages", function()
 				assert.are.same({}, problems(words, ns.Locales.enUS, code))
 			end
 		end
+	end)
+
+	-- Functions a language may take from English as they are.
+	local SHARED = { Capital = true, Lower = true }
+
+	-- English keys a translation hasn't set itself, at any depth.
+	local function unset(words, english, path, out)
+		for key, base in pairs(english) do
+			local value, name = rawget(words, key), ("%s.%s"):format(path, tostring(key))
+			if value == nil and type(key) == "string" and not SHARED[key] then
+				out[#out + 1] = name
+			elseif type(value) == "table" and type(base) == "table" then
+				unset(value, base, name, out)
+			end
+		end
+		return out
+	end
+
+	local function shipped()
+		local codes = {}
+		for code in pairs(load("enUS").Locales) do
+			codes[#codes + 1] = code ~= "enUS" and code or nil
+		end
+		table.sort(codes)
+		return codes
+	end
+
+	it("ships every language whole, so none shows a word of English", function()
+		local ns = load("enUS")
+		for code, words in pairs(ns.Locales) do
+			local missing = unset(words, ns.Locales.enUS, code, {})
+			for grade = 0, 5 do
+				missing[#missing + 1] = not words.GRADES[grade] and "GRADES." .. grade or nil
+			end
+			table.sort(missing)
+			assert.are.same({}, missing)
+		end
+	end)
+
+	it("tells every line in each language it ships, with nothing left to fill in", function()
+		for _, code in ipairs(shipped()) do
+			local ns = load(code)
+			local texts, broken = reasonTexts(ns), {}
+			for _, text in ipairs(screenTexts(ns)) do
+				texts[#texts + 1] = text
+			end
+			for _, text in ipairs(texts) do
+				if tostring(text):find("%%[%-%d%.]*[sd]") or tostring(text):find("nil") or text == "" then
+					broken[#broken + 1] = text
+				end
+			end
+			assert.are.same({}, broken, code)
+			assert.are.same({}, ns.db.errors, code)
+		end
+	end)
+
+	it("recognises a share from any language it ships, whatever the reader's language", function()
+		local ns = load("enUS")
+		for code, words in pairs(ns.Locales) do
+			for grade = 0, 5 do
+				local shared = ("%s [%s]"):format(words.GRADES[grade], words.EAR_NAME:format("Grimbásh"))
+				local coloured = ("|c%s%s|r"):format(ns.QUALITY[grade].color, shared)
+				assert.are.equal("ok " .. coloured .. ".", ns.Share.Colour("ok " .. shared .. "."), code)
+				if words.GRADES[grade]:byte(1) < 0xE0 then -- a word with spaces around it
+					assert.is_nil((ns.Share.Colour("x" .. shared) or ""):find(coloured, 1, true), code)
+				end
+			end
+		end
+	end)
+
+	it("changes the case of a first letter in any alphabet with cases", function()
+		local L = load("enUS").Locales.enUS
+		assert.are.equal("Épique", L.Capital("épique"))
+		assert.are.equal("Эпический", L.Capital("эпический"))
+		assert.are.equal("Рост", L.Capital("рост"))
+		assert.are.equal("ёлка", L.Lower("Ёлка"))
+		assert.are.equal("üble Lage", L.Lower("Üble Lage"))
+		assert.are.equal("×2", L.Lower("×2"))
+		assert.are.equal("传说", L.Capital("传说"))
+		assert.are.equal("", L.Capital(""))
 	end)
 
 	it("falls back to English, word by word, for what a translation leaves out", function()
@@ -233,188 +502,11 @@ describe("languages", function()
 		end
 
 		it("tells every reason, note and tale in the player's language", function()
-			local texts = {}
-			local function fight(fields)
-				local out = {
-					read = true,
-					enemies = 3,
-					allies = 1,
-					secs = 70,
-					taken = 1.8,
-					sideTaken = 0,
-					healed = 1.6,
-					toughness = 2.6,
-					size = 2.1,
-					disrupts = 3,
-					allyDeaths = 2,
-					died = true,
-					gap = 3,
-					debt = 1,
-					earlier = 1,
-				}
-				for key, value in pairs(fields) do
-					out[key] = value
-				end
-				return out
-			end
-			local function show(ear)
-				for _, line in ipairs(ns.FightSummary.Lines(ear)) do
-					texts[#texts + 1] = line.text
-				end
-				texts[#texts + 1] = ns.FightSummary.Short(ear)
-				texts[#texts + 1] = ns.Tales.Story(ear)
-			end
-			local keys = { "red", "orange", "green", "above", "below", "revenge", "repeat", "assist" }
-			for _, bands in ipairs(ns.Appraisal.SIGNALS) do
-				for _, band in ipairs(bands) do
-					keys[#keys + 1] = band.key
-				end
-			end
-			for _, key in ipairs(keys) do
-				for _, allies in ipairs({ 1, 4 }) do
-					for _, debt in ipairs({ 1, 2 }) do
-						show({
-							guid = GRIMBASH,
-							at = 1,
-							quality = 2,
-							fight = fight({ why = { key }, points = { [key] = 8 }, allies = allies, debt = debt }),
-						})
-					end
-				end
-				show({ quality = 2, fight = fight({ why = { key }, points = { [key] = -2 }, gap = false }) })
-			end
-			for _, pair in ipairs({
-				{ "costYourLife", "orange" },
-				{ "burst", "giant" },
-				{ "outnumbered", "red" },
-				{ "zerg", "oneSided" },
-				{ "veryTough", "carried" },
-				{ "tough", "healer" },
-			}) do
-				local points = { [pair[1]] = 8, [pair[2]] = 8 }
-				for _, allies in ipairs({ 1, 4 }) do
-					show({
-						guid = GRIMBASH,
-						at = 2,
-						quality = 3,
-						fight = fight({ why = pair, points = points, allies = allies }),
-					})
-				end
-			end
-			for _, ear in ipairs({
-				{ quality = 2, pending = true },
-				{
-					quality = 5,
-					vengeance = 3,
-					fight = fight({ rule = "vengeance", why = { "zerg" }, points = { zerg = -9 } }),
-				},
-				{ quality = 5, vengeance = 3, fight = fight({ rule = "vengeance", why = {}, points = {} }) },
-				{ quality = 1, fight = fight({ rule = "grey", why = { "revenge" }, points = { revenge = 9 } }) },
-				{ quality = 1, fight = fight({ rule = "absent", read = false, why = {}, points = {} }) },
-				{ quality = 2, fight = fight({ read = false, why = {}, points = {} }) },
-				{ quality = 2, fight = fight({ why = {}, points = {}, score = 4 }) },
-			}) do
-				show(ear)
-			end
-			local many = fight({ why = {}, points = {} })
-			for _, key in ipairs(keys) do
-				many.why[#many.why + 1] = key
-				many.points[key] = 2
-			end
-			show({ quality = 3, fight = many })
-			many.rule = "vengeance"
-			show({ quality = 5, vengeance = 4, fight = many })
-			texts[#texts + 1] = ns.Share.Text({ name = "Grimbash", quality = 3, at = 1 })
-			assert.is_true(#texts > 150, #texts .. " texts")
-			assert.are.same({}, untranslated(texts))
+			assert.are.same({}, untranslated(reasonTexts(ns)))
 		end)
 
 		it("shows every word in the player's language", function()
-			wow.fireEvent("PLAYER_ENTERING_WORLD", false, false)
-			wow.fireEvent("PLAYER_LOGIN")
-			-- A hard fight: a graded ear with reasons and a tale, its chat line and pop-up.
-			wow.startCombat()
-			wow.advance(40)
-			wow.state().units.target = GRIMBASH
-			wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
-			wow.meterFight({ { guid = GRIMBASH, name = "Grimbash", amount = 9000 } }, {
-				DamageTaken = { { amount = 1200, me = true }, { amount = 900 } },
-				DamageDone = { { amount = 5000, me = true }, { amount = 4000 } },
-				HealingDone = { { amount = 600, me = true } },
-				Interrupts = { { amount = 2, me = true } },
-			})
-			wow.endCombat()
-			wow.advance(ns.DamageMeter.SETTLE)
-			ns.Toast.Active()[1]:Enter()
-			-- A repeat, your group's kill without you, and an assist.
-			wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
-			wow.fireEvent("PARTY_KILL", BRAKKA, KORGA)
-			-- Deaths, a grudge, and its reminder a few days on.
-			for _ = 1, 3 do
-				ns.RecordDeath(ns.db, { guid = VELARIA, name = "Velaria", class = "ROGUE", race = "Troll", level = 61 })
-				wow.advance(60)
-			end
-			ns.Toast.Active()[1]:Enter()
-			for _ = 1, 2 do -- Korga, whose ear your group took, killing you more often: a nemesis
-				ns.RecordDeath(ns.db, { guid = KORGA, name = "Korga", class = "SHAMAN", race = "Orc", level = 60 })
-				wow.advance(60)
-			end
-			wow.advance(2 * DAY)
-			wow.state().units.nameplate1 = VELARIA
-			wow.fireEvent("NAME_PLATE_UNIT_ADDED", "nameplate1")
-			wow.state().units.mouseover = VELARIA
-			_G.GameTooltip:SetUnit("mouseover")
-			-- The pouch, its tabs and their tooltips, and the drawer.
-			wow.slash("/ears")
-			ns.EarsTab.Widgets().slots[1]:Enter()
-			for _, id in ipairs({ "Ledger", "Rivals" }) do
-				ns.Pouch.SelectTab(id)
-			end
-			for _, rival in ipairs(ns.Rivals.List(ns.db.ears, ns.db.deaths)) do
-				ns.Chat.ShowTooltip(_G.UIParent, "ANCHOR_RIGHT", ns.RivalsTab.TooltipLines(rival))
-			end
-			ns.Pouch.SelectTab("Ears")
-			ns.GradeFilter.Buttons()[2]:Enter()
-			_G.EarCollector_OnAddonCompartmentEnter(nil, _G.UIParent)
-			-- Every command.
-			for _, command in ipairs({
-				"help",
-				"stats",
-				"recent",
-				"bags on",
-				"bags off",
-				"popup on",
-				"popup off",
-				"popup move",
-				"popup reset",
-				"sound on",
-				"sound off",
-				"debug",
-				"debug",
-				"errors",
-			}) do
-				wow.slash("/ears " .. command)
-			end
-			-- The options page.
-			local texts = {}
-			for _, item in ipairs(wow.settingsCategory(ns.Options.TITLE).layout.initializers) do
-				texts[#texts + 1] = item.header or item.buttonText or item.name
-				texts[#texts + 1] = item.tooltip
-				texts[#texts + 1] = item.setting and item.setting.name
-				local options = type(item.options) == "function" and item.options() or {}
-				for _, option in ipairs(options.data or {}) do
-					texts[#texts + 1] = option.label
-				end
-			end
-			-- Sharing.
-			texts[#texts + 1] = ns.Share.Text(ns.db.ears[1])
-			for _, list in ipairs({ wow.state().printed, wow.state().shown }) do
-				for _, text in ipairs(list) do
-					texts[#texts + 1] = text
-				end
-			end
-			assert.is_true(#texts > 150, #texts .. " texts") -- enough of the addon was shown
-			assert.are.same({}, untranslated(texts))
+			assert.are.same({}, untranslated(screenTexts(ns)))
 		end)
 	end)
 end)

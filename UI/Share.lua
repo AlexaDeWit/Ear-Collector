@@ -11,16 +11,6 @@ local Chat, Errors = ns.Chat, ns.Errors
 local Share = {}
 ns.Share = Share
 
--- How a shared ear reads in each language the addon ships (Locales/): its grade
--- words, and its name around the victim's, "Grimbash's Ear" being "" and "'s
--- Ear". A share is recognised in any of them.
-Share.FORMS = {}
-for _, words in pairs(ns.Locales) do
-	local english = ns.Locales.enUS
-	local before, after = (words.EAR_NAME or english.EAR_NAME):match("^(.-)%%s(.*)$")
-	Share.FORMS[#Share.FORMS + 1] = { grades = words.GRADES or english.GRADES, before = before, after = after }
-end
-
 -- Chat a player can share in.
 local EVENTS = {
 	"CHAT_MSG_SAY",
@@ -77,31 +67,61 @@ local function escape(text)
 	return (text:gsub("%p", "%%%0"))
 end
 
+-- Where a grade's word may start: not inside another word, so "NotLegendary"
+-- isn't one. Chinese and Korean letters (three bytes in UTF-8) may follow
+-- anything, as Chinese has no spaces between words.
+local function wordStart(grade)
+	return grade:byte(1) >= 0xE0 and "" or "%f[%w\128-\255]"
+end
+
+-- How a shared ear reads in every language the addon ships (Locales/): its
+-- grade, a space, and its name in brackets around the victim's, "Grimbash's
+-- Ear" being "" and "'s Ear". Each shape once, though languages share some,
+-- and longer grades first, so a grade ending in another's word gets its own.
+Share.FORMS = {}
+local english, seen = ns.Locales.enUS, {}
+for _, words in pairs(ns.Locales) do
+	local before, after = (words.EAR_NAME or english.EAR_NAME):match("^(.-)%%s(.*)$")
+	local name = escape(before) .. "[^%[%]|]-" .. escape(after)
+	for quality, grade in pairs(words.GRADES or english.GRADES) do
+		local pattern = "(" .. wordStart(grade) .. escape(grade) .. " %[" .. name .. "%])"
+		if not seen[pattern] then
+			seen[pattern] = true
+			Share.FORMS[#Share.FORMS + 1] = { grade = grade, pattern = pattern, quality = quality }
+		end
+	end
+end
+table.sort(Share.FORMS, function(a, b)
+	return #a.grade > #b.grade
+end)
+
 --- `message` with each shared ear in it, "Legendary [Grimbash's Ear]", in its
---- grade's colour. Nil when it has none. Only a grade word that starts a word,
---- then a space and an intact bracketed name, counts, so an ear another addon
---- has already marked up is left alone. Blizzard never passes a filter a
---- message addons can't read.
+--- grade's colour. Nil when it has none. Only a grade that starts a word, then
+--- a space and an intact bracketed name, counts, so an ear another addon has
+--- already marked up is left alone. Blizzard never passes a filter a message
+--- addons can't read.
 ---@param message any
 ---@return string|nil
 function Share.Colour(message)
-	if type(message) ~= "string" then
+	if type(message) ~= "string" or not message:find(" [", 1, true) then
 		return nil
 	end
-	local out, changed = message, false
+	-- Each ear found is set aside behind a marker, so no other shape takes it again.
+	local out, found = message, {}
 	for _, form in ipairs(Share.FORMS) do
-		-- A plain search first, since this runs on every chat message.
-		if out:find(form.after ~= "" and form.after .. "]" or "[" .. form.before, 1, true) then
-			for quality, grade in pairs(form.grades) do
-				local name = escape(form.before) .. "[^%[%]|]-" .. escape(form.after)
-				local pattern = "(%f[%w]" .. escape(grade) .. " %[" .. name .. "%])"
-				local n
-				out, n = out:gsub(pattern, "|c" .. ns.QUALITY[quality].color .. "%1|r")
-				changed = changed or n > 0
-			end
+		if out:find(form.grade .. " [", 1, true) then -- plain first: this runs on every chat message
+			out = out:gsub(form.pattern, function(ear)
+				found[#found + 1] = "|c" .. ns.QUALITY[form.quality].color .. ear .. "|r"
+				return "\1" .. #found .. "\1"
+			end)
 		end
 	end
-	return changed and out or nil
+	if #found == 0 then
+		return nil
+	end
+	return (out:gsub("\1(%d+)\1", function(i)
+		return found[tonumber(i)]
+	end))
 end
 
 -- A message filter: the first value says whether to hide the message, so it's
