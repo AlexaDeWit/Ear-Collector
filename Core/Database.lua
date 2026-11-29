@@ -349,6 +349,6 @@ ns.On("ADDON_LOADED", function(loadedName)
 	ns.db = Database.View(EarCollectorDB, EarCollectorCharDB)
 	ns.Errors.Flush()
 	if Database.newer then
-		ns.Errors.Say("Your ears were saved by a newer version of Ear Collector. This one leaves them as they are.")
+		ns.Errors.Say(ns.L.NEWER_SAVE)
 	end
 end)

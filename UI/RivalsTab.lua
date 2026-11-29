@@ -55,59 +55,42 @@ function RivalsTab.TooltipLines(rival)
 	end
 	local fullName = ear.surname and ("%s %s"):format(rival.name, ear.surname) or rival.name
 	add(("|c%s%s|r"):format(classHex(ear.class), fullName))
-	local race = ear.raceName or ear.race or ""
-	race = Chat.RaceIcon(ear.race, ear.sex) .. race
-	local class = ear.className or ear.class or ""
-	add((("Level %s %s %s"):format(ear.level and tostring(ear.level) or "??", race, class):gsub("%s+$", "")))
+	local L = ns.L
+	local race = ear.raceName or ear.race
+	race = race and Chat.RaceIcon(ear.race, ear.sex) .. race
+	add(L.Who(ear.level or "??", race, ear.className or ear.class))
 	add(" ")
-	local function times(n)
-		return n == 1 and "once" or ("%d times"):format(n)
-	end
 	if rival.kills > 0 then
-		local ears = rival.ears == 1 and "1 ear" or ("%d ears"):format(rival.ears)
-		add(("You killed them %s (%s)"):format(times(rival.kills), ears))
+		add(L.RIVAL_KILLED_THEM:format(L.Times(rival.kills), L.Count(rival.ears, L.NOUN_EAR)))
 	end
 	if rival.killedYou > 0 then
-		add(("They killed you %s"):format(times(rival.killedYou)))
+		add(L.RIVAL_KILLED_YOU:format(L.Times(rival.killedYou)))
 	end
-	add(("First met: %s"):format(ns.Chat.Date(rival.firstAt, "year")), GREY)
+	add(L.RIVAL_FIRST_MET:format(L.Date(rival.firstAt, "year")), GREY)
 	if rival.lastAt then
-		local last = ("Last killed: %s"):format(ns.Chat.Date(rival.lastAt, "full"))
-		if rival.ears > 0 and ear.zone then
-			last = ("%s, %s"):format(last, ear.subzone or ear.zone)
-		end
-		add(last, GREY)
+		local when = L.Date(rival.lastAt, "full")
+		local place = rival.ears > 0 and ear.zone and (ear.subzone or ear.zone)
+		add(place and L.RIVAL_LAST_KILLED_AT:format(when, place) or L.RIVAL_LAST_KILLED:format(when), GREY)
 	end
 	if rival.lastDeathAt then
-		add(("Last killed you: %s"):format(ns.Chat.Date(rival.lastDeathAt, "full")), GREY)
+		add(L.RIVAL_LAST_KILLED_YOU:format(L.Date(rival.lastDeathAt, "full")), GREY)
 	end
 	local mark = Rivals.Mark(rival)
-	local revenge = ("Revenge owed: they've killed you %s since you last killed them. %s"):format(
-		times(rival.debt),
-		"Their next ear is worth more."
-	)
+	local revenge = L.RIVAL_REVENGE:format(L.Times(rival.debt))
 	if rival.vengeance then
-		add(
-			("Vengeance owed: they've killed you %d times since you last killed them. Their next ear is Legendary."):format(
-				rival.debt
-			),
-			MARK_COLORS.Avenge
-		)
+		add(L.RIVAL_VENGEANCE:format(rival.debt), MARK_COLORS.Avenge)
 	elseif mark == "Nemesis" then
-		add("Nemesis: they've killed you more often than you've killed them", MARK_COLORS.Nemesis)
+		add(L.RIVAL_NEMESIS, MARK_COLORS.Nemesis)
 		if rival.owed then
 			add(revenge, MARK_COLORS.Avenge)
 		end
 	elseif mark == "Avenge" then
 		add(revenge, MARK_COLORS.Avenge)
 	elseif mark == "Prey" then
-		add(
-			("Prey: you've killed them %d or more times, and they've never killed you"):format(Rivals.PREY),
-			MARK_COLORS.Prey
-		)
+		add(L.RIVAL_PREY:format(Rivals.PREY), MARK_COLORS.Prey)
 	end
 	if rival.ears > 0 then
-		add("Click to see their latest ear.", GREY)
+		add(L.RIVAL_CLICK, GREY)
 	end
 	return lines
 end
@@ -173,10 +156,10 @@ local function build(panel)
 	headings = CreateFrame("Frame", nil, panel)
 	headings:SetAllPoints()
 	for _, column in ipairs({
-		{ "Player", "LEFT", PAD + 4 },
-		{ "Kills", "RIGHT", KILLS_RIGHT },
-		{ "Lost", "RIGHT", DEATHS_RIGHT },
-		{ "Last met", "LEFT", LAST_LEFT },
+		{ ns.L.RIVALS_COLUMNS.player, "LEFT", PAD + 4 },
+		{ ns.L.RIVALS_COLUMNS.kills, "RIGHT", KILLS_RIGHT },
+		{ ns.L.RIVALS_COLUMNS.lost, "RIGHT", DEATHS_RIGHT },
+		{ ns.L.RIVALS_COLUMNS.lastMet, "LEFT", LAST_LEFT },
 	}) do
 		local label = headings:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 		label:SetPoint("TOP" .. column[2], headings, "TOPLEFT", column[3], -32)
@@ -188,7 +171,7 @@ local function build(panel)
 	emptyText = panel:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 	emptyText:SetPoint("CENTER", panel, "CENTER", 0, 0)
 	emptyText:SetWidth(INNER - 20)
-	emptyText:SetText("No rivals yet. Everyone you take an ear from, or who kills you, is listed here.")
+	emptyText:SetText(ns.L.NO_RIVALS)
 	-- In the bottom bar, left of the next-page button.
 	countText = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	countText:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -(PAD + 30), 14)
@@ -207,10 +190,10 @@ local function refresh()
 			row.name:SetText(("|c%s%s|r"):format(classHex(rival.latest.class), rival.name))
 			row.kills:SetText(tostring(rival.kills))
 			row.deaths:SetText(tostring(rival.killedYou))
-			row.last:SetText(ns.Chat.Date(rival.lastSeen))
+			row.last:SetText(ns.L.Date(rival.lastSeen))
 			local mark = Rivals.Mark(rival)
 			local color = MARK_COLORS[mark] or GREY
-			row.mark:SetText(mark or "")
+			row.mark:SetText(mark and ns.L.MARKS[mark] or "")
 			row.mark:SetTextColor(color[1], color[2], color[3])
 			row:Show()
 		else
@@ -219,7 +202,7 @@ local function refresh()
 	end
 	headings:SetShown(#list > 0)
 	emptyText:SetShown(#list == 0)
-	countText:SetText(ns.Chat.Count(#list, "rival"))
+	countText:SetText(ns.L.Count(#list, ns.L.NOUN_RIVAL))
 	countText:SetShown(#list > 0)
 end
 
@@ -235,7 +218,8 @@ function RivalsTab.Widgets()
 end
 
 Pouch.AddTab({
-	title = "Rivals",
+	id = "Rivals",
+	title = ns.L.TAB_RIVALS,
 	build = build,
 	refresh = refresh,
 	pages = function()

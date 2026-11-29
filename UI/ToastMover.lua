@@ -19,7 +19,7 @@ local function build()
 	bg:SetColorTexture(0.1, 0.3, 0.6, 0.7)
 	local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	text:SetPoint("CENTER")
-	text:SetText("Ear Collector pop-ups\nDrag to move. Right-click when done.")
+	text:SetText(ns.L.TOAST_MOVER)
 	frame:SetScript(
 		"OnDragStart",
 		Errors.Wrap("toast move", function()

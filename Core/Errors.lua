@@ -59,11 +59,9 @@ function Errors.Report(name, failure)
 	end
 	if counts[name] >= Errors.MAX_PER_HANDLER and not disabled[name] then
 		disabled[name] = true
-		Errors.Say(
-			("Turned off %s after repeated errors. /reload to try again; /ears errors for details."):format(name)
-		)
+		Errors.Say(ns.L.ERROR_TURNED_OFF:format(name))
 	elseif not warned then
-		Errors.Say("Hit an error and kept going. /ears errors for details.")
+		Errors.Say(ns.L.ERROR_KEPT_GOING)
 	end
 	warned = true
 end

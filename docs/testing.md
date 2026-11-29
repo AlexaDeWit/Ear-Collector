@@ -35,6 +35,12 @@ Specs live in `spec/`, one file per area (`spec/pouch_spec.lua` tests
 `UI/Pouch.lua`). Every failure path gets a spec. `spec/errors_spec.lua` shows how
 to assert an error stays contained.
 
+Specs assert English text exactly. `spec/locale_spec.lua` loads a test language
+that writes every word from `Locales/enUS.lua` in capitals, then shows the
+addon's chat lines, pop-ups, tooltips, tabs, options and commands. Any lowercase
+word left is one still written into the code. It also checks each language the
+addon ships against English.
+
 ## The fake client
 
 `spec/support/wow.lua` stands in for the Forever client. Its pieces:

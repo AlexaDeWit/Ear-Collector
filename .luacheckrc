@@ -41,6 +41,7 @@ read_globals = {
 	"Enum",
 	"EventRegistry",
 	"GameTooltip",
+	"GetLocale",
 	"GetPVPLifetimeStats",
 	"GetPlayerInfoByGUID",
 	"GetRealZoneText",

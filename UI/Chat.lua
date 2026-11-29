@@ -99,7 +99,7 @@ end
 function Chat.EarName(ear)
 	local quality = ns.Quality(ear.quality)
 	local icon = Chat.RaceIcon(ear.race, ear.sex)
-	return ("%s|c%s%s's Ear|r"):format(icon, quality.color, ear.name)
+	return ("%s|c%s%s|r"):format(icon, quality.color, ns.L.EAR_NAME:format(ear.name))
 end
 
 --- A clickable "[Name's Ear]" that opens the pouch on this ear.
@@ -108,40 +108,17 @@ end
 function Chat.EarLink(ear)
 	local quality = ns.Quality(ear.quality)
 	local icon = Chat.RaceIcon(ear.race, ear.sex)
-	return ("%s|c%s|H%s%s:%d|h[%s's Ear]|h|r"):format(icon, quality.color, LINK_PREFIX, ear.guid, ear.at, ear.name)
-end
-
---- "1 ear", "3 ears": a count with its noun.
----@param n integer
----@param singular string
----@param plural string? defaults to singular .. "s"
-function Chat.Count(n, singular, plural)
-	return ("%d %s"):format(n, n == 1 and singular or plural or singular .. "s")
+	local name = ns.L.EAR_NAME:format(ear.name)
+	return ("%s|c%s|H%s%s:%d|h[%s]|h|r"):format(icon, quality.color, LINK_PREFIX, ear.guid, ear.at, name)
 end
 
 --- "22 ears (6 assists)", or just "1 ear" without assists.
 ---@param ears integer
 ---@param assists integer
 function Chat.EarCount(ears, assists)
-	local text = Chat.Count(ears, "ear")
-	return assists > 0 and ("%s (%s)"):format(text, Chat.Count(assists, "assist")) or text
-end
-
---- A date without leading zeros: "Nov 1", or with `style` "time" ("Nov 1 14:05"),
---- "year" ("Nov 1, 2026") or "full" ("Nov 1, 2026 14:05").
----@param t number
----@param style ("time"|"year"|"full")?
----@return string
-function Chat.Date(t, style)
-	local day = ("%s %d"):format(date("%b", t), tonumber(date("%d", t)))
-	if style == "time" then
-		return day .. " " .. date("%H:%M", t)
-	elseif style == "year" then
-		return day .. ", " .. date("%Y", t)
-	elseif style == "full" then
-		return day .. ", " .. date("%Y %H:%M", t)
-	end
-	return day
+	local L = ns.L
+	local text = L.Count(ears, L.NOUN_EAR)
+	return assists > 0 and L.EARS_WITH_ASSISTS:format(text, L.Count(assists, L.NOUN_ASSIST)) or text
 end
 
 --- "ffRRGGBB" as r, g, b from 0 to 1.
@@ -164,7 +141,7 @@ end
 ---@param className string? the localized name, when known
 ---@return string
 function Chat.ClassName(class, className)
-	return Chat.InClassColour(Chat.LocalClassName(class, className) or "Unknown class", class)
+	return Chat.InClassColour(Chat.LocalClassName(class, className) or ns.L.UNKNOWN_CLASS, class)
 end
 
 --- The ear an ear link points at.
@@ -179,65 +156,43 @@ function Chat.ParseEarLink(link)
 	return guid, tonumber(at)
 end
 
--- ' "They hit me hard. I hit back harder."': the kill in the player's own words,
--- quoted since chat's own voice is "you"; or why there's none with no record.
-local function story(ear)
-	local text = ns.Tales.Story(ear)
-	if text then
-		return (' "%s"'):format(text)
-	end
-	local fight = ear.fight
-	return type(fight) == "table" and not fight.read and " No record of the fight." or ""
-end
-
--- "a Legendary", "an Epic": the grade in its colour, as a shared ear starts.
-local function graded(quality)
-	return ("%s |c%s%s|r"):format(quality.name:find("^[AEIOU]") and "an" or "a", quality.color, quality.name)
-end
-
 ---@param ear table
 ---@param isNew boolean
 function Chat.Announce(ear, isNew)
-	if isNew then
-		local quality = ns.Quality(ear.quality)
-		local by = ""
-		if ear.by == "group" then
-			by = ear.killer and (" Killing blow: %s."):format(ear.killer) or " Killing blow: your group."
-		elseif ear.by == "assist" then
-			by = " Assist."
-		end
-		if ear.vengeance then
-			Chat.Print(
-				("Vengeance! You collected %s %s.%s%s"):format(graded(quality), Chat.EarLink(ear), by, story(ear))
-			)
-			return
-		end
-		Chat.Print(("You collected %s %s.%s%s"):format(graded(quality), Chat.EarLink(ear), by, story(ear)))
-	else
-		local name = Chat.InClassColour(ear.name, ear.class)
-		Chat.Print(("Camped %s again (kill %d). No new ear."):format(name, ear.camped + 1))
+	local L = ns.L
+	if not isNew then
+		Chat.Print(L.CAMPED:format(Chat.InClassColour(ear.name, ear.class), ear.camped + 1))
+		return
 	end
+	local quality = ns.Quality(ear.quality)
+	local grade = ("|c%s%s|r"):format(quality.color, quality.name)
+	local line = {
+		(ear.vengeance and L.VENGEANCE_COLLECTED or L.COLLECTED):format(
+			L.Article(quality.name),
+			grade,
+			Chat.EarLink(ear)
+		),
+	}
+	if ear.by == "group" then
+		line[#line + 1] = ear.killer and L.KILLING_BLOW_BY:format(ear.killer) or L.KILLING_BLOW_GROUP
+	elseif ear.by == "assist" then
+		line[#line + 1] = L.ASSIST_NOTE
+	end
+	-- The kill in the player's own words, quoted since chat's own voice is "you";
+	-- or why there's none with no record.
+	local story, fight = ns.Tales.Story(ear), ear.fight
+	if story then
+		line[#line + 1] = L.QUOTE:format(story)
+	elseif type(fight) == "table" and not fight.read then
+		line[#line + 1] = L.NO_RECORD_NOTE
+	end
+	Chat.Print(table.concat(line, " "))
 end
-
-Chat.REVENGE_OWED = "Revenge owed: their next ear is worth more."
 
 -- Grudges (Detectors/Grudges.lua): a player who took your ear since you last
 -- took theirs, remembered like an entry in a book of grudges.
-Chat.GRUDGE = "You owe them one"
-
-local function grudgeOwed(debt)
-	return debt >= ns.Deaths.VENGEANCE and "their next ear is Legendary" or "their next ear is worth more"
-end
-
--- "took your ear three times in a row, last on Nov 18"
-local function grudgeHistory(debt, lastAt)
-	local times = debt == 1 and "took your ear"
-		or debt == 2 and "took your ear twice in a row"
-		or ("took your ear %s times in a row"):format(ns.Reasons.Word(debt))
-	if not lastAt then
-		return times
-	end
-	return ("%s%s %s"):format(times, debt == 1 and " on" or ", last on", Chat.Date(lastAt))
+local function vengeance(debt)
+	return debt >= ns.Deaths.VENGEANCE
 end
 
 --- "You owe Cedric Vale one. They took your ear three times in a row, last on
@@ -247,9 +202,9 @@ end
 ---@param lastAt number? when you last fought them
 function Chat.AnnounceGrudge(who, debt, lastAt)
 	local name = Chat.RaceIcon(who.race, who.sex) .. Chat.InClassColour(who.name, who.class)
-	Chat.Print(
-		("You owe %s one. They %s. %s."):format(name, grudgeHistory(debt, lastAt), ns.Reasons.Capital(grudgeOwed(debt)))
-	)
+	local L = ns.L
+	local next = vengeance(debt) and L.GRUDGE_NEXT_LEGENDARY or L.GRUDGE_NEXT_MORE
+	Chat.Print(L.GRUDGE_CHAT:format(name, L.GrudgeHistory(debt, lastAt), next))
 end
 
 --- The grudge on a player's tooltip, as lines like EarsTab.TooltipLines.
@@ -257,10 +212,11 @@ end
 ---@param lastAt number?
 ---@return table[]
 function Chat.GrudgeLines(debt, lastAt)
-	local legendary = ns.QUALITY[5]
+	local L, legendary = ns.L, ns.QUALITY[5]
+	local owed = vengeance(debt) and L.GRUDGE_OWED_LEGENDARY or L.GRUDGE_OWED_MORE
 	return {
-		{ text = ("%s: %s"):format(Chat.GRUDGE, grudgeOwed(debt)), r = legendary.r, g = legendary.g, b = legendary.b },
-		{ text = ns.Reasons.Capital(grudgeHistory(debt, lastAt)), r = 0.62, g = 0.62, b = 0.62 },
+		{ text = L.GRUDGE_TOOLTIP:format(owed), r = legendary.r, g = legendary.g, b = legendary.b },
+		{ text = L.Capital(L.GrudgeHistory(debt, lastAt)), r = 0.62, g = 0.62, b = 0.62 },
 	}
 end
 
@@ -268,26 +224,20 @@ end
 ---@param debt integer
 ---@return string
 function Chat.GrudgeDetail(debt)
-	return ns.Reasons.Capital(grudgeOwed(debt))
+	return vengeance(debt) and ns.L.GRUDGE_NEXT_LEGENDARY or ns.L.GRUDGE_NEXT_MORE
 end
 
 --- "Grimbash killed you." plus the vengeance tally.
 ---@param death table
 ---@param debt integer deaths to them since you last killed them, this one included
 function Chat.AnnounceDeath(death, debt)
+	local L = ns.L
 	local who = Chat.RaceIcon(death.race, death.sex) .. Chat.InClassColour(death.name, death.class)
-	if debt >= ns.Deaths.VENGEANCE then
-		local legendary = ns.QUALITY[5]
-		Chat.Print(
-			("%s killed you (%d times since you last killed them). |c%sVengeance owed:|r their next ear is Legendary."):format(
-				who,
-				debt,
-				legendary.color
-			)
-		)
+	if vengeance(debt) then
+		Chat.Print(L.KILLED_YOU_VENGEANCE:format(who, debt, ns.QUALITY[5].color))
 	elseif debt > 1 then
-		Chat.Print(("%s killed you (%d times since you last killed them). %s"):format(who, debt, Chat.REVENGE_OWED))
+		Chat.Print(L.KILLED_YOU_AGAIN:format(who, debt, L.REVENGE_OWED))
 	else
-		Chat.Print(("%s killed you. %s"):format(who, Chat.REVENGE_OWED))
+		Chat.Print(L.KILLED_YOU:format(who, L.REVENGE_OWED))
 	end
 end

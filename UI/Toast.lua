@@ -29,8 +29,6 @@ local SOUNDS = {
 -- The look from v1.0 to v1.2: bronze over a dark backing, which shows as this.
 local PANEL, DEATH_PANEL = { 0.55, 0.44, 0.25 }, { 0.5, 0.11, 0.08 }
 local DEATH_RED = { 0.75, 0.12, 0.1 }
-local HINT_EAR = "Click to open in your pouch. Right-click to dismiss."
-local HINT_DEATH = "Click to see your rivals. Right-click to dismiss."
 
 ---@class EarCollector.Toast : Button
 ---@field bg Texture
@@ -115,26 +113,19 @@ function Toast.Detail(ear)
 	if reason then
 		return ("%s · %s"):format(ns.Quality(ear.quality).name, reason)
 	end
-	local parts, who = { ns.Quality(ear.quality).name }, {}
-	for _, part in ipairs({
-		ear.level and ("Level %d"):format(ear.level) or false,
-		ear.raceName or ear.race or false,
-		ear.className or false,
-	}) do
-		if part then
-			who[#who + 1] = part
-		end
-	end
-	if #who > 0 then
-		parts[#parts + 1] = table.concat(who, " ")
+	local L = ns.L
+	local parts = { ns.Quality(ear.quality).name }
+	local who = L.Who(ear.level, ear.raceName or ear.race, ear.className)
+	if who ~= "" then
+		parts[#parts + 1] = who
 	end
 	if ear.by == "group" then
-		parts[#parts + 1] = ("Killing blow: %s"):format(ear.killer or "your group")
+		parts[#parts + 1] = L.TOAST_KILLING_BLOW:format(ear.killer or L.TOAST_YOUR_GROUP)
 	elseif ear.by == "assist" and ear.vengeance then
-		parts[#parts + 1] = "Assist"
+		parts[#parts + 1] = L.TOAST_ASSIST
 	end
 	if ear.vengeance then
-		parts[#parts + 1] = ("Avenged %d deaths"):format(ear.vengeance)
+		parts[#parts + 1] = L.ReasonRevenge(ear.vengeance)
 	end
 	return table.concat(parts, " · ")
 end
@@ -143,9 +134,9 @@ local function showTooltip(toast)
 	local lines
 	if toast.ear then
 		lines = ns.EarsTab.TooltipLines(toast.ear)
-		lines[#lines + 1] = { text = HINT_EAR, r = 0.62, g = 0.62, b = 0.62 }
+		lines[#lines + 1] = { text = ns.L.TOAST_HINT_EAR, r = 0.62, g = 0.62, b = 0.62 }
 	elseif toast.death then
-		lines = { { text = HINT_DEATH, r = 0.62, g = 0.62, b = 0.62 } }
+		lines = { { text = ns.L.TOAST_HINT_DEATH, r = 0.62, g = 0.62, b = 0.62 } }
 	end
 	if lines then
 		Chat.ShowTooltip(toast, growsUp() and "ANCHOR_TOP" or "ANCHOR_BOTTOM", lines)
@@ -295,14 +286,15 @@ function Toast.Show(ear, label)
 	toast.icon:SetTexture(Art.EarTexture(ear.race, ear.guid))
 	toast.icon:SetDesaturated(ear.quality == 0)
 	local revenge = type(ear.fight) == "table" and type(ear.fight.debt) == "number" and ear.fight.debt > 0
+	local L = ns.L
 	toast.label:SetText(
 		label
-			or ear.vengeance and "Vengeance!"
-			or revenge and "Revenge!"
-			or ear.by == "assist" and "Assist collected"
-			or "Ear collected"
+			or ear.vengeance and L.TOAST_VENGEANCE
+			or revenge and L.TOAST_REVENGE
+			or ear.by == "assist" and L.TOAST_ASSIST_COLLECTED
+			or L.TOAST_EAR_COLLECTED
 	)
-	toast.title:SetText(("|c%s%s's Ear|r"):format(quality.color, ear.name))
+	toast.title:SetText(("|c%s%s|r"):format(quality.color, L.EAR_NAME:format(ear.name)))
 	toast.detail:SetText(Toast.Detail(ear))
 	present(toast)
 	playSound(db, ear.quality)
@@ -321,12 +313,13 @@ function Toast.ShowDeath(death, debt)
 	colour(toast, DEATH_PANEL, DEATH_RED)
 	toast.icon:SetTexture(Art.EarTexture(death.race, death.guid))
 	toast.icon:SetDesaturated(true)
-	toast.label:SetText("|cffff4a3aEar lost|r")
-	toast.title:SetText(Chat.InClassColour(death.name, death.class) .. " took your ear")
+	local L = ns.L
+	toast.label:SetText("|cffff4a3a" .. L.TOAST_EAR_LOST .. "|r")
+	toast.title:SetText(L.TOAST_TOOK_YOUR_EAR:format(Chat.InClassColour(death.name, death.class)))
 	if debt >= ns.Deaths.VENGEANCE then
-		toast.detail:SetText(("|c%sVengeance owed:|r their next ear is Legendary"):format(ns.QUALITY[5].color))
+		toast.detail:SetText(L.VENGEANCE_OWED:format(ns.QUALITY[5].color))
 	else
-		toast.detail:SetText(Chat.REVENGE_OWED)
+		toast.detail:SetText(ns.L.REVENGE_OWED)
 	end
 	present(toast)
 end
@@ -345,7 +338,7 @@ function Toast.ShowGrudge(who, debt)
 	colour(toast, DEATH_PANEL, { legendary.r, legendary.g, legendary.b })
 	toast.icon:SetTexture(Art.EarTexture(who.race, who.guid))
 	toast.icon:SetDesaturated(false)
-	toast.label:SetText(("|c%s%s|r"):format(legendary.color, Chat.GRUDGE))
+	toast.label:SetText(("|c%s%s|r"):format(legendary.color, ns.L.GRUDGE))
 	toast.title:SetText(Chat.InClassColour(who.name, who.class))
 	toast.detail:SetText(Chat.GrudgeDetail(debt))
 	present(toast)

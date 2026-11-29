@@ -66,6 +66,8 @@ function wow.reset(overrides)
 		chatOpen = false, -- the chat box is open for typing
 		chatText = "", -- what's typed in it
 		chatFilters = {}, -- event -> message filters addons added, in order
+		locale = "enUS", -- the game's language
+		shown = {}, -- every text set on a widget or added to the game tooltip
 	}
 	for k, v in pairs(overrides or {}) do
 		state[k] = v
@@ -78,7 +80,9 @@ end
 --- globals first, each listed file runs with (addonName, ns), then ADDON_LOADED fires.
 ---@param tocPath string
 ---@param savedVariables table|nil e.g. { EarCollectorDB = {...} }
-function wow.loadAddon(tocPath, savedVariables)
+--- `beforeFile(path, ns)`, when given, runs before each file, so a spec can add
+--- a language before Core/Locale.lua picks one.
+function wow.loadAddon(tocPath, savedVariables, beforeFile)
 	local dir = tocPath:match("^(.*)/[^/]+$") or "."
 	local addonName = tocPath:match("([^/\\]+)%.toc$")
 	local ns = {}
@@ -90,6 +94,9 @@ function wow.loadAddon(tocPath, savedVariables)
 		if line ~= "" and not line:find("^#") then
 			local path = dir .. "/" .. line:gsub("\\", "/")
 			if path:find("%.lua$") then
+				if beforeFile then
+					beforeFile(path, ns)
+				end
 				local chunk = assert(loadfile(path))
 				chunk(addonName, ns)
 			end

@@ -3,14 +3,12 @@
 -- reason's own words are in UI/Reasons.lua; the story is UI/Tales.lua.
 local _, ns = ...
 
-local Reasons = ns.Reasons
-local capital, lower = Reasons.Capital, Reasons.Lower
+local L, Reasons = ns.L, ns.Reasons
 
 local FightSummary = {}
 ns.FightSummary = FightSummary
 
 FightSummary.SHOWN = 6 -- reason lines before the rest share one line
-FightSummary.ABSENT = "Your group's kill: you weren't in the fight"
 FightSummary.NEAR = 3 -- points from the next grade that make an ear "just short" of it
 
 local function deaths(ear, fight)
@@ -28,7 +26,7 @@ end
 ---@return table[]
 function FightSummary.Lines(ear)
 	if ear.pending then
-		return { { text = "Appraised when you leave combat", kind = "note" } }
+		return { { text = L.SUMMARY_PENDING, kind = "note" } }
 	end
 	local fight = ear.fight
 	if type(fight) ~= "table" then
@@ -41,16 +39,16 @@ function FightSummary.Lines(ear)
 	local function overflow(signed)
 		local rest = {}
 		for i = FightSummary.SHOWN + 1, #list do
-			rest[#rest + 1] = signed and sign(list[i].points) .. list[i].line or lower(list[i].line)
+			rest[#rest + 1] = signed and sign(list[i].points) .. list[i].line or L.Lower(list[i].line)
 		end
 		if #rest > 0 then
-			add(signed and table.concat(rest, ", ") or capital(table.concat(rest, ", ")), "note")
+			add(signed and table.concat(rest, ", ") or L.Capital(table.concat(rest, ", ")), "note")
 		end
 	end
 	if fight.rule == "vengeance" then
-		add(("Vengeance for %d deaths"):format(deaths(ear, fight)), "vengeance")
+		add(L.SUMMARY_VENGEANCE:format(deaths(ear, fight)), "vengeance")
 		if #list > 0 then
-			add("The fight didn't count", "note")
+			add(L.SUMMARY_DIDNT_COUNT, "note")
 		end
 		for i = 1, math.min(#list, FightSummary.SHOWN) do
 			add(list[i].line, "context")
@@ -58,7 +56,7 @@ function FightSummary.Lines(ear)
 		overflow(false)
 		return out
 	elseif fight.rule == "grey" or fight.rule == "absent" then
-		add(fight.rule == "grey" and "Grey to you: no honor" or FightSummary.ABSENT, "note")
+		add(fight.rule == "grey" and L.SUMMARY_GREY or L.SUMMARY_ABSENT, "note")
 		for _, r in ipairs(list) do
 			if r.key == "revenge" then
 				add(r.line, "up", r.strength)
@@ -71,14 +69,14 @@ function FightSummary.Lines(ear)
 	end
 	overflow(true)
 	if not fight.read then
-		add("No record of the fight", "note")
+		add(L.SUMMARY_NO_RECORD, "note")
 	elseif #list == 0 then
-		add("Nothing raised or lowered it", "note")
+		add(L.SUMMARY_NOTHING, "note")
 	end
 	local nextGrade = ns.QUALITY[(ear.quality or 0) + 1]
 	local threshold = ns.Appraisal.BUCKETS[(ear.quality or 0) + 1]
 	if fight.read and threshold and type(fight.score) == "number" and fight.score >= threshold - FightSummary.NEAR then
-		add(("Just short of %s"):format(nextGrade.name), "note")
+		add(L.SUMMARY_JUST_SHORT:format(nextGrade.name), "note")
 	end
 	return out
 end
@@ -91,7 +89,7 @@ function FightSummary.Short(ear)
 	if ear.pending or type(fight) ~= "table" then
 		return nil
 	elseif fight.rule == "vengeance" then
-		return ("Avenged %d deaths"):format(deaths(ear, fight))
+		return L.ReasonRevenge(deaths(ear, fight))
 	end
 	local fixed = fight.rule == "grey" or fight.rule == "absent"
 	for _, r in ipairs(Reasons.List(fight, ear)) do

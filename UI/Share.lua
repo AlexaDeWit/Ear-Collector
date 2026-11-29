@@ -11,13 +11,14 @@ local Chat, Errors = ns.Chat, ns.Errors
 local Share = {}
 ns.Share = Share
 
-Share.HINT = "Shift-click to put it in chat"
-
--- How a shared ear reads in each language the addon speaks: its grade words and
--- the end of its name. A share is recognised in any of them. Only English so far.
-Share.FORMS = { { grades = {}, ear = "'s Ear]" } }
-for quality = 0, 5 do
-	Share.FORMS[1].grades[quality] = ns.QUALITY[quality].name
+-- How a shared ear reads in each language the addon ships (Locales/): its grade
+-- words, and its name around the victim's, "Grimbash's Ear" being "" and "'s
+-- Ear". A share is recognised in any of them.
+Share.FORMS = {}
+for _, words in pairs(ns.Locales) do
+	local english = ns.Locales.enUS
+	local before, after = (words.EAR_NAME or english.EAR_NAME):match("^(.-)%%s(.*)$")
+	Share.FORMS[#Share.FORMS + 1] = { grades = words.GRADES or english.GRADES, before = before, after = after }
 end
 
 -- Chat a player can share in.
@@ -51,18 +52,12 @@ local EVENTS = {
 ---@param ear table
 ---@return string
 function Share.Text(ear)
-	local who = { ("Level %s"):format(ear.level or "??") }
-	who[#who + 1] = ear.raceName or ear.race
-	who[#who + 1] = Chat.LocalClassName(ear.class, ear.className)
+	local L = ns.L
+	local shared = ("%s [%s]"):format(ns.Quality(ear.quality).name, L.EAR_NAME:format(ear.name))
+	local who = L.Who(ear.level or "??", ear.raceName or ear.race, Chat.LocalClassName(ear.class, ear.className))
 	local place = ear.subzone or ear.zone
-	local earlierYear = date("%Y", ear.at) ~= date("%Y", GetServerTime())
-	return ("%s [%s's Ear]. %s%s on %s."):format(
-		ns.Quality(ear.quality).name,
-		ear.name,
-		table.concat(who, " "),
-		place and ", " .. place or "",
-		Chat.Date(ear.at, earlierYear and "year" or nil)
-	)
+	local when = L.Date(ear.at, date("%Y", ear.at) ~= date("%Y", GetServerTime()) and "year" or nil)
+	return place and L.SHARE:format(shared, who, place, when) or L.SHARE_NOWHERE:format(shared, who, when)
 end
 
 --- Put `ear` in the open chat box if this is a chat-link click (shift, unless
@@ -95,9 +90,11 @@ function Share.Colour(message)
 	end
 	local out, changed = message, false
 	for _, form in ipairs(Share.FORMS) do
-		if out:find(form.ear, 1, true) then -- cheap, since this runs on every chat message
+		-- A plain search first, since this runs on every chat message.
+		if out:find(form.after ~= "" and form.after .. "]" or "[" .. form.before, 1, true) then
 			for quality, grade in pairs(form.grades) do
-				local pattern = "(%f[%w]" .. escape(grade) .. " %[[^%[%]|]-" .. escape(form.ear) .. ")"
+				local name = escape(form.before) .. "[^%[%]|]-" .. escape(form.after)
+				local pattern = "(%f[%w]" .. escape(grade) .. " %[" .. name .. "%])"
 				local n
 				out, n = out:gsub(pattern, "|c" .. ns.QUALITY[quality].color .. "%1|r")
 				changed = changed or n > 0

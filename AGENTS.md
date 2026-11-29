@@ -20,6 +20,7 @@ suggestions.
 | Change detection, grading or saved data | [`docs/architecture.md`](docs/architecture.md), then [`docs/forever-api.md`](docs/forever-api.md) |
 | Change what's saved, or how it loads | [`docs/architecture.md`](docs/architecture.md#changing-whats-saved), then [`docs/testing.md`](docs/testing.md#saved-files-from-past-releases) |
 | Call a game API or hook the interface | [`docs/forever-api.md`](docs/forever-api.md) |
+| Change or add words the player reads | [`Locales/enUS.lua`](Locales/enUS.lua), then [`CONTRIBUTING.md`](CONTRIBUTING.md#translations) |
 | Add or change specs, or turn a debug log into a fixture | [`docs/testing.md`](docs/testing.md) |
 | Change the ear art | [`docs/art.md`](docs/art.md) |
 | Ask the maintainer to test something in game | [`docs/in-game-tests.md`](docs/in-game-tests.md) |

@@ -14,6 +14,8 @@
 ## X-Curse-Project-ID: 1822492
 
 Core\Init.lua
+Locales\enUS.lua
+Core\Locale.lua
 Core\Errors.lua
 Core\Events.lua
 Core\Database.lua

@@ -77,13 +77,15 @@ function EarsTab.TooltipLines(ear)
 		color = color or { 1, 1, 1 }
 		lines[#lines + 1] = { text = text, r = color[1], g = color[2], b = color[3] }
 	end
-	add(("%s's Ear"):format(ear.name), { quality.r, quality.g, quality.b })
-	lines[#lines + 1] = { left = "Trophy", right = quality.name, r = quality.r, g = quality.g, b = quality.b }
+	local L = ns.L
+	add(L.EAR_NAME:format(ear.name), { quality.r, quality.g, quality.b })
+	lines[#lines + 1] = { left = L.TROPHY, right = quality.name, r = quality.r, g = quality.g, b = quality.b }
 	if ear.surname then
 		add(("%s %s"):format(ear.name, ear.surname), GREY)
 	end
-	local race = Chat.RaceIcon(ear.race, ear.sex) .. (ear.raceName or ear.race or "")
-	add((("Level %s %s %s"):format(ear.level or "??", race, Chat.ClassName(ear.class, ear.className)):gsub("  ", " ")))
+	local race = ear.raceName or ear.race
+	race = race and Chat.RaceIcon(ear.race, ear.sex) .. race
+	add(L.Who(ear.level or "??", race, Chat.ClassName(ear.class, ear.className)))
 	local why = ns.FightSummary.Lines(ear)
 	if #why > 0 then
 		add(" ")
@@ -101,35 +103,34 @@ function EarsTab.TooltipLines(ear)
 	end
 	add(" ")
 	if ear.subzone then
-		add(("Taken at %s"):format(ear.subzone))
+		add(L.TAKEN_AT:format(ear.subzone))
 		if ear.zone then
 			add(ear.zone, GREY)
 		end
 	elseif ear.zone then
-		add(("Taken in %s"):format(ear.zone))
+		add(L.TAKEN_IN:format(ear.zone))
 	end
 	if ear.by == "group" then
-		add(("Killing blow: %s (your group)"):format(ear.killer or "a groupmate"))
+		add(L.BLOW_GROUP:format(ear.killer or L.BLOW_GROUPMATE))
 	elseif ear.by == "assist" then
-		add("Assist: killing blow from outside your group")
+		add(L.BLOW_ASSIST)
 	else
-		add("Killing blow: you")
+		add(L.BLOW_YOU)
 	end
 	if ear.yourLevel then
-		add(("You were level %d"):format(ear.yourLevel), GREY)
+		add(L.YOUR_LEVEL:format(ear.yourLevel), GREY)
 	end
 	if ear.camped and ear.camped > 0 then
 		local minutes = math.floor((ns.db and ns.db.settings.campWindow or 600) / 60 + 0.5)
-		local within = Chat.Count(minutes, "minute")
-		local kills = ear.camped == 1 and "kill" or "kills"
-		add(("Camped: %d more %s within %s"):format(ear.camped, kills, within), GREY)
+		local kills = L.Noun(ear.camped, L.NOUN_KILL)
+		add(L.CAMPED_MORE:format(ear.camped, kills, L.Count(minutes, L.NOUN_MINUTE)), GREY)
 	end
-	add(Chat.Date(ear.at, "full"), GREY)
+	add(ns.L.Date(ear.at, "full"), GREY)
 	local story = ns.Tales.Story(ear)
 	if story then
 		add(('"%s"'):format(story), GOLD)
 	end
-	add(ns.Share.HINT, GREY)
+	add(ns.L.SHARE_HINT, GREY)
 	return lines
 end
 
@@ -254,20 +255,21 @@ local function refresh()
 		fillSlot(slot, ears[first + i])
 	end
 	local count = Chat.EarCount(#ears, ns.Ears.CountAssists(ears))
-	countText:SetText(hidden > 0 and ("%s, %d hidden"):format(count, hidden) or count)
+	countText:SetText(hidden > 0 and ns.L.EARS_HIDDEN:format(count, hidden) or count)
 	GradeFilter.Update(all)
 	emptyFrame:SetShown(#ears == 0)
 	if #all == 0 then
-		emptyHeading:SetText("No ears yet")
-		emptyLine:SetText("Kill an enemy player in the open world, with your group or on your own.")
+		emptyHeading:SetText(ns.L.NO_EARS)
+		emptyLine:SetText(ns.L.NO_EARS_HINT)
 	else
-		emptyHeading:SetText("Every ear is hidden")
-		emptyLine:SetText("Click a grade button above to show its ears.")
+		emptyHeading:SetText(ns.L.ALL_HIDDEN)
+		emptyLine:SetText(ns.L.ALL_HIDDEN_HINT)
 	end
 end
 
 Pouch.AddTab({
-	title = "Ears",
+	id = "Ears",
+	title = ns.L.TAB_EARS,
 	build = build,
 	refresh = refresh,
 	pages = function()

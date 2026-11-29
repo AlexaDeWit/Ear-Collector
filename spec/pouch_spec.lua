@@ -247,7 +247,7 @@ describe("Ear Pouch", function()
 				"Killing blow: you",
 				"You were level 60",
 				os.date("%b %d, %Y %H:%M", ns.db.ears[1].at),
-				ns.Share.HINT,
+				ns.L.SHARE_HINT,
 			}, lines)
 		end)
 
@@ -266,7 +266,7 @@ describe("Ear Pouch", function()
 				reason.right
 			)
 			assert.are.equal('"They outlevelled me, and it didn\'t save them."', lines[#lines - 1].text)
-			assert.are.equal(ns.Share.HINT, lines[#lines].text)
+			assert.are.equal(ns.L.SHARE_HINT, lines[#lines].text)
 		end)
 
 		it("names group killers, assists, camping and unknown levels", function()

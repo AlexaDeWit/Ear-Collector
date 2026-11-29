@@ -26,11 +26,12 @@ end
 
 local function showTooltip(button)
 	local quality, hidden = ns.Quality(button.grade), isHidden(button.grade)
-	local count = Chat.Count(counts[button.grade] or 0, "ear")
+	local L = ns.L
+	local count = L.Count(counts[button.grade] or 0, L.NOUN_EAR)
 	Chat.ShowTooltip(button, "ANCHOR_TOP", {
 		{ text = quality.name, r = quality.r, g = quality.g, b = quality.b },
-		{ text = ("%s, %s"):format(count, hidden and "hidden" or "shown"), r = 1, g = 1, b = 1 },
-		{ text = hidden and "Click to show them." or "Click to hide them.", r = 0.62, g = 0.62, b = 0.62 },
+		{ text = (hidden and L.GRADE_HIDDEN or L.GRADE_SHOWN):format(count), r = 1, g = 1, b = 1 },
+		{ text = hidden and L.GRADE_CLICK_SHOW or L.GRADE_CLICK_HIDE, r = 0.62, g = 0.62, b = 0.62 },
 	})
 end
 
