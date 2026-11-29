@@ -190,6 +190,14 @@ ChatFrameUtil = {}
 ---@return boolean inserted
 function ChatFrameUtil.InsertLink(text) end
 
+--- Run `filter(chatFrame, event, ...)` on each message of `event` before a chat
+--- frame shows it. Its first return hides the message; a second replaces the
+--- message and the arguments after it. Skipped for messages addons can't read.
+--- Blizzard_ChatFrameBase/Shared/ChatFrameFilters.lua.
+---@param event string
+---@param filter fun(chatFrame: table, event: string, ...): boolean, ...
+function ChatFrameUtil.AddMessageEventFilter(event, filter) end
+
 --- Tooltip helpers. Blizzard_SharedXMLGame/Tooltip/TooltipUtil.lua.
 TooltipUtil = {}
 

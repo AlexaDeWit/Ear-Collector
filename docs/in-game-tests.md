@@ -65,7 +65,7 @@ leave in the files.
 2. Kill an enemy player in the open world, landing the killing blow yourself.
    Chat shows a line ending in `new ear (you)`, and nothing else while you're
    still fighting. When you leave combat, chat says
-   `You collected <name>'s Ear (<grade>).`, often with a line in quotes about the
+   `You collected a <grade> <name>'s Ear.`, often with a line in quotes about the
    fight, and the pop-up appears. A line starting `APPRAISAL` shows the arithmetic: send it
    with your report. If it says `no fight record`, the reason in brackets is what
    to send.
@@ -175,7 +175,7 @@ This needs "Your deaths" to work, and enemy nameplates on (press V).
 
 1. Hovering an ear ends its tooltip with "Shift-click to put it in chat".
 2. Press Enter to open your chat box, then shift-click an ear in the pouch. The
-   chat box gets a line like `[Grimbash's Ear] (Legendary). Level 60 Orc
+   chat box gets a line like `Legendary [Grimbash's Ear]. Level 60 Orc
    Warrior, Tarren Mill on Nov 18.` and nothing is sent. Press Escape to clear
    it.
 3. Do the same with an ear's name in its chat line, and with its pop-up. The
@@ -185,6 +185,9 @@ This needs "Your deaths" to work, and enemy nameplates on (press V).
 5. Send one in a party or guild chat with someone who doesn't have the addon,
    and ask what they see. It should read exactly as it did in your chat box.
    If the brackets or the line come out differently, send a screenshot.
+6. Once it's sent, your own chat window shows "<grade> [<name>'s Ear]" in the
+   grade's colour, and so does the chat window of anyone else with Ear
+   Collector. With Total RP 3 on, none of the line turns grey.
 
 ## The pouch
 

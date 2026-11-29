@@ -65,6 +65,7 @@ function wow.reset(overrides)
 		modified = {}, -- modified-click actions held, e.g. CHATLINK = true for shift
 		chatOpen = false, -- the chat box is open for typing
 		chatText = "", -- what's typed in it
+		chatFilters = {}, -- event -> message filters addons added, in order
 	}
 	for k, v in pairs(overrides or {}) do
 		state[k] = v
@@ -115,6 +116,26 @@ function wow.clickLink(link, button)
 			cb.func(cb.owner, link, "[link]", button or "LeftButton", nil)
 		end
 	end
+end
+
+--- A chat message from another player, as a chat frame shows it after the
+--- filters addons added (ChatFrameUtil.ProcessMessageEventFilters): each filter
+--- may hide it or replace it, and filters are skipped for a message addons can't
+--- read. Returns what the frame shows: the message, then the sender and the
+--- rest. Nil when a filter hid it.
+function wow.chat(event, message, sender)
+	local args = { message, sender or "Brakka" }
+	for _, filter in ipairs(state.chatFilters[event] or {}) do
+		if not Secrets.isValue(args[1]) then
+			local results = { filter(_G.ChatFrame1, event, unpack(args)) }
+			if results[1] then
+				return nil
+			elseif results[2] then
+				args = { select(2, unpack(results)) }
+			end
+		end
+	end
+	return unpack(args)
 end
 
 --- Hover a chat hyperlink, or leave it with `link` nil, as ChatFrameMixin does:

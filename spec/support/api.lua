@@ -411,8 +411,13 @@ return function(state, frames)
 		return state.modified[action] == true
 	end
 	-- Blizzard_ChatFrameBase: InsertLink adds `text` to the open chat box and
-	-- returns true, or returns false when none is open.
+	-- returns true, or returns false when none is open. AddMessageEventFilter
+	-- adds a filter for one chat event (see wow.chat).
 	_G.ChatFrameUtil = {
+		AddMessageEventFilter = function(event, filter)
+			state.chatFilters[event] = state.chatFilters[event] or {}
+			table.insert(state.chatFilters[event], filter)
+		end,
 		InsertLink = function(text)
 			if not state.chatOpen then
 				return false

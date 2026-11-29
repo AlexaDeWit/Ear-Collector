@@ -43,10 +43,11 @@ chat line or its pop-up, as you would link an item. Your chat box gets a line li
 players without the addon can read too:
 
 ```
-[Grimbash's Ear] (Legendary). Level 60 Orc Warrior, Tarren Mill on Nov 18.
+Legendary [Grimbash's Ear]. Level 60 Orc Warrior, Tarren Mill on Nov 18.
 ```
 
-Nothing is sent until you press Enter.
+Nothing is sent until you press Enter. Anyone who has Ear Collector sees
+"Legendary [Grimbash's Ear]" in the grade's colour, like an item link.
 
 The small coloured buttons at the top left of the Ears tab hide or show each
 grade. Click the grey one to put away your Poor ears; they stay saved and still

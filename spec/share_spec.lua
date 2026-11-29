@@ -31,7 +31,7 @@ describe("sharing an ear", function()
 	end
 
 	local function line(ear)
-		return ("[Grimbash's Ear] (Uncommon). Level 60 Orc Warrior, Tarren Mill on %s."):format(ns.Chat.Date(ear.at))
+		return ("Uncommon [Grimbash's Ear]. Level 60 Orc Warrior, Tarren Mill on %s."):format(ns.Chat.Date(ear.at))
 	end
 
 	it("puts the ear in your open chat box when you shift-click its name in chat, and sends nothing", function()
@@ -81,6 +81,74 @@ describe("sharing an ear", function()
 		assert.are.equal(Share.HINT, lines[#lines].text)
 	end)
 
+	describe("for a reader with the addon", function()
+		local LEGENDARY = "|cffff8000Legendary [Grimbash's Ear]|r"
+
+		it("shows a shared ear in its grade's colour, with the words and sender as sent", function()
+			for _, event in ipairs({ "CHAT_MSG_SAY", "CHAT_MSG_GUILD", "CHAT_MSG_WHISPER", "CHAT_MSG_CHANNEL" }) do
+				local shown, sender = wow.chat(
+					event,
+					"Legendary [Grimbash's Ear]. Level 60 Orc Warrior, Tarren Mill on Nov 18.",
+					"Velaria"
+				)
+				assert.are.equal(LEGENDARY .. ". Level 60 Orc Warrior, Tarren Mill on Nov 18.", shown)
+				assert.are.equal("Velaria", sender)
+			end
+		end)
+
+		it("recognises the line it shares, at any grade", function()
+			for quality = 0, 5 do
+				local ear = collect()
+				ear.quality = quality
+				local grade = ns.QUALITY[quality]
+				local shown = wow.chat("CHAT_MSG_PARTY", Share.Text(ear))
+				assert.are.equal(
+					1,
+					select(2, shown:gsub("|c" .. grade.color .. grade.name .. " %[Grimbash's Ear%]|r", ""))
+				)
+			end
+		end)
+
+		it("finds shared ears among the sender's own words", function()
+			assert.are.equal(
+				"finally! " .. LEGENDARY .. " and |cffa335eeEpic [Korga's Ear]|r",
+				wow.chat("CHAT_MSG_GUILD", "finally! Legendary [Grimbash's Ear] and Epic [Korga's Ear]")
+			)
+			assert.are.equal("got:" .. LEGENDARY, wow.chat("CHAT_MSG_GUILD", "got:Legendary [Grimbash's Ear]"))
+		end)
+
+		it("leaves anything else alone", function()
+			for _, text in ipairs({
+				"Shiny [Grimbash's Ear]", -- not a grade
+				"[Grimbash's Ear] (Legendary)", -- the grade after the name
+				"NotLegendary [Grimbash's Ear]", -- part of another word
+				"Legendary [sword] for [Grimbash's Ear]", -- not the ear's own brackets
+				"Legendary  [Grimbash's Ear]", -- not one space
+				"Legendary |cff00ff00[Grimbash's Ear]|r", -- marked up by another addon
+				"Legendary |Hitem:1|h[Grimbash's Ear]|h", -- inside a link
+				"Legendary [Grimbash's Ear", -- not closed
+				"nothing to see here",
+			}) do
+				assert.are.equal(text, wow.chat("CHAT_MSG_SAY", text))
+			end
+		end)
+
+		it("skips a message it can't read", function()
+			local secret = wow.secret()
+			assert.are.equal(secret, wow.chat("CHAT_MSG_SAY", secret))
+			assert.are.equal(0, #ns.db.errors)
+		end)
+
+		it("shows the message as sent if colouring it fails", function()
+			ns.Share.Colour = function()
+				error("boom")
+			end
+			local text = "Legendary [Grimbash's Ear]."
+			assert.are.equal(text, wow.chat("CHAT_MSG_SAY", text))
+			assert.are.equal("shared ear colours", ns.db.errors[1].where)
+		end)
+	end)
+
 	describe("the line", function()
 		local now
 
@@ -98,7 +166,7 @@ describe("sharing an ear", function()
 				at = now,
 			}
 			assert.are.equal(
-				("[Yopert Ton's Ear] (Uncommon). Level ?? Human Rogue, Hillsbrad Foothills on %s."):format(
+				("Uncommon [Yopert Ton's Ear]. Level ?? Human Rogue, Hillsbrad Foothills on %s."):format(
 					ns.Chat.Date(now)
 				),
 				Share.Text(ear)
@@ -109,7 +177,7 @@ describe("sharing an ear", function()
 			local at = now - 400 * DAY
 			local ear = { name = "Grimbash", quality = 1, level = 60, race = "Orc", className = "Krieger", at = at }
 			assert.are.equal(
-				("[Grimbash's Ear] (Common). Level 60 Orc Krieger on %s."):format(ns.Chat.Date(at, "year")),
+				("Common [Grimbash's Ear]. Level 60 Orc Krieger on %s."):format(ns.Chat.Date(at, "year")),
 				Share.Text(ear)
 			)
 			assert.matches(", %d%d%d%d%.$", Share.Text(ear))
@@ -117,7 +185,7 @@ describe("sharing an ear", function()
 
 		it("leaves out what wasn't known, and carries no colours or links", function()
 			local text = Share.Text({ name = "Keldrin", quality = 5, at = now })
-			assert.are.equal(("[Keldrin's Ear] (Legendary). Level ?? on %s."):format(ns.Chat.Date(now)), text)
+			assert.are.equal(("Legendary [Keldrin's Ear]. Level ?? on %s."):format(ns.Chat.Date(now)), text)
 			assert.is_nil(text:find("|", 1, true))
 		end)
 	end)
