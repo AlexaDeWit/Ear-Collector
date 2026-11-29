@@ -405,8 +405,8 @@ messages, Total RP 3 among them, so the line follows these rules:
   as the sender's language writes them. A reader recognises it in every
   language the addon speaks (`Share.FORMS`), whatever their own. Only that part
   is recognised and coloured; the rest is plain words that can change freely.
-  A grade counts only where a word starts, except in Chinese and Korean, and
-  longer grades go first, so "Non comune" is never read as "Comune".
+  A grade counts only where a word starts, except in Chinese and Korean,
+  which may run words together.
 - **Stay clear of others' markup.** Roleplay addons mark up parentheses as
   out-of-character, asterisks and angle brackets as emotes, and quotes as
   speech, so the line uses none of them. Square brackets are the item-link

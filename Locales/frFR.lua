@@ -8,7 +8,7 @@ local _, ns = ...
 local L = {}
 ns.Locales.frFR = L
 
-L.GRADES = { [0] = "Médiocre", "Classique", "Inhabituel", "Rare", "Épique", "Légendaire" }
+L.GRADES = { [0] = "Mauvais", "Commun", "Inhabituel", "Rare", "Épique", "Légendaire" }
 
 L.ERROR_TURNED_OFF =
 	"Désactivé après des erreurs répétées : %s. /reload pour réessayer ; /ears errors pour les détails."
@@ -264,7 +264,7 @@ L.HELP = {
 	"Ear Collector %s. Commandes :",
 	"/ears : ouvrir ou fermer votre Bourse à oreilles (aussi : le tiroir d'AddOns de la minicarte, "
 		.. "un raccourci clavier, vos sacs)",
-	"/ears options : ouvrir les options (aussi : Options > AddOns, ou clic droit dans le tiroir de la minicarte)",
+	"/ears options : ouvrir les options (aussi : Options > Add-ons, ou clic droit dans le tiroir de la minicarte)",
 	"/ears stats : les totaux et votre dernière oreille",
 	"/ears recent [n] : vos oreilles les plus récentes (5 par défaut)",
 	"/ears debug : afficher et enregistrer chaque victoire, victoire honorable et mort, "

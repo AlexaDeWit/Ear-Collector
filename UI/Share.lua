@@ -76,8 +76,7 @@ end
 
 -- How a shared ear reads in every language the addon ships (Locales/): its
 -- grade, a space, and its name in brackets around the victim's, "Grimbash's
--- Ear" being "" and "'s Ear". Each shape once, though languages share some,
--- and longer grades first, so a grade ending in another's word gets its own.
+-- Ear" being "" and "'s Ear". Each shape once, as some languages share them.
 Share.FORMS = {}
 local english, seen = ns.Locales.enUS, {}
 for _, words in pairs(ns.Locales) do
@@ -91,9 +90,6 @@ for _, words in pairs(ns.Locales) do
 		end
 	end
 end
-table.sort(Share.FORMS, function(a, b)
-	return #a.grade > #b.grade
-end)
 
 --- `message` with each shared ear in it, "Legendary [Grimbash's Ear]", in its
 --- grade's colour. Nil when it has none. Only a grade that starts a word, then
@@ -106,22 +102,15 @@ function Share.Colour(message)
 	if type(message) ~= "string" or not message:find(" [", 1, true) then
 		return nil
 	end
-	-- Each ear found is set aside behind a marker, so no other shape takes it again.
-	local out, found = message, {}
+	local out, changed = message, false
 	for _, form in ipairs(Share.FORMS) do
 		if out:find(form.grade .. " [", 1, true) then -- plain first: this runs on every chat message
-			out = out:gsub(form.pattern, function(ear)
-				found[#found + 1] = "|c" .. ns.QUALITY[form.quality].color .. ear .. "|r"
-				return "\1" .. #found .. "\1"
-			end)
+			local n
+			out, n = out:gsub(form.pattern, "|c" .. ns.QUALITY[form.quality].color .. "%1|r")
+			changed = changed or n > 0
 		end
 	end
-	if #found == 0 then
-		return nil
-	end
-	return (out:gsub("\1(%d+)\1", function(i)
-		return found[tonumber(i)]
-	end))
+	return changed and out or nil
 end
 
 -- A message filter: the first value says whether to hide the message, so it's

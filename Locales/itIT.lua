@@ -7,7 +7,7 @@ local _, ns = ...
 local L = {}
 ns.Locales.itIT = L
 
-L.GRADES = { [0] = "Scadente", "Comune", "Non comune", "Raro", "Epico", "Leggendario" }
+L.GRADES = { [0] = "Scarso", "Comune", "Pregiato", "Raro", "Epico", "Leggendario" }
 
 L.ERROR_TURNED_OFF = "Funzione disattivata dopo ripetuti errori: %s. "
 	.. "/reload per riprovare; /ears errors per i dettagli."
@@ -230,7 +230,7 @@ L.HELP = {
 	"Ear Collector %s. Comandi:",
 	"/ears: apre o chiude il sacchetto delle orecchie "
 		.. "(anche: menu degli AddOn sulla minimappa, un tasto assegnato, le tue borse)",
-	"/ears options: apre le opzioni (anche: Opzioni > AddOn, o clic destro nel menu degli AddOn sulla minimappa)",
+	"/ears options: apre le opzioni (anche: Opzioni > Add-on, o clic destro nel menu degli AddOn sulla minimappa)",
 	"/ears stats: totali e il tuo ultimo orecchio",
 	"/ears recent [n]: le tue orecchie più recenti (predefinito: 5)",
 	"/ears debug: mostra e salva ogni uccisione, uccisione onorevole e morte, e perché è stata contata o no",
@@ -255,7 +255,7 @@ L.OPT_TOAST_SOUND_TIP = "Riproduce un suono di bottino con il pop-up. "
 L.OPT_POPUP_FOR = "Pop-up per"
 L.OPT_POPUP_FOR_TIP = "Quali orecchie mostrano un pop-up. Un orecchio di Vendetta lo mostra sempre."
 L.OPT_POPUP_EVERY = "Ogni orecchio"
-L.OPT_POPUP_UNCOMMON = "Non comune o superiore"
+L.OPT_POPUP_UNCOMMON = "Pregiato o superiore"
 L.OPT_POPUP_RARE = "Raro o superiore"
 L.OPT_POPUP_POSITION = "Posizione dei pop-up"
 L.OPT_MOVE_POPUP = "Sposta pop-up"

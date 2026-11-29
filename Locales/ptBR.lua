@@ -70,7 +70,7 @@ end
 L.NOUN_EAR = { "orelha", "orelhas" }
 L.NOUN_ASSIST = { "assistência", "assistências" }
 L.NOUN_KILL = { "abate", "abates" }
-L.NOUN_HONORABLE_KILL = { "vitória honrosa", "vitórias honrosas" }
+L.NOUN_HONORABLE_KILL = { "abate honroso", "abates honrosos" }
 L.NOUN_ERROR = { "erro", "erros" }
 L.NOUN_MINUTE = { "minuto", "minutos" }
 L.NOUN_RIVAL = { "rival", "rivais" }
@@ -224,7 +224,7 @@ L.STATS_UNNAMED = "%s sem uma vítima identificada (sem orelha de assistência).
 L.RECENT_NONE = "Nenhuma orelha ainda."
 L.DEBUG_OFF = "Depuração desativada."
 L.DEBUG_ON =
-	"Depuração ativada: abates, vitórias honrosas e mortes são exibidos e salvos em EarCollectorDB.debugLog."
+	"Depuração ativada: abates, abates honrosos e mortes são exibidos e salvos em EarCollectorDB.debugLog."
 L.DEBUG_STAYS = "Continua ativada após /reload e ao desconectar, até você digitar /ears debug de novo."
 L.ERRORS_CLEARED = "Registro de erros apagado."
 L.ERRORS_NONE = "Nenhum erro registrado."
@@ -238,7 +238,7 @@ L.HELP = {
 	"/ears options: abre as opções (também: Opções > AddOns, ou clique com o botão direito na gaveta do minimapa)",
 	"/ears stats: totais e sua orelha mais recente",
 	"/ears recent [n]: suas orelhas mais recentes (padrão 5)",
-	"/ears debug: exibe e salva cada abate, vitória honrosa e morte, e por que contou ou não",
+	"/ears debug: exibe e salva cada abate, abate honroso e morte, e por que contou ou não",
 	"/ears bags on|off: abre a algibeira junto com suas bolsas",
 	"/ears popup on|off, /ears sound on|off: o pop-up quando você coleta uma orelha, e o som dele",
 	"/ears popup move: arraste os pop-ups para onde quiser (/ears popup reset os põe de volta)",
@@ -267,7 +267,7 @@ L.OPT_MOVE_TIP = "Mostra um pop-up que você pode arrastar. Clique nele com o bo
 	.. "Feche esta tela para vê-lo."
 L.OPT_SECTION_GRUDGES = "Contas a acertar"
 L.OPT_GRUDGE_SOUND = "Aviso de raide para contas antigas"
-L.OPT_GRUDGE_SOUND_TIP = "Toca o som de aviso de raide quando alguém que levou sua orelha três vezes seguidas "
+L.OPT_GRUDGE_SOUND_TIP = "Toca o som de aviso do raide quando alguém que levou sua orelha três vezes seguidas "
 	.. "aparece em outro dia. Só você ouve."
 L.OPT_OPEN_WITH_BAGS = "Abrir com as bolsas"
 L.OPT_OPEN_WITH_BAGS_TIP = "Abre a algibeira quando você abre suas bolsas, e a fecha junto com elas, "
