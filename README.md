@@ -14,6 +14,8 @@ dropped in Diablo II.
 - Battlegrounds, arenas and dungeons never count.
 - Each ear shows the victim's race and a grade for how hard-won the kill was.
   Ears go in an Ear Pouch, with a Ledger of totals and a list of Rivals.
+- It follows your game's language: English, German, French, Spanish, Italian,
+  Brazilian Portuguese, Russian, Korean, and simplified and traditional Chinese.
 - Everything stays on your screen. Ear Collector never posts to chat or sends
   anything other players can see. Shift-clicking an ear puts it in your chat
   box for you to send yourself.

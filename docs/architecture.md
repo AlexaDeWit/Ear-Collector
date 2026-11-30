@@ -12,7 +12,7 @@ to the game stays thin.
 | Path | Role |
 |---|---|
 | `Core/Init.lua` | Namespace, version, grade colours |
-| `Locales/enUS.lua` | Every word the player reads, and the grammar that builds lines from them |
+| `Locales/` | Every word the player reads, and the grammar that builds lines from them, one file per language; English (`enUS.lua`) is the list |
 | `Core/Locale.lua` | Picks the player's language (`ns.L`), falling back to English word by word |
 | `Core/Errors.lua` | Error containment |
 | `Core/Events.lua` | The `ns.On(event, fn)` dispatcher |
@@ -401,9 +401,12 @@ message filter (`ChatFrameUtil.AddMessageEventFilter`) changes how the line
 looks on their own screen; nothing is sent. Other addons filter the same
 messages, Total RP 3 among them, so the line follows these rules:
 
-- **One part never changes shape**: a grade word, a space, then `[<name>'s Ear]`
-  (`Share.FORMS`, one row per language the addon speaks). Only that part is
-  recognised and coloured; the rest is plain words that can change freely.
+- **One part never changes shape**: a grade, a space, then `[<name>'s Ear]`
+  as the sender's language writes them. A reader recognises it in every
+  language the addon speaks (`Share.FORMS`), whatever their own. Only that part
+  is recognised and coloured; the rest is plain words that can change freely.
+  A grade counts only where a word starts, except in Chinese and Korean,
+  which may run words together.
 - **Stay clear of others' markup.** Roleplay addons mark up parentheses as
   out-of-character, asterisks and angle brackets as emotes, and quotes as
   speech, so the line uses none of them. Square brackets are the item-link
@@ -412,9 +415,9 @@ messages, Total RP 3 among them, so the line follows these rules:
   see the text as sent. If another addon has already marked up the ear, it's
   left alone. Filters run in the order addons add them, so nothing may depend
   on going first.
-- **Keep it cheap.** The filter runs on every chat message, so a plain search
-  for the ear's ending comes before any pattern. An error shows the message
-  as sent.
+- **Keep it cheap.** The filter runs on every chat message, so plain searches
+  for `" ["` and then each grade come before any pattern. An error shows the
+  message as sent.
 
 ## The debug log
 

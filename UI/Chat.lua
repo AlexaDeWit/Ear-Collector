@@ -186,7 +186,7 @@ function Chat.Announce(ear, isNew)
 	elseif type(fight) == "table" and not fight.read then
 		line[#line + 1] = L.NO_RECORD_NOTE
 	end
-	Chat.Print(table.concat(line, " "))
+	Chat.Print(table.concat(line, L.SENTENCE_SEPARATOR))
 end
 
 -- Grudges (Detectors/Grudges.lua): a player who took your ear since you last

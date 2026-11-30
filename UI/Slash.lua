@@ -5,7 +5,7 @@ local Chat, Ears, Errors, L = ns.Chat, ns.Ears, ns.Errors, ns.L
 
 local function where(ear)
 	if ear.subzone and ear.zone then
-		return ("%s, %s"):format(ear.subzone, ear.zone)
+		return L.PLACE:format(ear.subzone, ear.zone)
 	end
 	return ear.zone or L.UNKNOWN_PLACE
 end
@@ -13,7 +13,7 @@ end
 local function describeEar(ear)
 	local class = Chat.ClassName(ear.class, ear.className)
 	local camped = ear.camped > 0 and L.RECENT_REPEATS:format(ear.camped + 1) or ""
-	return ("%s%s: %s, %s, %s"):format(
+	return L.RECENT_EAR:format(
 		Chat.EarName(ear),
 		camped,
 		ear.level and L.RECENT_LEVEL:format(ear.level, class) or class,
@@ -148,7 +148,7 @@ SlashCmdList.EARCOLLECTOR = Errors.Wrap("/ears", function(message)
 	local key = command == "" and "pouch" or command
 	local handler = commands[key]
 	if not handler then
-		Chat.Print(('Unknown command "%s".'):format(command))
+		Chat.Print(L.UNKNOWN_COMMAND:format(command))
 	end
 	if not handler or key == "errors" or key == "help" then
 		-- Never switched off: /ears errors is how the player reads the error log.

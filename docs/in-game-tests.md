@@ -237,8 +237,9 @@ This needs "Your deaths" to work, and enemy nameplates on (press V).
 1. Collect an ear. Once the fight ends, and not before, a pop-up fades in near
    the top of the screen, in the middle: a bronze panel. It shows the ear framed in its grade colour, the name in that colour, and one line under it with the
    grade and the strongest reason, such as "Epic · Outnumbered 1v2". With no
-   reason, that line has the level, race and class instead. It says "Ear
-   collected" at the top, or "Assist collected" for an assist.
+   reason, that line has the level, race and class instead. A line too long
+   to show whole leaves out the grade, which the name's colour shows. It
+   says "Ear collected" at the top, or "Assist collected" for an assist.
 2. A loot sound plays, and a Rare or better ear plays the epic loot sound. A
    Poor ear is silent. Several ears in quick succession play one sound, unless a
    grander one follows.
@@ -327,6 +328,25 @@ log). This test checks that closing the pouch with Escape never shows up there.
    them. The Ledger hides the page buttons.
 5. Collect an ear with the Ledger open: the numbers update.
 6. Note anything that overlaps or runs off the window.
+
+## Languages
+
+If you can switch the game's language (in the Battle.net app, the game's
+settings, Text Language), try German or Russian, whose words run longest, and
+one of Chinese or Korean.
+
+1. In the addon list on the character screen, Ear Collector's description is
+   in that language.
+2. Open the pouch. The tab names, the Ledger's four boxes, the Rivals column
+   headings and marks all fit without being cut off. If the Ledger's grade
+   legend would run off, it shows coloured numbers without the grade names.
+3. Collect an ear. The chat line, the pop-up and the ear's tooltip read in that
+   language, with the grade names the game uses for items.
+4. Shift-click the ear into your chat box. The line starts with the grade and
+   the ear's name in brackets, like an item link. Send it in party or guild
+   chat to someone with Ear Collector in English: in their window, that part
+   shows in the grade's colour.
+5. Screenshot anything that's cut off, overlaps, or still shows English.
 
 ## Reporting back
 

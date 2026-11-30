@@ -126,6 +126,11 @@ end
 function widgetMethods:GetText()
 	return self.text
 end
+-- About 5 pixels a letter, not counting markup.
+function widgetMethods:GetStringWidth()
+	local text = tostring(self.text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	return 5 * select(2, text:gsub("[^\128-\191]", ""))
+end
 function widgetMethods:SetAtlas(atlas)
 	self.atlas, self.texture = atlas, nil
 end

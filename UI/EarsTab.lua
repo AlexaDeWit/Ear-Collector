@@ -128,7 +128,7 @@ function EarsTab.TooltipLines(ear)
 	add(ns.L.Date(ear.at, "full"), GREY)
 	local story = ns.Tales.Story(ear)
 	if story then
-		add(('"%s"'):format(story), GOLD)
+		add(L.QUOTE:format(story), GOLD)
 	end
 	add(ns.L.SHARE_HINT, GREY)
 	return lines

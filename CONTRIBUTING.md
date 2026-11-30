@@ -68,8 +68,10 @@ These bind everyone, human or agent. The mechanisms behind them are in
 - **Every word the player reads comes from `Locales/enUS.lua`**, through
   `ns.L`, so it can be translated. Grammar that differs between languages
   (counts, dates, "a" or "an", health-bar amounts) is a function there too.
-  Joins made of punctuation alone (`" · "`, `", "`) may stay in code. The debug
-  log's decision lines stay in English: they're for bug reports and fixtures.
+  A join made of punctuation alone (`" · "`) may stay in code, but not the
+  gaps between sentences and list items, which Chinese writes differently. The
+  debug log's decision lines stay in English: they're for bug reports and
+  fixtures.
 - **WoW Forever only.** Interface `16001`, no Classic or Retail TOCs. The API
   facts the code relies on are in [`docs/forever-api.md`](docs/forever-api.md).
 - **WoW's Lua is 5.1** without `io`, `require`, `dofile`, `loadfile`, `package`
@@ -123,35 +125,54 @@ Someone should be able to fork this and find their way in an afternoon.
 
 ## Translations
 
-To add a language, say German:
+The addon speaks every language WoW ships, one file each in `Locales/`.
+English (`Locales/enUS.lua`) is the list of keys and the fallback for a
+language the addon doesn't ship. Every other file sets every key, so nothing
+shows in English.
 
-1. Create `Locales/deDE.lua`, named for the game's language code
+**Changing a line** means changing it in every language file, in the same
+change: `spec/locale_spec.lua` fails on a key a file hasn't set, and a changed
+line left alone says the old thing. Wording a native speaker hasn't checked is
+welcome; say so in the PR.
+
+**Improving a translation**: edit the line in its file. Keep its `%s` and `%d`
+in the same order, and any `|c%s` colour code. A pair like
+`{ "…me.", "…us." }` is the line told alone and with your group; either may be
+a single line.
+
+**Adding a language**, say Catalan if WoW shipped it:
+
+1. Create `Locales/caES.lua`, named for the game's language code
    (`GetLocale()`):
 
    ```lua
    local _, ns = ...
-   local L = {}
-   ns.Locales.deDE = L
 
-   L.GRADES = { [0] = "Schlecht", "Gewöhnlich", "Ungewöhnlich", "Selten", "Episch", "Legendär" }
-   L.EAR_NAME = "Ohr von %s"
+   local L = {}
+   ns.Locales.caES = L
    ```
 
-2. Set the keys you translate, using `Locales/enUS.lua` as the list. Any key
-   you leave out shows in English.
-3. Keep each line's `%s` and `%d` in the same order, and any `|c%s` colour
-   code. A pair like `{ "…me.", "…us." }` is the line told alone and with your
-   group; either may be a single line.
-4. Replace the functions whose grammar differs from English: `L.Noun` and
-   `L.Count`, `L.Word`, `L.Ordinal`, `L.Capital`, `L.Lower`, `L.Article`,
-   `L.Date`, `L.Who`, `L.Times`, `L.GrudgeHistory` and the `L.Reason*` lines.
-5. `L.EAR_NAME` keeps one `%s`. A shared ear starts with its grade, a space and
-   the ear's name in brackets, and a reader's addon recognises that part in any
-   language the addon ships, so it isn't a line you can reword.
-6. Add the file to `EarCollector.toc` after `Locales\enUS.lua` and before
-   `Core\Locale.lua`.
-7. Run `scripts/check.sh`. `spec/locale_spec.lua` checks every key, kind and
-   slot against English.
+2. Set every key in `Locales/enUS.lua`, in its order. The grades are the game's
+   own item quality names (`ITEM_QUALITY0_DESC` to `ITEM_QUALITY5_DESC`), and
+   other game terms are the client's. `scripts/setup-tools.sh` downloads every
+   client's strings to `.cache/wow-api/src/data/globalstring/`: find the
+   English term's key in `enUS.ts`, then the same key in your language's file.
+3. Replace the functions whose grammar differs from English: `L.Noun` and
+   `L.Count`, `L.Word`, `L.Ordinal`, `L.Article` (`""` in a language without
+   one), `L.Date` (with your own month names, not the game's `date("%b")`),
+   `L.Who`, `L.Times`, `L.GrudgeHistory` and the `L.Reason*` lines.
+   English's `L.Capital` and `L.Lower` handle accented Latin and Cyrillic
+   letters; set them only if your rules differ, as German does.
+4. `L.EAR_NAME` keeps one `%s`, which takes any name unchanged. A shared ear
+   starts with its grade, a space and the ear's name in brackets, and a
+   reader's addon recognises that part in any language the addon ships, so it
+   isn't a line you can reword. The shared line uses no parentheses,
+   asterisks, angle brackets or double quotes, which roleplay addons mark up.
+5. Add the file to `EarCollector.toc` after `Locales\enUS.lua` and before
+   `Core\Locale.lua`, with a `## Notes-caES:` line.
+6. Run `scripts/check.sh`. `spec/locale_spec.lua` checks every key, kind and
+   slot against English, and shows every line in your language with nothing
+   left unfilled.
 
 The `/ears` commands stay in English, since players type them.
 
