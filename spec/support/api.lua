@@ -295,6 +295,26 @@ return function(state, frames)
 		end
 		return { combatSources = sources, maxAmount = 0, totalAmount = 0 }
 	end
+	-- One source's breakdown: a spell for each of its view entry's `targets`
+	-- ({ name, mob }), each spell's target as one table, or in a list with `listed`.
+	local function meterSource(session, kind, guid)
+		if state.inCombat then
+			return Secrets.table()
+		end
+		local spells = {}
+		for name, value in pairs(_G.Enum.DamageMeterType) do
+			for i, source in ipairs(session and value == kind and session.views[name] or {}) do
+				if (source.me and state.playerGUID or ("Player-1-%08X"):format(i)) == guid then
+					for _, target in ipairs(source.targets or {}) do
+						local unit = { unitName = target.name, isMob = target.mob == true, amount = 10 }
+						spells[#spells + 1] =
+							{ spellID = 1, totalAmount = 10, combatSpellDetails = source.listed and { unit } or unit }
+					end
+				end
+			end
+		end
+		return { combatSpells = spells, maxAmount = 0, totalAmount = 0 }
+	end
 	_G.C_DamageMeter = {
 		IsDamageMeterAvailable = function()
 			return state.damageMeter.available, state.damageMeter.available and "" or "unavailable"
@@ -320,6 +340,14 @@ return function(state, frames)
 			local sessions = state.damageMeter.sessions
 			local current = sessionType == _G.Enum.DamageMeterSessionType.Current and sessions[#sessions] or nil
 			return meterSession(current, kind)
+		end,
+		GetCombatSessionSourceFromID = function(sessionID, kind, guid)
+			return meterSource(state.damageMeter.sessions[sessionID], kind, guid)
+		end,
+		GetCombatSessionSourceFromType = function(sessionType, kind, guid)
+			local sessions = state.damageMeter.sessions
+			local current = sessionType == _G.Enum.DamageMeterSessionType.Current and sessions[#sessions] or nil
+			return meterSource(current, kind, guid)
 		end,
 	}
 	_G.RegionalUniqueNamesEnabled = function()

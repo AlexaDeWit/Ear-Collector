@@ -49,10 +49,8 @@ end
 
 local CURRENT = "current" -- the meter's own fight in progress or just ended, not a listed session
 
--- One meter view of a fight: your amount, everyone else's, how many sources
--- had one, the enemy players among them, and how many sources hid who they
--- were. Nil when it can't be read.
-local function view(sessionID, kind)
+-- The sources (units) in one meter view of a fight, or nil when unreadable.
+local function sources(sessionID, kind)
 	local meter, types = C_DamageMeter, Enum.DamageMeterSessionType
 	local session
 	if sessionID == CURRENT then
@@ -60,12 +58,20 @@ local function view(sessionID, kind)
 	else
 		session = meter.GetCombatSessionFromID(sessionID, kind)
 	end
-	local sources = Readable(session) and type(session) == "table" and session.combatSources
-	if not Readable(sources) or type(sources) ~= "table" then
+	local list = Readable(session) and type(session) == "table" and session.combatSources
+	return Readable(list) and type(list) == "table" and list or nil
+end
+
+-- One meter view of a fight: your amount, everyone else's, how many sources
+-- had one, the enemy players among them, and how many sources hid who they
+-- were. Nil when it can't be read.
+local function view(sessionID, kind)
+	local list = sources(sessionID, kind)
+	if not list then
 		return nil
 	end
 	local out = { you = 0, others = 0, count = 0, othersCount = 0, players = {}, hidden = 0 }
-	for _, source in ipairs(sources) do
+	for _, source in ipairs(list) do
 		local amount = Readable(source) and type(source) == "table" and number(source.totalAmount)
 		if amount and amount > 0 then
 			local mine = Readable(source.isLocalPlayer) and source.isLocalPlayer == true
@@ -131,7 +137,7 @@ function FightFacts.Read(entry)
 	local enemies, taken = view(id, types.EnemyDamageTaken), view(id, types.DamageTaken)
 	local done, healing, absorbs = view(id, types.DamageDone), view(id, types.HealingDone), view(id, types.Absorbs)
 	local deaths = view(id, types.Deaths)
-	local facts = { read = true, secs = entry.secs }
+	local facts = { read = true, secs = entry.secs, session = id }
 	local count = 0
 	for _ in pairs(enemies and enemies.players or {}) do
 		count = count + 1
@@ -153,6 +159,91 @@ function FightFacts.Read(entry)
 	facts.allyDeaths = deaths and deaths.othersCount
 	facts.died = deaths and deaths.you > 0
 	return facts
+end
+
+-- How many players and creatures one source's damage or healing reached, by
+-- name, from the meter's breakdown of that source; and how many targets it
+-- couldn't read. Nil when there's no breakdown.
+local function reached(sessionID, kind, guid)
+	local meter, types = C_DamageMeter, Enum.DamageMeterSessionType
+	local detail
+	if sessionID == CURRENT then
+		detail = types and meter.GetCombatSessionSourceFromType(types.Current, kind, guid)
+	else
+		detail = meter.GetCombatSessionSourceFromID(sessionID, kind, guid)
+	end
+	local spells = Readable(detail) and type(detail) == "table" and detail.combatSpells
+	if not Readable(spells) or type(spells) ~= "table" then
+		return nil
+	end
+	local found, players, creatures, unread = {}, 0, 0, 0
+	for _, spell in ipairs(spells) do
+		-- Documented as one target per spell; read a list of them too.
+		local details = Readable(spell) and type(spell) == "table" and spell.combatSpellDetails
+		local first = Readable(details) and type(details) == "table" and details[1]
+		local units = Readable(first) and type(first) == "table" and details or { details }
+		for _, unit in ipairs(units) do
+			local name = Readable(unit) and type(unit) == "table" and unit.unitName
+			local mob = Readable(unit) and type(unit) == "table" and unit.isMob
+			if not Readable(name) or type(name) ~= "string" or not Readable(mob) or type(mob) ~= "boolean" then
+				unread = unread + 1
+			elseif not found[name] then
+				found[name] = true
+				players, creatures = players + (mob and 0 or 1), creatures + (mob and 1 or 0)
+			end
+		end
+	end
+	return { players = players, creatures = creatures, unread = unread }
+end
+
+--- For the debug log: whom each source on your side reached in `sessionID`,
+--- players or creatures, from the meter's breakdown. It's how to learn whether
+--- a group member who fought only creatures can be told apart. Group members are
+--- numbered, not named.
+---@param sessionID number|string
+---@return string
+function FightFacts.Breakdown(sessionID)
+	local meter, kinds = C_DamageMeter, Enum.DamageMeterType
+	if not meter.GetCombatSessionSourceFromID or not meter.GetCombatSessionSourceFromType then
+		return "breakdown unavailable"
+	end
+	local order, lines, hidden = {}, {}, 0
+	-- One source's line for `kind`, numbered in the order sources first appear.
+	local function add(kind, source, guid)
+		if not lines[guid] then
+			local mine = Readable(source.isLocalPlayer) and source.isLocalPlayer == true
+			order[#order + 1] = guid
+			lines[guid] = { mine and "you" or ("#%d"):format(#order) }
+		end
+		local r = reached(sessionID, kinds[kind], guid)
+		local what = kind == "DamageDone" and "damage" or "healing"
+		local unread = r and r.unread > 0 and (", %d unreadable"):format(r.unread) or ""
+		lines[guid][#lines[guid] + 1] = r
+				and ("%s to %d players, %d creatures%s"):format(what, r.players, r.creatures, unread)
+			or what .. " unreadable"
+	end
+	for _, kind in ipairs({ "DamageDone", "HealingDone" }) do
+		for _, source in ipairs(sources(sessionID, kinds[kind]) or {}) do
+			local amount = Readable(source) and type(source) == "table" and number(source.totalAmount)
+			if amount and amount > 0 then -- a source that did nothing isn't on your side
+				local guid = source.sourceGUID
+				if Readable(guid) and type(guid) == "string" then
+					add(kind, source, guid)
+				else
+					hidden = hidden + 1
+				end
+			end
+		end
+	end
+	local out = {}
+	for _, guid in ipairs(order) do
+		local line = lines[guid]
+		out[#out + 1] = ("%s: %s"):format(line[1], table.concat(line, "; ", 2))
+	end
+	if hidden > 0 then
+		out[#out + 1] = ("%d hidden"):format(hidden)
+	end
+	return #out > 0 and "breakdown: " .. table.concat(out, ". ") or "breakdown: nobody"
 end
 
 local function describe(facts, result)
@@ -218,6 +309,12 @@ local function appraise(db, entry)
 		ear.guid,
 		("%s: %s (was %s)"):format(describe(facts, result), ns.Quality(ear.quality).name, ns.Quality(before).name)
 	)
+	if db.settings.debug and facts.session then
+		local ok, line = Errors.Call("fight breakdown", FightFacts.Breakdown, facts.session)
+		if ok then
+			ns.Trace(db, "BREAKDOWN", nil, ear.guid, line)
+		end
+	end
 end
 
 local function announce(db, entry)

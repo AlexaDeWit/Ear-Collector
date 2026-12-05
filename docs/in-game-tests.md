@@ -88,6 +88,10 @@ leave in the files.
    should end in `new ear (you)`. If it ends in `not you or your group`, say so.
 6. Kill an enemy player in a battleground. The line ends in `instance:pvp`, and
    no ear drops.
+7. In a group, kill an enemy player while a groupmate is busy with creatures
+   nearby. After the `APPRAISAL` line, a `BREAKDOWN` line says whom each of you
+   reached, such as `#2: damage to 0 players, 3 creatures`. No need to arrange
+   it: send your saved file after any session where it happened.
 
 If step 2 prints nothing at all, paste this line, kill another enemy player, and
 take a screenshot of what it prints:

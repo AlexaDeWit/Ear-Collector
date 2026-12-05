@@ -455,3 +455,8 @@ fixtures ([testing.md](testing.md#fixtures-from-the-game)).
   in battlegrounds) go through `ns.TraceRoutine`: three of each kind per
   session, so they can't push PvP lines out.
 - A death whose recap name matches nobody lists the names that were in view.
+- After each graded ear, a `BREAKDOWN` line says how many players and
+  creatures each source on your side reached with damage or healing, from the
+  meter's breakdown, with group members numbered rather than named. It's read
+  only while debugging, to learn whether a group member who fought only
+  creatures can be left off your side of the fight.
