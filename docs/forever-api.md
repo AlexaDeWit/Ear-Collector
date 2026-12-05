@@ -60,6 +60,12 @@ confirm are marked, and `docs/in-game-tests.md` tests them.
 - **`GetPlayerInfoByGUID(guid)`** returns `localizedClass, englishClass,
   localizedRace, englishRace, sex, name, realmName, level`. `level`, the 8th
   return, can be nil, and the pinned annotations list only 7.
+- **Guilds.** `GetGuildInfo(unit)` returns a player's guild name, or nil, for a
+  unit token. There's no lookup by GUID, so a guild is read while the player is
+  on screen. `UNIT_FLAGS(unit)` fires when a unit's flags change, being in
+  combat among them, so a group member entering or leaving combat needs no
+  polling. *Needs the game:* whether guild names stay readable in combat, and
+  that `UNIT_FLAGS` fires for a group member's combat.
 - **Surnames.** Forever characters have a first name and a surname instead of a
   realm (`RegionalUniqueNamesEnabled()` is true;
   `Blizzard_FrameXMLUtil/Camelot/NameUtil.lua`). `GetPlayerInfoByGUID` returns

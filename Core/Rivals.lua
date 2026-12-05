@@ -12,6 +12,7 @@ Rivals.NEMESIS = 2 -- deaths to one player, more than your kills of them, that m
 ---@field guid string
 ---@field name string from their latest ear, or their latest kill of you if you have no ears
 ---@field latest table their latest ear, or latest death record (for class, race, the tooltip)
+---@field guild string? the guild their latest ear or death that names one gives
 ---@field ears integer
 ---@field kills integer ears plus repeat kills inside the camping window
 ---@field killedYou integer
@@ -29,6 +30,13 @@ local function newRow(guid, record)
 	return { guid = guid, ears = 0, kills = 0, killedYou = 0, debt = 0, firstAt = record.at, latest = record }
 end
 
+-- Keep the guild from `row`'s latest record that names one.
+local function noteGuild(row, record)
+	if type(record.guild) == "string" and (not row.guildAt or record.at >= row.guildAt) then
+		row.guild, row.guildAt = record.guild, record.at
+	end
+end
+
 --- One row per player you have ears from or died to: most encounters (kills
 --- plus deaths) first, then the most recent.
 ---@param ears table[]
@@ -44,6 +52,7 @@ function Rivals.List(ears, deaths)
 			byGuid[ear.guid] = row
 			rows[#rows + 1] = row
 		end
+		noteGuild(row, ear)
 		row.ears = row.ears + 1
 		row.kills = row.kills + 1 + (type(ear.camped) == "number" and ear.camped or 0)
 		row.firstAt = math.min(row.firstAt, ear.at)
@@ -59,6 +68,7 @@ function Rivals.List(ears, deaths)
 			byGuid[death.guid] = row
 			rows[#rows + 1] = row
 		end
+		noteGuild(row, death)
 		row.killedYou = row.killedYou + 1
 		row.firstAt = math.min(row.firstAt, death.at)
 		if not row.lastDeathAt or death.at >= row.lastDeathAt then

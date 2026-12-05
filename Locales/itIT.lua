@@ -143,6 +143,7 @@ L.GRADE_CLICK_SHOW = "Fai clic per mostrare questo grado."
 L.GRADE_CLICK_HIDE = "Fai clic per nascondere questo grado."
 L.TOAST_MOVER = "Pop-up di Ear Collector\nTrascina per spostarli. Clic destro quando hai finito."
 
+L.GUILD = "<%s>"
 L.TROPHY = "Trofeo"
 -- A place name takes "a", "in", "al", "nella"... by its own gender and kind,
 -- so both read as a label.

@@ -112,15 +112,17 @@ describe("Database", function()
 		it("drops wrong-typed optional fields from saved ears and deaths", function()
 			local ns = wow.loadAddon("EarCollector.toc", {
 				EarCollectorCharDB = {
-					ears = { { guid = GRIMBASH, at = 100, level = "sixty", zone = 5, class = {} } },
-					deaths = { { guid = GRIMBASH, at = 50, spell = 7 } },
+					ears = { { guid = GRIMBASH, at = 100, level = "sixty", zone = 5, class = {}, guild = true } },
+					deaths = { { guid = GRIMBASH, at = 50, spell = 7, guild = 3 } },
 				},
 			})
 			local ear = ns.db.ears[1]
 			assert.is_nil(ear.level)
 			assert.is_nil(ear.zone)
 			assert.is_nil(ear.class)
+			assert.is_nil(ear.guild)
 			assert.is_nil(ns.db.deaths[1].spell)
+			assert.is_nil(ns.db.deaths[1].guild)
 			assert.has_no.errors(function()
 				ns.EarsTab.TooltipLines(ear)
 			end)

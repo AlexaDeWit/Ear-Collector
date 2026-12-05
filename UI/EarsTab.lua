@@ -83,6 +83,9 @@ function EarsTab.TooltipLines(ear)
 	if ear.surname then
 		add(("%s %s"):format(ear.name, ear.surname), GREY)
 	end
+	if ear.guild then
+		add(L.GUILD:format(ear.guild), GREY)
+	end
 	local race = ear.raceName or ear.race
 	race = race and Chat.RaceIcon(ear.race, ear.sex) .. race
 	add(L.Who(ear.level or "??", race, Chat.ClassName(ear.class, ear.className)))

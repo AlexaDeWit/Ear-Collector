@@ -51,6 +51,7 @@ local OPTIONAL = {
 	mapID = "number",
 	zone = "string",
 	subzone = "string",
+	guild = "string",
 	spell = "string",
 	vengeance = "number",
 }

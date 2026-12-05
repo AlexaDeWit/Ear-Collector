@@ -153,6 +153,7 @@ L.GRADE_CLICK_SHOW = "Klicke, um sie anzuzeigen."
 L.GRADE_CLICK_HIDE = "Klicke, um sie auszublenden."
 L.TOAST_MOVER = "Pop-ups von Ear Collector\nZum Verschieben ziehen. Rechtsklick, wenn du fertig bist."
 
+L.GUILD = "<%s>"
 L.TROPHY = "Trophäe"
 -- "Ort" rather than "in": many German place names start with an article.
 L.TAKEN_AT = "Ort: %s"

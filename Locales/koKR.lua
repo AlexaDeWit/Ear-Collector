@@ -163,6 +163,7 @@ L.GRADE_CLICK_HIDE = "클릭하면 이 등급의 귀를 숨깁니다."
 L.TOAST_MOVER = "Ear Collector 팝업\n끌어서 옮기세요. 다 옮겼으면 오른쪽 클릭하세요."
 
 -- An ear's tooltip, and the Ears tab.
+L.GUILD = "<%s>"
 L.TROPHY = "전리품"
 L.TAKEN_AT = "획득 장소: %s"
 L.TAKEN_IN = "획득 지역: %s"

@@ -150,6 +150,7 @@ L.GRADE_CLICK_SHOW = "Clique para exibir."
 L.GRADE_CLICK_HIDE = "Clique para ocultar."
 L.TOAST_MOVER = "Pop-ups do Ear Collector\nArraste para mover. Clique com o botão direito ao terminar."
 
+L.GUILD = "<%s>"
 L.TROPHY = "Troféu"
 L.TAKEN_AT = "Coletada em %s"
 L.TAKEN_IN = "Coletada em %s"

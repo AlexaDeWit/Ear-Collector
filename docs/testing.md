@@ -141,7 +141,7 @@ Recorded fixtures beat hand-written ones. To make one from a play session:
 2. Take the victims' details from the character's own `EarCollector.lua`
    (`ears` and `deaths`, by GUID) for the fixture's `setup.players`.
 3. Turn the differences in `t` into `{ advance = seconds }` steps.
-4. Replace player names before committing.
+4. Replace player and guild names before committing.
 
 ## Saved files from past releases
 
