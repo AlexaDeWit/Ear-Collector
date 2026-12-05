@@ -225,7 +225,7 @@ L.STATS_UNNAMED = "有%s无法对应到某一名玩家（没有助攻耳朵）�
 L.RECENT_NONE = "还没有耳朵。"
 L.DEBUG_OFF = "调试已关闭。"
 L.DEBUG_ON =
-	"调试已开启：击杀、荣誉消灭和死亡都会显示在聊天窗口，并保存在EarCollectorDB.debugLog中。"
+	"调试已开启：击杀、荣誉消灭和死亡都会保存在EarCollectorDB.debugLog中，与敌方玩家有关的还会显示在聊天窗口。"
 L.DEBUG_STAYS = "调试会一直开启，/reload 和登出后也一样，直到你再次输入 /ears debug。"
 L.ERRORS_CLEARED = "错误记录已清空。"
 L.ERRORS_NONE = "没有记录到错误。"

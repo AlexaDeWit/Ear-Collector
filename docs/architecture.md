@@ -451,9 +451,13 @@ fixtures ([testing.md](testing.md#fixtures-from-the-game)).
 - Each entry has `at` (server time), `t` (`GetTime()` to the millisecond), the
   event, the attacker and target (`<secret>` when hidden), the decision and the
   active addon restrictions.
+- Only decisions that involve enemy players are printed in chat; the rest are
+  saved quietly, so debugging can stay on through PvE.
 - Decisions about things that never count (NPC kills, kills in dungeons, honor
   in battlegrounds) go through `ns.TraceRoutine`: three of each kind per
-  session, so they can't push PvP lines out.
+  session, so they can't push PvP lines out. Your deaths with no enemy player
+  in sight or on the meter, and deaths where they don't count, are saved
+  quietly too.
 - A death whose recap name matches nobody lists the names that were in view.
 - After each graded ear, a `BREAKDOWN` line says how many players and
   creatures each source on your side reached with damage or healing, from the

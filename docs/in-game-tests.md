@@ -24,8 +24,10 @@ as shown and press Enter.
    ```
    /ears debug
    ```
-   From now on, chat prints a line for every kill, honorable kill and death the
-   addon notices, and saves it. It stays on until you type `/ears debug` again.
+   From now on, the addon saves a line for every kill, honorable kill and death
+   it notices, and prints the ones that involve enemy players in chat. Mob kills
+   and deaths to creatures are saved without a line in chat. It stays on until
+   you type `/ears debug` again.
 
 When you're done, type `/reload` or log out (the game saves the log only then),
 and send the files listed under [Reporting back](#reporting-back).
@@ -60,8 +62,8 @@ leave in the files.
 
 ## Kills
 
-1. Kill any mob. Chat shows a line that starts with `PARTY_KILL` and ends with
-   `not a player`. That shows the game tells the addon about your kills.
+1. Kill any mob. No line appears in chat: kills of creatures are saved in the
+   log without one.
 2. Kill an enemy player in the open world, landing the killing blow yourself.
    Chat shows a line ending in `new ear (you)`, and nothing else while you're
    still fighting. When you leave combat, chat says
@@ -134,8 +136,8 @@ who killed you.
 2. Die to an enemy player you hit during the fight, with your target cleared and
    their nameplate hidden. The line should say
    `death recorded by name, from the damage meter`.
-3. Die in a battleground or a dungeon. The line ends in `ignored:` and nothing
-   is recorded.
+3. Die in a battleground or a dungeon, or to a creature with no enemy player
+   around. No line appears in chat, and nothing is recorded.
 
 ## Vengeance
 

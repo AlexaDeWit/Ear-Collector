@@ -94,21 +94,24 @@ local function readRecap(seen)
 	if not db then
 		return
 	end
+	-- With no enemy player in sight (or, below, on the meter) as you died, it
+	-- was a creature or a fall: the log keeps why, without a line in chat.
+	local quiet = next(seen) == nil
 	local has = C_DeathRecap.HasRecapEvents()
 	if not isTrue(has) then
-		ns.Trace(db, "PLAYER_DEAD", nil, nil, "no death recap")
+		ns.Trace(db, "PLAYER_DEAD", nil, nil, "no death recap", quiet)
 		return
 	end
 	local name, spell, sourceGUID = Deaths.KillerFromRecap(C_DeathRecap.GetRecapEvents())
 	if not name and not sourceGUID then
-		ns.Trace(db, "PLAYER_DEAD", nil, nil, "recap names no killer")
+		ns.Trace(db, "PLAYER_DEAD", nil, nil, "recap names no killer", quiet)
 		return
 	end
 	local guid, how = sourceGUID, "by GUID"
 	if guid then
 		local me, inGroup = UnitGUID("player"), C_PartyInfo.IsGUIDInGroup(guid)
 		if not Readable(me) or guid == me or not Readable(inGroup) or inGroup then
-			ns.Trace(db, "PLAYER_DEAD", guid, nil, "killer is you or in your group")
+			ns.Trace(db, "PLAYER_DEAD", guid, nil, "killer is you or in your group", quiet)
 			return
 		end
 	else
@@ -127,7 +130,7 @@ local function readRecap(seen)
 		end
 		if not guid then
 			local decision = "killer isn't an enemy player you saw or damaged (names: %s)"
-			ns.Trace(db, "PLAYER_DEAD", name, nil, decision:format(DeathWatch.NamesInView(seen)))
+			ns.Trace(db, "PLAYER_DEAD", name, nil, decision:format(DeathWatch.NamesInView(seen)), next(seen) == nil)
 			return
 		end
 	end
@@ -153,7 +156,7 @@ ns.On("PLAYER_DEAD", function()
 	end
 	local counts, reason = Context.Current(db.settings)
 	if not counts then
-		ns.Trace(db, "PLAYER_DEAD", nil, nil, "ignored: " .. reason)
+		ns.Trace(db, "PLAYER_DEAD", nil, nil, "ignored: " .. reason, true)
 		return
 	end
 	local seen = DeathWatch.EnemiesInView()
