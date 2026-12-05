@@ -148,6 +148,7 @@ L.GRADE_CLICK_HIDE = "Haz clic para ocultarlas."
 L.TOAST_MOVER = "Ventanas emergentes de Ear Collector\nArrastra para mover. Clic derecho al terminar."
 
 -- An ear's tooltip, and the Ears tab.
+L.GUILD = "<%s>"
 L.TROPHY = "Trofeo"
 L.TAKEN_AT = "Conseguida en %s"
 L.TAKEN_IN = "Conseguida en %s"

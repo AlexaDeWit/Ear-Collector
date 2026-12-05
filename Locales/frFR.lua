@@ -177,6 +177,7 @@ L.GRADE_CLICK_SHOW = "Cliquez pour afficher cette qualité."
 L.GRADE_CLICK_HIDE = "Cliquez pour masquer cette qualité."
 L.TOAST_MOVER = "Pop-ups d'Ear Collector\nFaites glisser pour déplacer. Clic droit pour terminer."
 
+L.GUILD = "<%s>"
 L.TROPHY = "Trophée"
 L.TAKEN_AT = "Lieu : %s" -- one form for both: French prepositions vary with the place's name
 L.TAKEN_IN = "Lieu : %s"

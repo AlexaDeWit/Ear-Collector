@@ -51,6 +51,7 @@ end
 ---@field by "you"|"group"|"assist" who landed the killing blow: you (or your pet), your group,
 --- or someone else after you damaged the victim or earned honor for them
 ---@field killer string? the group member's name, when by == "group" and known
+---@field guild string? their guild, when the game showed it during the fight (Detectors/Guilds.lua)
 ---@field mapID number?
 ---@field zone string?
 ---@field subzone string?
@@ -159,6 +160,7 @@ function Ears.Record(db, kill, now)
 		mapID = kill.mapID,
 		zone = kill.zone,
 		subzone = kill.subzone,
+		guild = kill.guild,
 		at = now,
 		lastAt = now,
 		camped = 0,

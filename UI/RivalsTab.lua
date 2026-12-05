@@ -56,6 +56,9 @@ function RivalsTab.TooltipLines(rival)
 	local fullName = ear.surname and ("%s %s"):format(rival.name, ear.surname) or rival.name
 	add(("|c%s%s|r"):format(classHex(ear.class), fullName))
 	local L = ns.L
+	if rival.guild then
+		add(L.GUILD:format(rival.guild), GREY)
+	end
 	local race = ear.raceName or ear.race
 	race = race and Chat.RaceIcon(ear.race, ear.sex) .. race
 	add(L.Who(ear.level or "??", race, ear.className or ear.class))

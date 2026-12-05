@@ -23,7 +23,7 @@ to the game stays thin.
 | `Core/Appraisal.lua` | An ear's grade from its fight: bands, score, grade buckets |
 | `Core/Deaths.lua` | Recording deaths, reading the recap, matching killers, vengeance |
 | `Core/Ledger.lua`, `Core/Rivals.lua` | Totals and per-player rows for the pouch's tabs |
-| `Detectors/` | Event handlers: kills (`PartyKill`), assists (`HonorKill`, `DamageMeter`), the fight behind an ear (`FightFacts`), your deaths (`Death`), grudges you see (`Grudges`), and what they share (`Shared`) |
+| `Detectors/` | Event handlers: kills (`PartyKill`), assists (`HonorKill`, `DamageMeter`), the fight behind an ear (`FightFacts`), your deaths (`Death`), grudges you see (`Grudges`), the guilds of players on screen during a fight (`Guilds`), and what they share (`Shared`) |
 | `UI/Pouch.lua` | The Ear Pouch window, its tab strip and paging |
 | `UI/EarsTab.lua`, `UI/LedgerTab.lua`, `UI/RivalsTab.lua` | The pouch's three tabs |
 | `UI/GradeFilter.lua` | The Ears tab's grade buttons, which hide or show each grade |
@@ -199,6 +199,22 @@ A death no credit named is unclaimed, and the damage meter decides it
   next fight begins, so a new fight never lends an old one its session. A fight
   with no session of its own grades its kills by the kill alone.
 - Your group's own kills are never unclaimed, so they can't become assists too.
+
+**Guilds** (`Detectors/Guilds.lua`). The game gives a player's guild only while
+they're on screen, through a unit token, so an ear or a death takes its guild
+from the screen when it can and otherwise from what the fight showed. A fight
+is on while you or anyone in your group is in combat. Nothing is polled:
+
+- When a fight starts, the enemy players on screen are noted once: nameplates,
+  your target, focus and mouseover, and your group's targets.
+- During it, each change the game reports is noted: a nameplate appearing,
+  your target, focus or mouseover, a group member's target. Creatures,
+  friendly players and players already noted stop at the first check.
+- A group member entering or leaving combat (`UNIT_FLAGS`) is what starts or
+  ends a fight for them; other units' flags are ignored at once.
+- `Guilds.KEEP` seconds after a fight ends, past the death recap and the damage
+  meter's settling, everything not saved with an ear or a death is forgotten.
+  An endless fight holds at most twice `Guilds.MAX` guilds.
 
 ## Deaths and vengeance
 

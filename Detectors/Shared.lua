@@ -120,6 +120,7 @@ function ns.VictimDetails(guid)
 		mapID = location.mapID,
 		zone = location.zone,
 		subzone = location.subzone,
+		guild = ns.Guilds.Of(guid),
 	}
 end
 

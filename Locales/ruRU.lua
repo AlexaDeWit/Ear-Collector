@@ -212,6 +212,7 @@ L.GRADE_CLICK_SHOW = "Щелкните, чтобы показать их."
 L.GRADE_CLICK_HIDE = "Щелкните, чтобы скрыть их."
 L.TOAST_MOVER = "Оповещения Ear Collector\nПеретащите, затем щелкните ПКМ."
 
+L.GUILD = "<%s>"
 L.TROPHY = "Трофей"
 -- "в" or "на" depends on the place, so the place follows a label.
 L.TAKEN_AT = "Добыто: %s"

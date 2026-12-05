@@ -144,6 +144,7 @@ L.GRADE_CLICK_HIDE = "点击隐藏。"
 L.TOAST_MOVER = "Ear Collector弹窗\n拖动以移动，完成后右键点击。"
 
 -- An ear's tooltip, and the Ears tab.
+L.GUILD = "<%s>"
 L.TROPHY = "战利品"
 L.TAKEN_AT = "获得于%s"
 L.TAKEN_IN = "获得于%s"

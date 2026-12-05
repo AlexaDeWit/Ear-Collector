@@ -171,6 +171,20 @@ This needs "Your deaths" to work, and enemy nameplates on (press V).
 5. If none of this happens for someone you know you owe, run `/ears debug`, look
    at them, and send the log.
 
+## Guilds
+
+1. Target an enemy player who's in a guild and kill them. The ear's tooltip
+   shows their guild in angle brackets under their name, like the game's own
+   tooltip.
+2. Kill a guilded enemy player you never target, who shows only as a nameplate
+   (an area attack or a pet does it). That ear shows the guild too.
+3. Stand back, out of combat, while your group kills a guilded enemy player
+   nearby. That ear shows the guild too.
+4. Die to a guilded enemy player. On the Rivals tab, their row's tooltip shows
+   the guild.
+5. If an ear never shows a guild, even for a target you killed, say so: the
+   game may hide guild names during combat. Send your character's saved file.
+
 ## Sharing
 
 1. Hovering an ear ends its tooltip with "Shift-click to put it in chat".

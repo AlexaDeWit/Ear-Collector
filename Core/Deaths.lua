@@ -173,6 +173,7 @@ function Deaths.Record(db, killer, now, spell)
 		mapID = killer.mapID,
 		zone = killer.zone,
 		subzone = killer.subzone,
+		guild = killer.guild,
 		spell = spell,
 		at = now,
 	}

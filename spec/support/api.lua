@@ -108,8 +108,30 @@ return function(state, frames)
 		local p = state.players[_G.UnitGUID(unit)]
 		return p and p.maxHealth
 	end
+	-- You're in combat with state.inCombat; another player with their info's inCombat.
 	_G.UnitAffectingCombat = function(unit)
-		return unit == "player" and state.inCombat
+		if unit == "player" then
+			return state.inCombat
+		end
+		local p = state.players[_G.UnitGUID(unit)]
+		return p ~= nil and p.inCombat == true
+	end
+	-- A player's guild is their info's guild.
+	_G.GetGuildInfo = function(unit)
+		local p = state.players[_G.UnitGUID(unit)]
+		return p and p.guild
+	end
+	-- Your group is the party1.. or raid1.. tokens in state.units. A party's
+	-- count includes you, who have no party token; a raid's tokens include you.
+	_G.IsInRaid = function()
+		return state.units.raid1 ~= nil
+	end
+	_G.GetNumGroupMembers = function()
+		local raid, n = _G.IsInRaid(), 0
+		while state.units[(raid and "raid" or "party") .. (n + 1)] do
+			n = n + 1
+		end
+		return (raid or n == 0) and n or n + 1
 	end
 	_G.InCombatLockdown = function()
 		return state.inCombat

@@ -189,6 +189,7 @@ L.GRADE_CLICK_HIDE = "Click to hide them."
 L.TOAST_MOVER = "Ear Collector pop-ups\nDrag to move. Right-click when done."
 
 -- An ear's tooltip, and the Ears tab.
+L.GUILD = "<%s>" -- a guild's name, as the game's tooltips show it
 L.TROPHY = "Trophy"
 L.TAKEN_AT = "Taken at %s" -- a subzone
 L.TAKEN_IN = "Taken in %s" -- a zone, when there's no subzone
