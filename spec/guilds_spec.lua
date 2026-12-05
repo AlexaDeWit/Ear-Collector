@@ -134,6 +134,15 @@ describe("guilds", function()
 		assert.are.equal("Iron Horde", ns.db.ears[1].guild)
 	end)
 
+	it("ends the fight when combat does, though the game reports combat a little longer", function()
+		wow.startCombat()
+		glimpse(GRIMBASH)
+		wow.state().restrictions.Combat = true
+		wow.endCombat()
+		wow.advance(ns.Guilds.KEEP)
+		assert.is_nil(ns.Guilds.Of(GRIMBASH))
+	end)
+
 	it("doesn't forget a new fight's guilds when an earlier fight's time is up", function()
 		wow.startCombat()
 		wow.endCombat()

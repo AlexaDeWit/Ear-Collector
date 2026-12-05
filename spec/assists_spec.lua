@@ -173,7 +173,7 @@ describe("Assists", function()
 				local assists, rejected = Assists.FromDamage({
 					kill(GRIMBASH, 99), -- just before the fight started
 					kill(VELARIA, 130 + Assists.RECENT),
-				}, { [GRIMBASH] = "Grimbash", [VELARIA] = false }, fight)
+				}, { [GRIMBASH] = "Grimbash", [VELARIA] = false }, fight, 130 + Assists.RECENT)
 				assert.are.equal(2, #assists)
 				assert.are.same({}, rejected)
 			end)
@@ -184,7 +184,7 @@ describe("Assists", function()
 					kill(GRIMBASH, 120),
 					kill(VELARIA, 100 - Assists.WINDOW - 1),
 					kill(ALLY, 130 + Assists.RECENT + 1),
-				}, { [VELARIA] = "Velaria", [ALLY] = "Ally" }, fight)
+				}, { [VELARIA] = "Velaria", [ALLY] = "Ally" }, fight, 130 + Assists.RECENT)
 				assert.are.same({
 					{ guid = GRIMBASH, reason = "not on the damage meter" },
 					{ guid = VELARIA, reason = "not during or just after your last fight" },
@@ -193,14 +193,26 @@ describe("Assists", function()
 			end)
 
 			it("names nothing before your first fight, and counts a fight still going", function()
-				local _, rejected = Assists.FromDamage({ kill(GRIMBASH, 100) }, { [GRIMBASH] = "Grimbash" }, nil)
+				local _, rejected = Assists.FromDamage({ kill(GRIMBASH, 100) }, { [GRIMBASH] = "Grimbash" }, nil, 100)
 				assert.are.same({ { guid = GRIMBASH, reason = "no fight on record" } }, rejected)
 				local assists = Assists.FromDamage(
 					{ kill(GRIMBASH, 500) },
 					{ [GRIMBASH] = "Grimbash" },
-					{ start = 100 }
+					{ start = 100 },
+					5000
 				)
 				assert.are.equal(1, #assists)
+			end)
+
+			it("is too late to judge a death whose fight ended over RECENT seconds before", function()
+				local fight = { start = 100, finish = 130 }
+				local _, rejected = Assists.FromDamage(
+					{ kill(GRIMBASH, 120) },
+					{ [GRIMBASH] = "Grimbash" },
+					fight,
+					131 + Assists.RECENT
+				)
+				assert.are.same({ { guid = GRIMBASH, reason = "too late to judge" } }, rejected)
 			end)
 		end)
 	end)

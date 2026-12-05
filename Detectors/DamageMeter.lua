@@ -13,6 +13,7 @@ ns.DamageMeter = DamageMeter
 DamageMeter.SETTLE = 0.5 -- seconds after combat ends before reading the meter
 DamageMeter.QUEUE_SIZE = 20 -- unclaimed deaths waiting for a check, at most
 DamageMeter.LATE = 5 -- seconds after combat ends that the meter may still update the fight's session
+DamageMeter.RETRIES = 3 -- checks a second apart while the game still reports combat after it ended
 
 local fight -- your latest fight: { start, finish } in GetTime(), and how to find its meter session
 local queue = {} -- unclaimed deaths waiting for the meter
@@ -128,11 +129,25 @@ function DamageMeter.SessionOf(f)
 	return newest ~= f.before and newest or nil
 end
 
-local function check()
+local schedule
+
+local function check(tries)
 	checkScheduled = false
 	local db = ns.db
-	if not db or #queue == 0 or Context.InCombat() then
-		return -- in combat, the next PLAYER_REGEN_ENABLED schedules another check
+	if not db or #queue == 0 then
+		return
+	elseif Context.InCombat() then
+		-- In a new fight, leaving it schedules another check. Otherwise combat
+		-- ended and the game says so late: try again shortly, a few times.
+		if fight and not fight.finish then
+			ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: a new fight began")
+		else
+			ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: the game still reports combat")
+			if (tries or 0) < DamageMeter.RETRIES then
+				schedule(1, (tries or 0) + 1)
+			end
+		end
+		return
 	end
 	local deaths = queue
 	queue = {}
@@ -150,7 +165,7 @@ local function check()
 		end
 		return
 	end
-	local assists, rejected = Assists.FromDamage(deaths, damaged, fight)
+	local assists, rejected = Assists.FromDamage(deaths, damaged, fight, GetTime())
 	for _, kill in ipairs(assists) do
 		kill.by = "assist"
 		local _, isNew = ns.Collect(db, kill)
@@ -163,12 +178,14 @@ end
 
 local checkWrapped = Errors.Wrap("damage meter", check)
 
-local function schedule()
-	if checkScheduled or Context.InCombat() then
+function schedule(delay, tries)
+	if checkScheduled then
 		return
 	end
 	checkScheduled = true
-	C_Timer.After(DamageMeter.SETTLE, checkWrapped)
+	C_Timer.After(delay, function()
+		checkWrapped(tries)
+	end)
 end
 
 --- Hold deaths no honor named until the meter can say whether you took part.
@@ -187,10 +204,12 @@ function DamageMeter.Queue(deaths)
 		return
 	end
 	local settled = fight and fight.finish and GetTime() - fight.finish >= DamageMeter.SETTLE
-	if settled and not checkScheduled and not Context.InCombat() then
+	if Context.InCombat() then
+		return -- leaving combat schedules the check
+	elseif settled and not checkScheduled then
 		checkWrapped()
 	else
-		schedule()
+		schedule(DamageMeter.SETTLE)
 	end
 end
 
@@ -215,6 +234,6 @@ ns.On("PLAYER_REGEN_ENABLED", function()
 		fight.finish = GetTime()
 	end
 	if #queue > 0 then
-		schedule()
+		schedule(DamageMeter.SETTLE)
 	end
 end)

@@ -20,6 +20,9 @@ Guilds.MAX = 200 -- guilds held before the older half is let go, in an endless f
 
 local remembered, older, count = {}, {}, 0
 local fighting, fights = false, 0
+-- Whether you're in combat, from the game's own events: the Combat restriction
+-- (Context.InCombat) may outlast the fight.
+local you = InCombatLockdown() == true
 
 -- `unit`'s GUID when it's an enemy player. A creature's GUID is secret, so
 -- most units stop at the first check.
@@ -119,7 +122,7 @@ end)
 
 -- Start or end the fight when you or your group enter or leave combat.
 local function update()
-	local now = Context.InCombat() or groupFighting()
+	local now = you or groupFighting()
 	if now and not fighting then
 		fighting = true
 		for _, unit in ipairs(inView()) do
@@ -134,8 +137,14 @@ local function update()
 	end
 end
 
-ns.On("PLAYER_REGEN_DISABLED", update)
-ns.On("PLAYER_REGEN_ENABLED", update)
+ns.On("PLAYER_REGEN_DISABLED", function()
+	you = true
+	update()
+end)
+ns.On("PLAYER_REGEN_ENABLED", function()
+	you = false
+	update()
+end)
 ns.On("GROUP_ROSTER_UPDATE", update)
 -- A unit's flags include whether it's in combat; only your group's count.
 ns.On("UNIT_FLAGS", function(unit)

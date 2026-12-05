@@ -121,6 +121,7 @@ function ns.VictimDetails(guid)
 		zone = location.zone,
 		subzone = location.subzone,
 		guild = ns.Guilds.Of(guid),
+		at = GetServerTime(), -- when these were read: for a kill, when they died
 	}
 end
 
@@ -153,7 +154,7 @@ end
 ---@return table ear
 ---@return boolean isNew
 function ns.Collect(db, kill)
-	local now = GetServerTime()
+	local now = type(kill.at) == "number" and kill.at or GetServerTime()
 	local debt = ns.Deaths.Debt(db, kill.guid)
 	if debt >= ns.Deaths.VENGEANCE then
 		kill.vengeance = debt

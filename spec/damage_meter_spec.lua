@@ -178,6 +178,57 @@ describe("assists from the damage meter", function()
 		assert.are.equal(0, #ns.db.ears)
 		leaveCombat()
 		assert.are.equal(1, #ns.db.ears)
+		assert.are.equal("assist check postponed: a new fight began", decisions("DAMAGE_METER")[1])
+	end)
+
+	describe("when the game still reports combat after it ends", function()
+		local restrictions
+
+		before_each(function()
+			restrictions = wow.state().restrictions
+		end)
+
+		-- A player you damaged dies in a fight; when, in server time.
+		local function deathInFight(guid, name)
+			wow.startCombat()
+			wow.meterFight({ { guid = guid, name = name } })
+			local died = wow.state().now
+			wow.fireEvent("UNIT_DIED", guid)
+			wow.advance(ns.Assists.WINDOW + 1)
+			return died
+		end
+
+		it("tries again a second later, and dates the ear from the death", function()
+			local died = deathInFight(GRIMBASH, "Grimbash")
+			restrictions.Combat = true
+			leaveCombat()
+			assert.are.equal(0, #ns.db.ears)
+			wow.advance(1)
+			restrictions.Combat = nil
+			wow.advance(1)
+			assert.are.equal(1, #ns.db.ears)
+			assert.are.equal(died, ns.db.ears[1].at)
+			assert.are.same({
+				"assist check postponed: the game still reports combat",
+				"assist check postponed: the game still reports combat",
+				"new ear (assist, damage)",
+			}, decisions("DAMAGE_METER"))
+		end)
+
+		it("judges nothing too late: a death left waiting past RECENT is let go", function()
+			deathInFight(GRIMBASH, "Grimbash")
+			restrictions.Combat = true
+			leaveCombat()
+			wow.advance(ns.DamageMeter.RETRIES + 1) -- the retries run out
+			restrictions.Combat = nil
+			wow.advance(ns.Assists.RECENT)
+			wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
+			wow.fireEvent("UNIT_DIED", VELARIA) -- a death out of combat checks the queue at once
+			wow.advance(ns.Assists.WINDOW + 1)
+			assert.are.equal(0, #ns.db.ears)
+			local said = decisions("DAMAGE_METER")
+			assert.are.equal("no assist: too late to judge", said[#said - 1])
+		end)
 	end)
 
 	it("lists only enemy players who took damage", function()
