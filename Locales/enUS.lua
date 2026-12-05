@@ -268,7 +268,8 @@ L.STATS_HIDDEN = "%s the game hid from the addon (no ear)." -- a count of kills
 L.STATS_UNNAMED = "%s not tied to one victim (no assist ear)." -- a count of honorable kills
 L.RECENT_NONE = "No ears yet."
 L.DEBUG_OFF = "Debug off."
-L.DEBUG_ON = "Debug on: kills, honorable kills and deaths are printed and saved in EarCollectorDB.debugLog."
+L.DEBUG_ON = "Debug on: kills, honorable kills and deaths are saved in EarCollectorDB.debugLog, "
+	.. "and those involving enemy players are printed too."
 L.DEBUG_STAYS = "It stays on, across /reload and logout, until you type /ears debug again."
 L.ERRORS_CLEARED = "Error log cleared."
 L.ERRORS_NONE = "No errors recorded."

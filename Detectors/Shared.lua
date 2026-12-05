@@ -32,13 +32,16 @@ function ns.ActiveRestrictions()
 	return #active > 0 and table.concat(active, ",") or "none"
 end
 
---- Record a detector decision while /ears debug is on.
+--- Record a detector decision while /ears debug is on: saved, and printed
+--- unless `quiet`, so decisions that have nothing to do with enemy players
+--- don't fill your chat while you're doing something else.
 ---@param db table
 ---@param event string e.g. "PARTY_KILL", "UNIT_DIED", "HONOR"
 ---@param source any the killer's GUID, when the event has one
 ---@param target any the victim's GUID
 ---@param decision string
-function ns.Trace(db, event, source, target, decision)
+---@param quiet boolean? save it without printing it
+function ns.Trace(db, event, source, target, decision, quiet)
 	if not db.settings.debug then
 		return
 	end
@@ -52,14 +55,22 @@ function ns.Trace(db, event, source, target, decision)
 		restrictions = ns.ActiveRestrictions(),
 	}
 	Database.LogDebug(db, entry)
-	Chat.Print(
-		("%s %s -> %s: %s [restrictions: %s]"):format(event, entry.attacker, entry.target, decision, entry.restrictions)
-	)
+	if not quiet then
+		Chat.Print(
+			("%s %s -> %s: %s [restrictions: %s]"):format(
+				event,
+				entry.attacker,
+				entry.target,
+				decision,
+				entry.restrictions
+			)
+		)
+	end
 end
 
 -- Decisions about things that never count (NPC kills, kills in dungeons) are
--- logged only a few times per session each: enough to show the event fires,
--- without pushing PvP lines out of the bounded debug log or flooding chat.
+-- saved only a few times per session each, never printed: enough to show the
+-- event fires, without pushing PvP lines out of the bounded debug log.
 ns.ROUTINE_TRACES = 3
 local routineTraces = {} -- key -> times seen this session, while debug was on
 
@@ -79,9 +90,9 @@ function ns.TraceRoutine(db, event, source, target, decision, key)
 	local seen = (routineTraces[key] or 0) + 1
 	routineTraces[key] = seen
 	if seen < ns.ROUTINE_TRACES then
-		ns.Trace(db, event, source, target, decision)
+		ns.Trace(db, event, source, target, decision, true)
 	elseif seen == ns.ROUTINE_TRACES then
-		ns.Trace(db, event, source, target, decision .. " (no more of these logged until /reload)")
+		ns.Trace(db, event, source, target, decision .. " (no more of these logged until /reload)", true)
 	end
 end
 

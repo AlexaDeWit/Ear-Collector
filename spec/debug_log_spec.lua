@@ -34,6 +34,52 @@ describe("the debug log", function()
 		assert.are.same(expected, decisions())
 	end)
 
+	it("saves decisions about NPCs without printing them, and prints those about players", function()
+		wow.state().printed = {}
+		wow.fireEvent("PARTY_KILL", ME, MOB)
+		assert.are.same({ "PARTY_KILL: not a player" }, decisions())
+		assert.are.equal(0, wow.printed("PARTY_KILL"))
+		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+		assert.are.equal(1, wow.printed("PARTY_KILL .*new ear %(you%)"))
+	end)
+
+	describe("your deaths", function()
+		-- Die to `killerName` (nil: the game kept no recap) with `units` in view.
+		local function die(killerName, units)
+			wow.state().printed = {}
+			for unit, guid in pairs(units or {}) do
+				wow.state().units[unit] = guid
+			end
+			wow.state().recap = killerName
+				and { { sourceName = killerName, spellName = "Bite", amount = 300, timestamp = 1 } }
+			wow.fireEvent("PLAYER_DEAD")
+			wow.advance(ns.DeathWatch.RECAP_DELAY)
+			return wow.printed("PLAYER_DEAD")
+		end
+
+		it("saves a death with no enemy player around without printing it", function()
+			assert.are.equal(0, die("Defias Bandit"))
+			assert.matches("^killer isn't an enemy player", decisions("PLAYER_DEAD")[1])
+		end)
+
+		it("saves a death the game kept no record of without printing it, with nobody around", function()
+			assert.are.equal(0, die(nil))
+			assert.are.same({ "no death recap" }, decisions("PLAYER_DEAD"))
+		end)
+
+		it("prints a death with an enemy player in sight, recorded or not", function()
+			assert.are.equal(1, die(nil, { nameplate1 = GRIMBASH }))
+			assert.are.equal(1, die("Defias Bandit"))
+			assert.are.equal(1, die("Grimbash"))
+		end)
+
+		it("saves a death where deaths don't count without printing it", function()
+			wow.state().inInstance, wow.state().instanceType = true, "party"
+			assert.are.equal(0, die("Grimbash", { target = GRIMBASH }))
+			assert.matches("ignored", decisions("PLAYER_DEAD")[1])
+		end)
+	end)
+
 	it("counts NPC kills toward that limit only while debug is on", function()
 		wow.slash("/ears debug") -- off
 		for _ = 1, ns.ROUTINE_TRACES + 1 do

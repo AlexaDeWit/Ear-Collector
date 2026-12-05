@@ -226,7 +226,7 @@ L.STATS_UNNAMED = "有%s無法對應到單一玩家（沒有助攻耳朵）。"
 L.RECENT_NONE = "還沒有耳朵。"
 L.DEBUG_OFF = "除錯模式已關閉。"
 L.DEBUG_ON =
-	"除錯模式已開啟：擊殺、榮譽擊殺與死亡會顯示在對話視窗，並儲存在EarCollectorDB.debugLog中。"
+	"除錯模式已開啟：擊殺、榮譽擊殺與死亡會儲存在EarCollectorDB.debugLog中，與敵方玩家有關的也會顯示在對話視窗。"
 L.DEBUG_STAYS = "除錯模式會一直開啟，/reload 或登出後也一樣，直到你再次輸入 /ears debug。"
 L.ERRORS_CLEARED = "錯誤紀錄已清除。"
 L.ERRORS_NONE = "沒有錯誤紀錄。"

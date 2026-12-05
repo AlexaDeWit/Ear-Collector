@@ -246,8 +246,8 @@ L.STATS_HIDDEN = "%s: 게임이 애드온에 감췄습니다 (귀 없음)."
 L.STATS_UNNAMED = "%s: 한 명의 대상으로 특정되지 않았습니다 (도움 귀 없음)."
 L.RECENT_NONE = "아직 귀가 없습니다."
 L.DEBUG_OFF = "디버그를 껐습니다."
-L.DEBUG_ON =
-	"디버그를 켰습니다: 처치, 명예 승리, 죽음을 출력하고 EarCollectorDB.debugLog에 저장합니다."
+L.DEBUG_ON = "디버그를 켰습니다: 처치, 명예 승리, 죽음을 EarCollectorDB.debugLog에 저장하고, "
+	.. "적 플레이어와 관련된 것은 대화창에도 출력합니다."
 L.DEBUG_STAYS =
 	"/reload를 하거나 접속을 종료해도, /ears debug를 다시 입력할 때까지 켜져 있습니다."
 L.ERRORS_CLEARED = "오류 기록을 지웠습니다."
