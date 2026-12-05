@@ -8,7 +8,7 @@ ns.Assists = Assists
 
 Assists.WINDOW = 2.5 -- seconds between a death and its honorable-kill credit
 Assists.KEEP = 15 -- seconds a death or group kill stays available for matching
-Assists.RECENT = 60 -- seconds after your fight ends that a death still counts as part of it
+Assists.RECENT = 60 -- seconds after your fight ends that a death still counts as part of it, and can be judged
 
 ---@class EarCollector.AssistTracker
 ---@field deaths { guid: string, t: number, kill: EarCollector.Kill, used: boolean? }[]
@@ -191,12 +191,15 @@ end
 
 --- Unclaimed deaths the damage meter ties to you: you or your group damaged the
 --- player, and they died during the death's own fight or within RECENT after it.
+--- A fight over for longer than RECENT is too late to judge: the meter may have
+--- moved on, and a missed assist is better than a wrong one.
 ---@param deaths { guid: string, t: number, kill: EarCollector.Kill, fight: table? }[] unclaimed deaths
 ---@param damaged table<string, any> enemy players on the meter, by GUID
 ---@param fight { start: number, finish: number? }|nil the fight for deaths without one, GetTime()
+---@param now number GetTime()
 ---@return EarCollector.Kill[] assists
 ---@return { guid: string, reason: string }[] rejected
-function Assists.FromDamage(deaths, damaged, fight)
+function Assists.FromDamage(deaths, damaged, fight, now)
 	local assists, rejected = {}, {}
 	for _, d in ipairs(deaths) do
 		local reason
@@ -205,6 +208,8 @@ function Assists.FromDamage(deaths, damaged, fight)
 			reason = "no fight on record"
 		elseif d.t < f.start - Assists.WINDOW or (f.finish and d.t > f.finish + Assists.RECENT) then
 			reason = "not during or just after your last fight"
+		elseif f.finish and now - f.finish > Assists.RECENT then
+			reason = "too late to judge"
 		elseif damaged[d.guid] == nil then
 			reason = "not on the damage meter"
 		end

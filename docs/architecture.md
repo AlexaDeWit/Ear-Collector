@@ -189,7 +189,13 @@ A death no credit named is unclaimed, and the damage meter decides it
   it ended. Grey victims give no honor, so this is the only way they become
   assists.
 - The meter's data is secret in combat, so unclaimed deaths wait until combat
-  ends. A death after your fight is checked as soon as it's unclaimed.
+  ends. A death after your fight is checked as soon as it's unclaimed. If the
+  game still reports combat when the check comes due, it's tried again a second
+  later, up to `DamageMeter.RETRIES` (3) times; the debug log says so.
+- A death whose fight ended over `Assists.RECENT` seconds before its check is
+  too late to judge, and let go: the meter may have moved on, and a missed
+  assist is better than a wrong one.
+- An assist ear is dated when the player died, not when the meter decided it.
 - Each death is judged against the fight it happened in, and so is each kill's
   grade (`DamageMeter.SessionOf`). A fight's meter session is the one the meter
   reports updating during it, or up to `DamageMeter.LATE` (5) seconds after.
@@ -203,7 +209,8 @@ A death no credit named is unclaimed, and the damage meter decides it
 **Guilds** (`Detectors/Guilds.lua`). The game gives a player's guild only while
 they're on screen, through a unit token, so an ear or a death takes its guild
 from the screen when it can and otherwise from what the fight showed. A fight
-is on while you or anyone in your group is in combat. Nothing is polled:
+is on while you or anyone in your group is in combat, by the game's own events
+for entering and leaving it. Nothing is polled:
 
 - When a fight starts, the enemy players on screen are noted once: nameplates,
   your target, focus and mouseover, and your group's targets.

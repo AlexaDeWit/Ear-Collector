@@ -52,6 +52,7 @@ end
 --- or someone else after you damaged the victim or earned honor for them
 ---@field killer string? the group member's name, when by == "group" and known
 ---@field guild string? their guild, when the game showed it during the fight (Detectors/Guilds.lua)
+---@field at number? server time they died, which dates the ear even when it's decided later
 ---@field mapID number?
 ---@field zone string?
 ---@field subzone string?
