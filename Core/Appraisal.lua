@@ -33,6 +33,7 @@ Appraisal.DAY = 24 * 60 * 60 -- earlier ears from the same player within this lo
 ---@field disrupts integer? your interrupts and dispels
 ---@field allyDeaths integer? others on your side who died in the fight
 ---@field died boolean? you died in the fight
+---@field session number|string? the meter session they came from, for the debug log (not saved)
 
 ---@class EarCollector.Appraisal
 ---@field quality integer the grade

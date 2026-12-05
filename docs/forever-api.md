@@ -135,6 +135,12 @@ addons such as Details read them instead of a combat log.
 - With `Enum.DamageMeterType.EnemyDamageTaken` (10), `combatSources` lists the
   enemies that took damage, each with `sourceGUID` and `name` (both
   `ConditionalSecret`), `totalAmount`, `sourceDisplayType` and `factionGroup`.
+- `GetCombatSessionSourceFromID(sessionID, type, sourceGUID)` (and `...FromType`)
+  break one source down: `combatSpells`, each with `combatSpellDetails` naming a
+  target (`unitName`, `isMob`, `amount`). *Needs the game:* whether it's
+  readable after combat, whether a spell gives one target or a list, and
+  whether `isMob` is false for players. The `BREAKDOWN` debug line answers all
+  three.
 - `deathRecapID` and `deathTimeSeconds` are filled in for deaths on the `Deaths`
   view only, so they don't say whether an enemy died.
 - `DAMAGE_METER_COMBAT_SESSION_UPDATED(type, sessionID)` fires as the meter

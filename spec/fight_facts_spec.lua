@@ -429,4 +429,83 @@ describe("grading an ear from its fight", function()
 			assert.are.equal(2, ns.db.ears[1].fight.disrupts)
 		end)
 	end)
+	describe("with /ears debug on, whom each of your side reached", function()
+		before_each(function()
+			ns.db.settings.debug = true
+		end)
+
+		-- A fight in which you hit Grimbash and a creature, one group member hit
+		-- only creatures, another hit a player, and a healer healed two players.
+		local function groupFight(extra)
+			wow.startCombat()
+			wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+			local me = {
+				amount = 5000,
+				me = true,
+				targets = { { name = "Grimbash" }, { name = "Grimbash" }, { name = "Defias", mob = true } },
+			}
+			local mobs = { amount = 900, targets = { { name = "Defias", mob = true }, { name = "Wolf", mob = true } } }
+			local pvp = { amount = 700, targets = { { name = "Korga" } } }
+			for key, value in pairs(extra or {}) do
+				mobs[key] = value
+			end
+			wow.meterFight({ { guid = GRIMBASH, name = "Grimbash", amount = 5000 } }, {
+				DamageDone = { me, mobs, pvp },
+				HealingDone = {
+					{ amount = 0, me = true },
+					{ amount = 0 },
+					{ amount = 0 },
+					{ amount = 300, targets = { { name = "Ally2" }, { name = "Ally3" } } },
+				},
+			})
+			endFight()
+			return wow.decisions("BREAKDOWN")
+		end
+
+		it("counts the players and creatures each one's damage or healing reached", function()
+			assert.are.same({
+				"breakdown: you: damage to 1 players, 1 creatures. "
+					.. "#2: damage to 0 players, 2 creatures. "
+					.. "#3: damage to 1 players, 0 creatures. "
+					.. "#4: healing to 2 players, 0 creatures",
+			}, groupFight())
+		end)
+
+		it("reads a spell's targets given as a list", function()
+			assert.matches("#2: damage to 0 players, 2 creatures", groupFight({ listed = true })[1])
+		end)
+
+		it("says which targets it couldn't read", function()
+			local said =
+				groupFight({ targets = { { name = wow.secret(), mob = true }, { name = "Wolf", mob = true } } })
+			assert.matches("#2: damage to 0 players, 1 creatures, 1 unreadable", said[1])
+		end)
+
+		it("says so when the client has no breakdown, and grades the ear all the same", function()
+			_G.C_DamageMeter.GetCombatSessionSourceFromID = nil
+			assert.are.same({ "breakdown unavailable" }, groupFight())
+			assert.is_nil(ns.db.ears[1].pending)
+		end)
+
+		it("keeps an error in it from touching the grade", function()
+			ns.FightFacts.Breakdown = function()
+				error("boom")
+			end
+			assert.are.same({}, groupFight())
+			assert.is_nil(ns.db.ears[1].pending)
+			assert.are.equal("fight breakdown", ns.db.errors[1].where)
+		end)
+
+		it("reads nothing with debug off", function()
+			ns.db.settings.debug = false
+			local reads = 0
+			local read = _G.C_DamageMeter.GetCombatSessionSourceFromID
+			_G.C_DamageMeter.GetCombatSessionSourceFromID = function(...)
+				reads = reads + 1
+				return read(...)
+			end
+			groupFight()
+			assert.are.equal(0, reads)
+		end)
+	end)
 end)
