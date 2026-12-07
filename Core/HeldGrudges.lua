@@ -35,15 +35,15 @@ function HeldGrudges.Key(name)
 	return key ~= "" and key or nil
 end
 
---- A reason as kept: trimmed, without a closing full stop (the lines add their
---- own), at most REASON_LETTERS letters. Nil when blank.
+--- A reason as kept: trimmed, without a closing full stop, Latin or Chinese (the
+--- lines add their own), at most REASON_LETTERS letters. Nil when blank.
 ---@param reason any
 ---@return string|nil
 function HeldGrudges.Reason(reason)
 	if type(reason) ~= "string" then
 		return nil
 	end
-	local text = tidy(reason):gsub("%.$", "")
+	local text = tidy(reason):gsub("%.$", ""):gsub("\227\128\130$", "")
 	local letters, cut = 0, #text
 	for i = 1, #text do
 		if text:byte(i) < 0x80 or text:byte(i) >= 0xC0 then -- a letter starts here

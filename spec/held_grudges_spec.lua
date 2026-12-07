@@ -41,6 +41,7 @@ describe("held grudges", function()
 
 		it("keeps a reason trimmed, without its full stop, and at most 60 letters", function()
 			assert.are.equal("trained mobs onto me", Held.Reason("  trained mobs onto me. "))
+			assert.are.equal("引怪害我", Held.Reason("引怪害我。"))
 			assert.is_nil(Held.Reason("  "))
 			local long = Held.Reason(("é"):rep(70))
 			assert.are.equal(60 * 2, #long) -- 60 letters of two bytes, none cut in half
