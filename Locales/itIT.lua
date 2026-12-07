@@ -65,6 +65,8 @@ L.NOUN_HONORABLE_KILL = { "uccisione onorevole", "uccisioni onorevoli" }
 L.NOUN_ERROR = { "errore", "errori" }
 L.NOUN_MINUTE = { "minuto", "minuti" }
 L.NOUN_RIVAL = { "rivale", "rivali" }
+L.NOUN_GUILD = { "gilda", "gilde" }
+L.NOUN_OTHER = { "membro", "membri" } -- "Brom Ironmantle e altri 3 membri di <gilda>"
 
 L.EAR_NAME = "Orecchio di %s"
 L.EARS_WITH_ASSISTS = "%s (%s)"
@@ -95,6 +97,33 @@ L.GRUDGE_OWED_MORE = "il suo prossimo orecchio vale di più"
 L.GRUDGE_NEXT_LEGENDARY = "Il suo prossimo orecchio è Leggendario"
 L.GRUDGE_NEXT_MORE = "Il suo prossimo orecchio vale di più"
 
+L.HELD_TIP = "Un nome che non hai dimenticato"
+L.HELD_TIP_GUILD = "Non hai dimenticato %s"
+L.HELD_REASON_GUILD = "%s: %s"
+-- A label, since "dal" before a date becomes "dall'" on the 1st, 8th and 11th.
+L.HELD_SINCE = "Conto aperto: %s. Il suo prossimo orecchio vale di più."
+L.GRUDGE_OWN_FACTION = "È della tua fazione: questo conto in sospeso non ha effetto."
+
+--- "Brom Ironmantle e altri 3 membri di <gilda> sono nei paraggi": "un altro
+--- membro" for one, and "loro" for the next ear once there are several.
+function L.HeldNear(name, guild, others, reason)
+	local who = ("%s è nei paraggi"):format(name)
+	if guild then
+		local more = others == 1 and "un altro " or ("altri %d "):format(others)
+		who = others > 0
+				and ("%s e %s%s di %s sono nei paraggi"):format(name, more, L.Noun(others, L.NOUN_OTHER), guild)
+			or ("%s di %s è nei paraggi"):format(name, guild)
+	end
+	local nextEar = guild and others > 0 and "Il loro prossimo orecchio vale di più."
+		or "Il suo prossimo orecchio vale di più."
+	if reason then
+		return ("%s: %s. %s"):format(who, reason, nextEar)
+	elseif guild then
+		return ("Non hai dimenticato %s. %s. %s"):format(guild, who, nextEar)
+	end
+	return ("Non hai dimenticato %s. %s"):format(name, nextEar)
+end
+
 --- "ti ha preso l'orecchio tre volte di fila, l'ultima il 18 nov".
 function L.GrudgeHistory(debt, lastAt)
 	local times = debt == 1 and "ti ha preso l'orecchio"
@@ -121,6 +150,7 @@ end
 L.TOAST_EAR_COLLECTED = "Orecchio raccolto"
 L.TOAST_ASSIST_COLLECTED = "Assist raccolto"
 L.TOAST_REVENGE = "Rivincita!"
+L.TOAST_HELD = "Non dimentico"
 L.TOAST_VENGEANCE = "Vendetta!"
 L.TOAST_EAR_LOST = "Orecchio perso"
 L.TOAST_TOOK_YOUR_EAR = "%s ti ha preso l'orecchio"
@@ -172,7 +202,7 @@ L.UNKNOWN = "Sconosciuta"
 L.LEDGER_EMPTY = "Il tuo registro è vuoto. Raccogli un orecchio per iniziarlo."
 
 -- "Rivalsa", payback due, keeps the marks all nouns; "Vendetta" is Vengeance.
-L.MARKS = { Avenge = "Rivalsa", Nemesis = "Nemesi", Prey = "Preda" }
+L.MARKS = { Avenge = "Rivalsa", Grudge = "Conto", Nemesis = "Nemesi", Prey = "Preda" }
 L.RIVAL_KILLED_THEM = "Hai vinto %s (%s)"
 L.RIVAL_KILLED_YOU = "Ti ha ucciso %s"
 L.RIVAL_FIRST_MET = "Primo incontro: %s"
@@ -190,7 +220,38 @@ L.NO_RIVALS = "Ancora nessun rivale. Qui trovi chiunque a cui hai preso un orecc
 function L.Times(n)
 	return n == 1 and "una volta" or ("%d volte"):format(n)
 end
-L.RIVALS_COLUMNS = { player = "Giocatore", kills = "Vinte", lost = "Perse", lastMet = "Incontro" }
+L.RIVALS_COLUMNS = {
+	player = "Giocatore",
+	guild = "Gilda",
+	kills = "Vinte",
+	ears = "Orecchie",
+	lost = "Perse",
+	lastMet = "Incontro",
+}
+L.RIVALS_PLAYERS = "Giocatori"
+L.RIVALS_GUILDS = "Gilde"
+L.RIVAL_NOT_SEEN = "da trovare"
+L.NO_GUILDS = "Ancora nessuna gilda. Qui trovi ogni gilda a cui hai preso un orecchio o che ti ha ucciso."
+L.GUILD_TOOK = "Orecchie che hai preso: %d"
+L.GUILD_LOST = "Orecchie che ti hanno preso: %d"
+
+-- "Segnare": to mark it down, as in "me la sono segnata".
+L.GRUDGE_ADD = "Segna un conto in sospeso"
+L.GRUDGE_ADD_GUILD = "Segna un conto in sospeso con %s"
+L.GRUDGE_ADD_BUTTON = "Segna un nome..."
+L.GRUDGE_LET_GO = "Lascia perdere"
+L.GRUDGE_LET_GO_GUILD = "Lascia perdere %s"
+L.GRUDGE_CHANGE = "Cambia il motivo"
+L.GRUDGE_DIALOG_PLAYER = "Segna un conto in sospeso con un giocatore"
+L.GRUDGE_DIALOG_GUILD = "Segna un conto in sospeso con una gilda"
+L.GRUDGE_DIALOG_FOR = "Segna un conto in sospeso con %s"
+L.GRUDGE_DIALOG_CHANGE = "Il tuo conto in sospeso con %s"
+L.GRUDGE_NAME_HINT = "Scrivilo come lo mostra il gioco. Le maiuscole non contano."
+L.GRUDGE_WHY = "Perché? (opzionale)"
+L.GRUDGE_WHY_HINT = "Lascia vuoto per usare il testo predefinito."
+L.GRUDGE_CONFIRM = "Aggiungi"
+L.GRUDGE_SAVE = "Salva"
+L.GRUDGE_CANCEL = "Annulla"
 
 L.BINDING_TOGGLE = "Apri/chiudi il sacchetto delle orecchie"
 L.DRAWER_LATEST = "Ultimo: %s"
@@ -228,6 +289,8 @@ L.ERRORS_NONE = "Nessun errore registrato."
 L.ERRORS_HEADER = "Nel registro: %s (i più recenti in fondo). Includi queste righe nelle segnalazioni di bug:"
 L.ERRORS_ENTRY = "%s in %s (%s): %s"
 L.ERRORS_CLEAR_HINT = "/ears errors clear svuota il registro."
+L.GRUDGE_ADDED = "Hai un conto in sospeso con %s. Puoi aggiungere un motivo nella scheda Rivali."
+L.GRUDGE_USAGE = "/ears grudge <nome del giocatore>, o /ears grudge guild <nome della gilda>"
 L.HELP = {
 	"Ear Collector %s. Comandi:",
 	"/ears: apre o chiude il sacchetto delle orecchie "
@@ -240,6 +303,8 @@ L.HELP = {
 	"/ears popup on|off, /ears sound on|off: il pop-up quando raccogli un orecchio, e il suo suono",
 	"/ears popup move: trascina i pop-up dove vuoi (/ears popup reset li rimette a posto)",
 	"/ears errors: errori intercettati dall'addon (che continua a funzionare); /ears errors clear",
+	"/ears grudge <nome>, /ears grudge guild <nome>: segna un conto in sospeso "
+		.. "(anche: clic destro sul giocatore, o la scheda Rivali)",
 }
 L.UNKNOWN_COMMAND = "Comando sconosciuto: «%s»."
 L.OPTIONS_UNAVAILABLE = "La pagina delle opzioni non è disponibile. /ears help elenca i comandi."
@@ -268,6 +333,9 @@ L.OPT_SECTION_GRUDGES = "Conti in sospeso"
 L.OPT_GRUDGE_SOUND = "Avviso incursione per un vecchio conto in sospeso"
 L.OPT_GRUDGE_SOUND_TIP = "Riproduce il suono dell'avviso incursione quando chi ti ha preso l'orecchio "
 	.. "tre volte di fila ricompare in un giorno successivo. Lo senti solo tu."
+L.OPT_HELD_REMINDER = "Ricordami i conti in sospeso che ho segnato"
+L.OPT_HELD_REMINDER_TIP = "Scrive una riga in chat la prima volta al giorno che vedi qualcuno con cui hai segnato "
+	.. "un conto in sospeso, o un membro di una gilda con cui ne hai segnato uno. La vedi solo tu."
 L.OPT_OPEN_WITH_BAGS = "Apri con le borse"
 L.OPT_OPEN_WITH_BAGS_TIP = "Apre il sacchetto quando apri le borse. Se si è aperto così, si richiude con loro."
 L.OPT_SECTION_COUNTS = "Cosa conta"
@@ -370,6 +438,8 @@ L.REASON_UNTOUCHED_SIDE = "Nessun danno a te o al tuo gruppo"
 L.REASON_DIED = "Hai perso la vita anche tu"
 L.REASON_DISRUPTS = "Interruzioni e dissoluzioni: %d"
 L.REASON_ASSIST = "Assist, hai subito pochi danni"
+L.REASON_HELD = "Non hai dimenticato"
+L.REASON_HELD_GUILD = "Non hai dimenticato %s"
 
 L.SUMMARY_PENDING = "Valutato quando esci dal combattimento"
 L.SUMMARY_VENGEANCE = "Vendetta per %d morti"
@@ -451,6 +521,12 @@ L.TALE_SLIGHT = {
 L.TALE_GRUDGE = {
 	"Aveva preso l'abitudine di farmi fuori. Gliel'ho fatta perdere.",
 	"Continuava a darmi la caccia. È finita qui.",
+}
+-- Settled for now: the grudge stays until you let it go.
+L.TALE_HELD = {
+	"Non avevo dimenticato quella faccia.",
+	"Certi nomi ti restano addosso. Il suo è uno di quelli.",
+	"Il suo nome era sulla mia lista. C'è ancora.",
 }
 L.TALE_VENDETTA = {
 	"Doveva fermarsi finché era in vantaggio.",
