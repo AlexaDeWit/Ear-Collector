@@ -216,6 +216,15 @@ return function(state, frames)
 		local guid = _G.UnitGUID(unit)
 		return type(guid) == "string" and guid:find("^Player%-") ~= nil
 	end
+	-- Your faction is state.faction; another player's their info's, else Horde.
+	_G.UnitFactionGroup = function(unit)
+		if unit == "player" then
+			return state.faction
+		end
+		local guid = _G.UnitGUID(unit)
+		local p = guid and state.players[guid]
+		return p and (p.faction or "Horde") or nil
+	end
 	-- Players of the other faction, or anyone outside your group in a free-for-all area.
 	_G.UnitCanAttack = function(_, target)
 		local guid = _G.UnitGUID(target)
@@ -315,6 +324,36 @@ return function(state, frames)
 		end
 		return { combatSpells = spells, maxAmount = 0, totalAmount = 0 }
 	end
+	-- Menus (Blizzard_Menu): Menu.ModifyMenu's callbacks by tag, and a context
+	-- menu that records what it would show, for wow.unitMenu and wow.menuClick.
+	local function menuDescription()
+		local d = { items = {} }
+		function d:CreateTitle(text)
+			self.items[#self.items + 1] = { title = text }
+		end
+		function d:CreateDivider()
+			self.items[#self.items + 1] = { divider = true }
+		end
+		function d:CreateButton(text, handler)
+			self.items[#self.items + 1] = { text = text, handler = handler }
+			return {}
+		end
+		return d
+	end
+	_G.Menu = {
+		ModifyMenu = function(tag, callback)
+			state.menuModifiers[tag] = state.menuModifiers[tag] or {}
+			table.insert(state.menuModifiers[tag], callback)
+		end,
+	}
+	_G.MenuUtil = {
+		CreateContextMenu = function(owner, generator)
+			local d = menuDescription()
+			generator(owner, d)
+			state.menu = d
+			return d
+		end,
+	}
 	_G.C_DamageMeter = {
 		IsDamageMeterAvailable = function()
 			return state.damageMeter.available, state.damageMeter.available and "" or "unavailable"

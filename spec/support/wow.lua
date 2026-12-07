@@ -51,6 +51,8 @@ function wow.reset(overrides)
 		},
 		regionalNames = true, -- Forever: first name + surname instead of realms
 		restrictions = {}, -- Enum.AddOnRestrictionType name -> true while active
+		menuModifiers = {}, -- Menu.ModifyMenu callbacks by menu tag
+		menu = nil, -- the menu last opened: { items = { { title | divider | text, handler } } }
 		bagsOpen = false,
 		recap = nil, -- death recap events, newest first
 		-- The built-in damage meter: each fight is { sessionID, enemies = { { guid, name, amount } } },
@@ -323,6 +325,36 @@ function wow.tab(title)
 		end
 	end
 	error("no tab " .. title)
+end
+
+--- Right-click an enemy player shown as `unit`: the game's menu for them, with
+--- what addons add to it (Menu.ModifyMenu). Returns the texts it shows.
+function wow.unitMenu(unit)
+	_G.MenuUtil.CreateContextMenu(nil, function(owner, root)
+		for _, callback in ipairs(state.menuModifiers.MENU_UNIT_ENEMY_PLAYER or {}) do
+			callback(owner, root, { unit = unit, name = _G.UnitName(unit) })
+		end
+	end)
+	return wow.menuTexts()
+end
+
+--- The titles and buttons of the menu last opened, in order.
+function wow.menuTexts()
+	local texts = {}
+	for _, item in ipairs(state.menu and state.menu.items or {}) do
+		texts[#texts + 1] = item.title or item.text
+	end
+	return texts
+end
+
+--- Click the item reading `text` in the menu last opened.
+function wow.menuClick(text)
+	for _, item in ipairs(state.menu and state.menu.items or {}) do
+		if item.text == text then
+			return item.handler()
+		end
+	end
+	error("no menu item " .. text)
 end
 
 function wow.addPlayer(guid, info)

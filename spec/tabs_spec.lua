@@ -200,7 +200,7 @@ describe("pouch tabs", function()
 			assert.is_false(rows[3]:IsShown())
 		end)
 
-		it("pages ten rivals at a time", function()
+		it("pages nine rivals at a time", function()
 			local specs = {}
 			for i = 1, 23 do
 				specs[i] = { guid = ("G%02d"):format(i) }
@@ -212,8 +212,8 @@ describe("pouch tabs", function()
 			Pouch.Widgets().next:Click()
 			Pouch.Widgets().next:Click()
 			assert.are.same({ 3, 3 }, { Pouch.GetPage() })
-			assert.is_true(ns.RivalsTab.Rows()[3]:IsShown())
-			assert.is_false(ns.RivalsTab.Rows()[4]:IsShown())
+			assert.is_true(ns.RivalsTab.Rows()[5]:IsShown())
+			assert.is_false(ns.RivalsTab.Rows()[6]:IsShown())
 			_G.EarCollectorPouch:Wheel(1)
 			assert.are.same({ 2, 3 }, { Pouch.GetPage() })
 			Pouch.SetPage(99)

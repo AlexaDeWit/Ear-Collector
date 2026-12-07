@@ -51,6 +51,7 @@ describe("options page", function()
 				"Pop-up position",
 				"Grudges",
 				"Raid warning for an old grudge",
+				"Remind me of grudges I hold",
 				"Ear Pouch",
 				"Open with your bags",
 				"What counts",

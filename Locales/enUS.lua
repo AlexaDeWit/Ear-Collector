@@ -76,6 +76,14 @@ function L.Lower(text)
 	return change(text, LOWER, string.lower)
 end
 
+--- Every letter lowercased, to compare names whatever their capitals. Not a
+--- word, so no language sets its own: a key must read the same in every one.
+function L.Fold(text)
+	return (text:gsub("[^\128-\191][\128-\191]*", function(letter)
+		return LOWER[letter] or letter:lower()
+	end))
+end
+
 --- "a " or "an " before a grade's name, with its space; "" in a language without.
 function L.Article(grade)
 	return grade:find("^[AEIOU]") and "an " or "a "
@@ -107,6 +115,8 @@ L.NOUN_HONORABLE_KILL = { "honorable kill", "honorable kills" }
 L.NOUN_ERROR = { "error", "errors" }
 L.NOUN_MINUTE = { "minute", "minutes" }
 L.NOUN_RIVAL = { "rival", "rivals" }
+L.NOUN_GUILD = { "guild", "guilds" }
+L.NOUN_OTHER = { "other", "others" } -- "Brom Ironmantle and 3 others"
 
 -- An ear's name, as its tooltip, pop-up and chat lines show it, and as a reader's
 -- addon recognises a shared one: the victim's name goes in %s.
@@ -138,6 +148,31 @@ L.GRUDGE_OWED_MORE = "their next ear is worth more"
 L.GRUDGE_NEXT_LEGENDARY = "Their next ear is Legendary"
 L.GRUDGE_NEXT_MORE = "Their next ear is worth more"
 
+-- Held grudges: ones you add yourself, against an enemy player or their guild,
+-- with your own reason. Without one, these defaults stand in.
+L.HELD_TIP = "You haven't forgotten them" -- their tooltip
+L.HELD_TIP_GUILD = "You haven't forgotten %s" -- a guild's member's tooltip: the guild
+L.HELD_REASON_GUILD = "%s: %s" -- the guild, then your reason for it
+L.HELD_SINCE = "Held since %s. Their next ear is worth more." -- the date you added it
+L.GRUDGE_OWN_FACTION = "On your own faction: this grudge does nothing."
+
+--- When someone you hold a grudge against is near: `name` (coloured), and for
+--- a guild's grudge the guild and how many `others` of it came with them;
+--- `reason` in your own words, or nil for the default.
+function L.HeldNear(name, guild, others, reason)
+	local who = ("%s is near"):format(name)
+	if guild then
+		who = others > 0 and ("%s and %s of %s are near"):format(name, ns.L.Count(others, L.NOUN_OTHER), guild)
+			or ("%s of %s is near"):format(name, guild)
+	end
+	if reason then
+		return ("%s: %s. Their next ear is worth more."):format(who, reason)
+	elseif guild then
+		return ("You haven't forgotten %s. %s. Their next ear is worth more."):format(guild, who)
+	end
+	return ("You haven't forgotten %s. Their next ear is worth more."):format(name)
+end
+
 --- "took your ear three times in a row, last on Nov 18": what they've done
 --- since you last took their ear, `lastAt` being when you last fought them.
 function L.GrudgeHistory(debt, lastAt)
@@ -166,6 +201,7 @@ end
 L.TOAST_EAR_COLLECTED = "Ear collected"
 L.TOAST_ASSIST_COLLECTED = "Assist collected"
 L.TOAST_REVENGE = "Revenge!"
+L.TOAST_HELD = "Not forgotten"
 L.TOAST_VENGEANCE = "Vengeance!"
 L.TOAST_EAR_LOST = "Ear lost"
 L.TOAST_TOOK_YOUR_EAR = "%s took your ear"
@@ -217,7 +253,7 @@ L.UNKNOWN = "Unknown"
 L.LEDGER_EMPTY = "Your ledger is empty. Collect an ear to start it."
 
 -- The Rivals tab. Marks: what each rival is to you.
-L.MARKS = { Avenge = "Avenge", Nemesis = "Nemesis", Prey = "Prey" }
+L.MARKS = { Avenge = "Avenge", Grudge = "Grudge", Nemesis = "Nemesis", Prey = "Prey" }
 L.RIVAL_KILLED_THEM = "You killed them %s (%s)" -- L.Times, then a count of ears
 L.RIVAL_KILLED_YOU = "They killed you %s"
 L.RIVAL_FIRST_MET = "First met: %s"
@@ -236,7 +272,32 @@ L.NO_RIVALS = "No rivals yet. Everyone you take an ear from, or who kills you, i
 function L.Times(n)
 	return n == 1 and "once" or ("%d times"):format(n)
 end
-L.RIVALS_COLUMNS = { player = "Player", kills = "Kills", lost = "Lost", lastMet = "Last met" }
+L.RIVALS_COLUMNS =
+	{ player = "Player", guild = "Guild", kills = "Kills", ears = "Ears", lost = "Lost", lastMet = "Last met" }
+L.RIVALS_PLAYERS = "Players" -- the switch between the two lists
+L.RIVALS_GUILDS = "Guilds"
+L.RIVAL_NOT_SEEN = "not seen" -- in Last met, for one you added but haven't met
+L.NO_GUILDS = "No guilds yet. Every guild you take an ear from, or that kills you, is listed here."
+L.GUILD_TOOK = "Ears you took: %d"
+L.GUILD_LOST = "Ears they took: %d"
+
+-- Adding a grudge: menus, the Rivals tab's button and the box that asks why.
+L.GRUDGE_ADD = "Add a grudge"
+L.GRUDGE_ADD_GUILD = "Add a grudge against %s" -- a guild
+L.GRUDGE_ADD_BUTTON = "Add a grudge..."
+L.GRUDGE_LET_GO = "Let it go"
+L.GRUDGE_LET_GO_GUILD = "Let %s go" -- a guild
+L.GRUDGE_CHANGE = "Change the reason"
+L.GRUDGE_DIALOG_PLAYER = "Add a grudge against a player"
+L.GRUDGE_DIALOG_GUILD = "Add a grudge against a guild"
+L.GRUDGE_DIALOG_FOR = "Add a grudge against %s"
+L.GRUDGE_DIALOG_CHANGE = "Your grudge against %s"
+L.GRUDGE_NAME_HINT = "Type it as the game shows it. Capitals don't matter."
+L.GRUDGE_WHY = "Why? (optional)"
+L.GRUDGE_WHY_HINT = "Leave it blank for the default."
+L.GRUDGE_CONFIRM = "Add"
+L.GRUDGE_SAVE = "Save"
+L.GRUDGE_CANCEL = "Cancel"
 
 -- Ways in: the key binding, the minimap addon drawer and chat links.
 L.BINDING_TOGGLE = "Toggle Ear Pouch"
@@ -276,6 +337,8 @@ L.ERRORS_NONE = "No errors recorded."
 L.ERRORS_HEADER = "%s recorded (newest last). Please include these in bug reports:" -- a count of errors
 L.ERRORS_ENTRY = "%s in %s (%s): %s" -- when, where, version, message
 L.ERRORS_CLEAR_HINT = "/ears errors clear empties the log."
+L.GRUDGE_ADDED = "You hold a grudge against %s. Give a reason in the Rivals tab."
+L.GRUDGE_USAGE = "/ears grudge <player name>, or /ears grudge guild <guild name>"
 L.HELP = {
 	"Ear Collector %s. Commands:", -- the version
 	"/ears: open or close your Ear Pouch (also: minimap addon drawer, a key binding, your bags)",
@@ -287,6 +350,7 @@ L.HELP = {
 	"/ears popup on|off, /ears sound on|off: the pop-up when you collect an ear, and its sound",
 	"/ears popup move: drag pop-ups where you want them (/ears popup reset puts them back)",
 	"/ears errors: errors the addon caught (it keeps running); /ears errors clear",
+	"/ears grudge <name>, /ears grudge guild <name>: add a grudge (or right-click them, or use the Rivals tab)",
 }
 L.UNKNOWN_COMMAND = 'Unknown command "%s".'
 L.OPTIONS_UNAVAILABLE = "The options page isn't available. /ears help lists the commands."
@@ -313,6 +377,9 @@ L.OPT_SECTION_GRUDGES = "Grudges"
 L.OPT_GRUDGE_SOUND = "Raid warning for an old grudge"
 L.OPT_GRUDGE_SOUND_TIP = "Play the raid warning sound when someone who took your ear three times in a row "
 	.. "shows up on a later day. Only you hear it."
+L.OPT_HELD_REMINDER = "Remind me of grudges I hold"
+L.OPT_HELD_REMINDER_TIP = "A chat line the first time each day you see someone you hold a grudge against, "
+	.. "or a member of a guild you hold one against. Only you see it."
 L.OPT_OPEN_WITH_BAGS = "Open with your bags"
 L.OPT_OPEN_WITH_BAGS_TIP = "Open the pouch when you open your bags, and close it with them if they opened it."
 L.OPT_SECTION_COUNTS = "What counts"
@@ -431,6 +498,8 @@ L.REASON_UNTOUCHED_SIDE = "Your side took no damage"
 L.REASON_DIED = "You died too"
 L.REASON_DISRUPTS = "Interrupts and dispels: %d"
 L.REASON_ASSIST = "Assist, took little damage"
+L.REASON_HELD = "Not forgotten" -- a grudge you held, when you gave no reason
+L.REASON_HELD_GUILD = "Not forgotten: %s" -- the guild
 
 -- The lines under an ear's grade, besides its reasons.
 L.SUMMARY_PENDING = "Appraised when you leave combat"
@@ -520,6 +589,13 @@ L.TALE_SLIGHT = {
 L.TALE_GRUDGE = {
 	"They'd made a habit of putting me down. I broke it.",
 	"They kept coming for me. That ended here.",
+}
+-- A grudge you held, settled. It doesn't end the grudge, which stays until you
+-- let it go.
+L.TALE_HELD = {
+	"I hadn't forgotten them.",
+	"Some names stay with you. Theirs did.",
+	"Their name was on my list. It still is.",
 }
 L.TALE_VENDETTA = {
 	"They should have quit while they were ahead.",

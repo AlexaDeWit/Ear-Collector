@@ -15,6 +15,8 @@ dropped in Diablo II.
 - Each ear shows the victim's race, their guild when the game showed it, and a
   grade for how hard-won the kill was.
   Ears go in an Ear Pouch, with a Ledger of totals and a list of Rivals.
+- Hold a grudge against an enemy player or a whole guild, in your own words,
+  and their next ear is worth more.
 - It follows your game's language: English, German, French, Spanish, Italian,
   Brazilian Portuguese, Russian, Korean, and simplified and traditional Chinese.
 - Everything stays on your screen. Ear Collector never posts to chat or sends
@@ -121,6 +123,14 @@ later day, chat reminds you, and for Vengeance a pop-up and the raid warning
 sound do too. Reminders come only out of combat. Someone who killed you an hour ago won't set it off, and neither
 will the same player again that day. Hovering anyone you owe shows the grudge
 on their tooltip.
+
+You can hold a grudge of your own too: against an enemy player who griefed you
+without a fight, or a guild your guild has put on kill on sight. Right-click
+their portrait and choose "Add a grudge", or use "Add a grudge..." on the
+Rivals tab to type a name you haven't met. Say why, or leave it blank. A grudge
+you hold makes their next ear worth more, reminds you once a day when they're
+near, and stays until you let it go. Rivals switches between Players and
+Guilds, and right-clicking a row changes the reason or lets it go.
 
 ### What it can't see
 

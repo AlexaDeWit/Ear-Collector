@@ -236,6 +236,19 @@ addons such as Details read them instead of a combat log.
   `RegisterGameMenuEscHandler` is Blizzard's own registration: an addon that
   calls it re-sorts the handler list while tainted, so every Escape runs tainted
   and `SpellStopCasting` and `ClearTarget` get blocked.
+- **Right-click menus.** A unit's menu is built under the tag
+  `"MENU_UNIT_" .. which` with context data holding `.unit` and `.name`
+  (`Blizzard_UnitPopupShared/UnitPopupShared.lua`), and an enemy player's is
+  `"ENEMY_PLAYER"` (`UnitPopupSharedMenus.lua`).
+  `Menu.ModifyMenu(tag, callback)` runs `callback(owner, rootDescription,
+  contextData)` each time that menu opens, after Blizzard's own entries, through
+  `securecallfunction` (`Blizzard_Menu/Menu.lua`), where an error would still
+  reach the player. The description takes `:CreateDivider()`,
+  `:CreateTitle(text)` and `:CreateButton(text, onClick)`, and
+  `MenuUtil.CreateContextMenu(owner, generator)` opens a menu of your own at the
+  cursor (`MenuUtil.lua`). Nameplates have no menu. *Needs the game:* which
+  frames open `ENEMY_PLAYER` on Forever (the cached source lacks the unit
+  frames); the target frame should.
 - **Keyboard input.** `SetPropagateKeyboardInput` has restrictions in combat.
 - **Window templates.** `BasicFrameTemplateWithInset` provides `.TitleText` and
   `.CloseButton`. `PanelTabButtonTemplate` adds each tab to its parent's `Tabs`

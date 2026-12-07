@@ -195,6 +195,41 @@ local function vengeance(debt)
 	return debt >= ns.Deaths.VENGEANCE
 end
 
+--- "Joss Hartley is near: trained mobs onto me at Tarren Mill. Their next ear is
+--- worth more." `guild` and `others` for a guild's grudge, `reason` nil for the default.
+---@param who table the player's details (ns.VictimDetails)
+---@param guild string?
+---@param others integer more of the guild seen with them
+---@param reason string?
+function Chat.AnnounceHeld(who, guild, others, reason)
+	local name = Chat.RaceIcon(who.race, who.sex) .. Chat.InClassColour(who.name, who.class)
+	Chat.Print(ns.L.HeldNear(name, guild, others, reason))
+end
+
+--- A grudge you hold, as tooltip lines: your reason (or the default) in grudge
+--- orange, then since when, in grey.
+---@param entry EarCollector.HeldGrudge
+---@param kind "players"|"guilds"
+---@return table[]
+function Chat.HeldLines(entry, kind)
+	local L, legendary = ns.L, ns.QUALITY[5]
+	local guild = kind == "guilds" and entry.name or nil
+	local reason = entry.reason
+		and (guild and L.HELD_REASON_GUILD:format(guild, entry.reason) or L.Capital(entry.reason))
+	local lines = {
+		{
+			text = reason or guild and L.HELD_TIP_GUILD:format(guild) or L.HELD_TIP,
+			r = legendary.r,
+			g = legendary.g,
+			b = legendary.b,
+		},
+	}
+	if entry.at then
+		lines[2] = { text = L.HELD_SINCE:format(L.Date(entry.at)), r = 0.62, g = 0.62, b = 0.62 }
+	end
+	return lines
+end
+
 --- "You owe Cedric Vale one. They took your ear three times in a row, last on
 --- Nov 18. Their next ear is Legendary."
 ---@param who table the player's details (ns.VictimDetails)

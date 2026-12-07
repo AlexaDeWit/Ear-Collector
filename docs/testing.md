@@ -89,6 +89,11 @@ them is recognised by every reader.
 - `CreateFrame(..., "PanelTabButtonTemplate")` adds the tab to its parent's
   `Tabs`. Read it with `rawget`, because unknown capitalised fields are no-op
   methods in the fake.
+- `wow.unitMenu(unit)` right-clicks an enemy player shown as `unit`: it runs
+  what addons added with `Menu.ModifyMenu("MENU_UNIT_ENEMY_PLAYER")` and
+  returns the titles and buttons. `wow.menuTexts()` reads the menu last opened
+  (also by `MenuUtil.CreateContextMenu`), and `wow.menuClick(text)` clicks one
+  of its buttons.
 
 **The player and the world**
 

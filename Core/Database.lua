@@ -24,6 +24,7 @@ Database.DEFAULT_SETTINGS = {
 	toastSound = true, -- and play a loot sound with it
 	toastMinQuality = 0, -- the lowest grade that gets a pop-up
 	grudgeSound = true, -- the raid warning sound when an old grudge shows up (Detectors/Grudges.lua)
+	heldReminder = true, -- a chat line when someone you hold a grudge against shows up (Core/HeldGrudges.lua)
 }
 -- Settings no longer used, which test builds may have saved. Never reuse the names.
 -- shareInChat: shift-click sharing had an option before it was always on.
@@ -117,6 +118,12 @@ local function repairFight(fight)
 	end
 	if type(fight.rule) ~= "string" then
 		fight.rule = nil
+	end
+	if fight.held ~= true and type(fight.held) ~= "string" then
+		fight.held = nil
+	end
+	if type(fight.heldGuild) ~= "string" then
+		fight.heldGuild = nil
 	end
 	return fight
 end
@@ -261,6 +268,7 @@ function Database.MigrateAccount(saved)
 	end
 	db.debugLog = tableOrNew(db.debugLog)
 	db.errors = tableOrNew(db.errors)
+	db.heldGrudges = ns.HeldGrudges.Repair(db.heldGrudges)
 	return db
 end
 
@@ -312,6 +320,7 @@ function Database.View(account, character)
 		ui = account.ui,
 		debugLog = account.debugLog,
 		errors = account.errors,
+		heldGrudges = account.heldGrudges,
 		ears = character.ears,
 		deaths = character.deaths,
 		stats = character.stats,
