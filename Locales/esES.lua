@@ -70,6 +70,8 @@ L.NOUN_HONORABLE_KILL = { "muerte con honor", "muertes con honor" }
 L.NOUN_ERROR = { "error", "errores" }
 L.NOUN_MINUTE = { "minuto", "minutos" }
 L.NOUN_RIVAL = { "rival", "rivales" }
+L.NOUN_GUILD = { "hermandad", "hermandades" }
+L.NOUN_OTHER = { "miembro más", "miembros más" } -- "Brom y 3 miembros más": "otros" has a gender
 
 L.EAR_NAME = "Oreja de %s"
 L.EARS_WITH_ASSISTS = "%s (%s)"
@@ -100,6 +102,28 @@ L.GRUDGE_OWED_MORE = "su próxima oreja vale más"
 L.GRUDGE_NEXT_LEGENDARY = "Su próxima oreja es legendaria"
 L.GRUDGE_NEXT_MORE = "Su próxima oreja vale más"
 
+-- Held grudges, the ones you add yourself.
+L.HELD_TIP = "No has olvidado esa cara"
+L.HELD_TIP_GUILD = "No has olvidado a %s" -- the guild
+L.HELD_REASON_GUILD = "%s: %s" -- the guild, then your reason for it
+L.HELD_SINCE = "Rencor desde el %s. Su próxima oreja vale más."
+L.GRUDGE_OWN_FACTION = "De tu propia facción: este rencor no tiene efecto."
+
+--- "Brom, de Los Malditos, está cerca: <tu motivo>. Su próxima oreja vale más."
+function L.HeldNear(name, guild, others, reason)
+	local who = ("%s está cerca"):format(name)
+	if guild then
+		who = others > 0 and ("%s y %s de %s están cerca"):format(name, ns.L.Count(others, L.NOUN_OTHER), guild)
+			or ("%s, de %s, está cerca"):format(name, guild)
+	end
+	if reason then
+		return ("%s: %s. Su próxima oreja vale más."):format(who, reason)
+	elseif guild then
+		return ("No has olvidado a %s. %s. Su próxima oreja vale más."):format(guild, who)
+	end
+	return ("No has olvidado a %s. Su próxima oreja vale más."):format(name)
+end
+
 --- "se llevó tu oreja tres veces seguidas, la última el 18 nov".
 function L.GrudgeHistory(debt, lastAt)
 	local times = debt == 1 and "se llevó tu oreja" or ("se llevó tu oreja %s veces seguidas"):format(L.Word(debt))
@@ -124,6 +148,7 @@ end
 L.TOAST_EAR_COLLECTED = "Oreja conseguida"
 L.TOAST_ASSIST_COLLECTED = "Asistencia conseguida"
 L.TOAST_REVENGE = "¡Revancha!"
+L.TOAST_HELD = "No se olvida"
 L.TOAST_VENGEANCE = "¡Venganza!"
 L.TOAST_EAR_LOST = "Oreja perdida"
 L.TOAST_TOOK_YOUR_EAR = "%s se ha llevado tu oreja"
@@ -176,7 +201,7 @@ L.UNKNOWN = "Desconocida" -- a class (la clase)
 L.LEDGER_EMPTY = "Tu registro está vacío. Consigue una oreja para empezarlo."
 
 -- The Rivals tab.
-L.MARKS = { Avenge = "Vengar", Nemesis = "Némesis", Prey = "Presa" }
+L.MARKS = { Avenge = "Vengar", Grudge = "Rencor", Nemesis = "Némesis", Prey = "Presa" }
 L.RIVAL_KILLED_THEM = "Ha caído ante ti %s (%s)"
 L.RIVAL_KILLED_YOU = "Te ha matado %s"
 L.RIVAL_FIRST_MET = "Primer encuentro: %s"
@@ -195,7 +220,33 @@ L.NO_RIVALS = "Aún no tienes rivales. Aquí aparece cualquier jugador al que le
 function L.Times(n)
 	return n == 1 and "una vez" or ("%d veces"):format(n)
 end
-L.RIVALS_COLUMNS = { player = "Jugador", kills = "Bajas", lost = "Caídas", lastMet = "Último" }
+L.RIVALS_COLUMNS =
+	{ player = "Jugador", guild = "Hermandad", kills = "Bajas", ears = "Orejas", lost = "Caídas", lastMet = "Último" }
+L.RIVALS_PLAYERS = "Jugadores"
+L.RIVALS_GUILDS = "Hermandades"
+L.RIVAL_NOT_SEEN = "sin ver"
+L.NO_GUILDS = "Aún no hay hermandades. Aquí aparece cualquier hermandad a la que le quites una oreja o que te mate."
+L.GUILD_TOOK = "Orejas que les has quitado: %d"
+L.GUILD_LOST = "Orejas que te han quitado: %d"
+
+-- Adding a grudge. "Guardar rencor" is Spanish for holding one; the box's
+-- button is the client's "Añadir".
+L.GRUDGE_ADD = "Guardar rencor"
+L.GRUDGE_ADD_GUILD = "Guardar rencor a %s" -- a guild
+L.GRUDGE_ADD_BUTTON = "Guardar rencor..."
+L.GRUDGE_LET_GO = "Perdonar"
+L.GRUDGE_LET_GO_GUILD = "Perdonar a %s" -- a guild
+L.GRUDGE_CHANGE = "Cambiar el motivo"
+L.GRUDGE_DIALOG_PLAYER = "Guardar rencor a un jugador"
+L.GRUDGE_DIALOG_GUILD = "Guardar rencor a una hermandad"
+L.GRUDGE_DIALOG_FOR = "Guardar rencor a %s"
+L.GRUDGE_DIALOG_CHANGE = "Tu rencor contra %s"
+L.GRUDGE_NAME_HINT = "Escríbelo como lo muestra el juego. Las mayúsculas no importan."
+L.GRUDGE_WHY = "¿Por qué? (opcional)"
+L.GRUDGE_WHY_HINT = "Déjalo en blanco para usar el texto por defecto."
+L.GRUDGE_CONFIRM = "Añadir"
+L.GRUDGE_SAVE = "Guardar"
+L.GRUDGE_CANCEL = "Cancelar"
 
 -- Ways in.
 L.BINDING_TOGGLE = "Mostrar/ocultar la faltriquera de orejas"
@@ -235,6 +286,8 @@ L.ERRORS_NONE = "No hay errores registrados."
 L.ERRORS_HEADER = "Hay %s en el registro (el más reciente al final). Inclúyelos en tus informes de errores:"
 L.ERRORS_ENTRY = "%s en %s (%s): %s"
 L.ERRORS_CLEAR_HINT = "/ears errors clear vacía el registro."
+L.GRUDGE_ADDED = "Le guardas rencor a %s. Añade un motivo en la pestaña Rivales."
+L.GRUDGE_USAGE = "/ears grudge <nombre del jugador>, o /ears grudge guild <nombre de la hermandad>"
 L.HELP = {
 	"Ear Collector %s. Comandos:",
 	"/ears: abre o cierra tu faltriquera de orejas (también: el menú de addons del minimapa, "
@@ -247,6 +300,8 @@ L.HELP = {
 	"/ears popup on|off, /ears sound on|off: la ventana emergente al conseguir una oreja, y su sonido",
 	"/ears popup move: arrastra las ventanas emergentes adonde quieras (/ears popup reset las devuelve a su lugar)",
 	"/ears errors: errores capturados (Ear Collector sigue funcionando); /ears errors clear",
+	"/ears grudge <nombre>, /ears grudge guild <nombre>: guarda rencor a un jugador o a una hermandad "
+		.. "(también: clic derecho en su retrato o en la pestaña Rivales)",
 }
 L.UNKNOWN_COMMAND = 'Comando desconocido: "%s".'
 L.OPTIONS_UNAVAILABLE = "La página de opciones no está disponible. /ears help muestra los comandos."
@@ -276,6 +331,9 @@ L.OPT_SECTION_GRUDGES = "Rencores"
 L.OPT_GRUDGE_SOUND = "Aviso de la banda por un viejo rencor"
 L.OPT_GRUDGE_SOUND_TIP = "Reproduce el sonido de aviso de la banda cuando alguien que se llevó tu oreja tres veces "
 	.. "seguidas aparece otro día. Solo lo oyes tú."
+L.OPT_HELD_REMINDER = "Recordatorio de los rencores que guardas"
+L.OPT_HELD_REMINDER_TIP = "Muestra una línea en el chat la primera vez que ves cada día a alguien a quien guardas "
+	.. "rencor, o a un miembro de una hermandad a la que se lo guardas. Solo la ves tú."
 L.OPT_OPEN_WITH_BAGS = "Abrir con tus bolsas"
 L.OPT_OPEN_WITH_BAGS_TIP = "Abre la faltriquera al abrir tus bolsas, "
 	.. "y la cierra con ellas si fueron ellas las que la abrieron."
@@ -382,6 +440,8 @@ L.REASON_UNTOUCHED_SIDE = "Tu bando no recibió daño"
 L.REASON_DIED = "Tú también moriste"
 L.REASON_DISRUPTS = "Interrupciones y disipaciones: %d"
 L.REASON_ASSIST = "Asistencia con poco daño recibido" -- no comma: the overflow line joins reasons with commas
+L.REASON_HELD = "No se olvida"
+L.REASON_HELD_GUILD = "No se olvida: %s" -- the guild
 
 -- The lines under an ear's grade, besides its reasons.
 L.SUMMARY_PENDING = "Se tasará al salir de combate"
@@ -468,6 +528,11 @@ L.TALE_SLIGHT = {
 L.TALE_GRUDGE = {
 	"Se había acostumbrado a tumbarme. Le quité la costumbre.",
 	"No paraba de buscarme. Hasta aquí llegó.",
+}
+L.TALE_HELD = {
+	"No se me había olvidado.",
+	"Hay nombres que no se olvidan. El suyo es uno de ellos.",
+	"Su nombre estaba en mi lista. Y ahí sigue.",
 }
 L.TALE_VENDETTA = {
 	"Debió retirarse mientras iba ganando.",

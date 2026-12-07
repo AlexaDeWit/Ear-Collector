@@ -42,6 +42,8 @@ L.HELP = {
 	"/ears popup on|off, /ears sound on|off: la ventana emergente al conseguir una oreja, y su sonido",
 	"/ears popup move: arrastra las ventanas emergentes adonde quieras (/ears popup reset las devuelve a su lugar)",
 	"/ears errors: errores capturados (Ear Collector sigue funcionando); /ears errors clear",
+	"/ears grudge <nombre>, /ears grudge guild <nombre>: guarda rencor a un jugador o a una hermandad "
+		.. "(también: clic derecho en su retrato o en la pestaña Rivales)",
 }
 
 L.OPT_BATTLEFIELDS_TIP = "Cuenta las bajas en zonas con una batalla en curso que abarca toda la zona. "
