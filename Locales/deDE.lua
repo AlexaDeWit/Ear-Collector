@@ -77,6 +77,8 @@ L.NOUN_HONORABLE_KILL = { "ehrenhafter Sieg", "ehrenhafte Siege" }
 L.NOUN_ERROR = { "Fehler", "Fehler" }
 L.NOUN_MINUTE = { "Minute", "Minuten" }
 L.NOUN_RIVAL = { "Rivale", "Rivalen" }
+L.NOUN_GUILD = { "Gilde", "Gilden" }
+L.NOUN_OTHER = { "weiteres Mitglied", "weitere Mitglieder" } -- "Brom und 3 weitere Mitglieder der Gilde ..."
 
 L.EAR_NAME = "Ohr von %s"
 L.EARS_WITH_ASSISTS = "%s (%s)"
@@ -106,6 +108,29 @@ L.GRUDGE_OWED_MORE = "Das nächste Ohr ist mehr wert"
 L.GRUDGE_NEXT_LEGENDARY = "Das nächste Ohr ist legendär"
 L.GRUDGE_NEXT_MORE = "Das nächste Ohr ist mehr wert"
 
+-- A guild's name takes no case ending, so most lines put it after "Gilde". The
+-- date goes mid-sentence, since a short month ends in a full stop.
+L.HELD_TIP = "Diesen Gegner hast du nicht vergessen"
+L.HELD_TIP_GUILD = "Du hast die Gilde %s nicht vergessen"
+L.HELD_REASON_GUILD = "%s: %s"
+L.HELD_SINCE = "Seit dem %s offen. Das nächste Ohr ist mehr wert."
+L.GRUDGE_OWN_FACTION = "Deine eigene Fraktion: Diese offene Rechnung bewirkt nichts."
+
+function L.HeldNear(name, guild, others, reason)
+	local who = ("%s ist in der Nähe"):format(name)
+	if guild then
+		who = others > 0
+				and ("%s und %s der Gilde %s sind in der Nähe"):format(name, ns.L.Count(others, L.NOUN_OTHER), guild)
+			or ("%s aus der Gilde %s ist in der Nähe"):format(name, guild)
+	end
+	if reason then
+		return ("%s: %s. Das nächste Ohr ist mehr wert."):format(who, reason)
+	elseif guild then
+		return ("Du hast die Gilde %s nicht vergessen. %s. Das nächste Ohr ist mehr wert."):format(guild, who)
+	end
+	return ("Du hast %s nicht vergessen. Das nächste Ohr ist mehr wert."):format(name)
+end
+
 --- "hat sich dreimal hintereinander dein Ohr geholt (zuletzt am 18. Nov.)". The
 --- date sits in brackets because a short month ends in a full stop, and
 --- L.GRUDGE_CHAT puts one after this.
@@ -132,6 +157,7 @@ end
 L.TOAST_EAR_COLLECTED = "Ohr erbeutet"
 L.TOAST_ASSIST_COLLECTED = "Assist erbeutet"
 L.TOAST_REVENGE = "Rache!"
+L.TOAST_HELD = "Unvergessen"
 L.TOAST_VENGEANCE = "Vergeltung!"
 L.TOAST_EAR_LOST = "Ohr verloren"
 L.TOAST_TOOK_YOUR_EAR = "%s hat dein Ohr"
@@ -180,7 +206,7 @@ L.TOTAL_KILLS = "Kills (auch gecampte)"
 L.UNKNOWN = "Unbekannt"
 L.LEDGER_EMPTY = "Deine Bilanz ist noch leer. Sie beginnt mit deinem ersten Ohr."
 
-L.MARKS = { Avenge = "Rächen", Nemesis = "Erzfeind", Prey = "Beute" }
+L.MARKS = { Avenge = "Rächen", Grudge = "Rechnung", Nemesis = "Erzfeind", Prey = "Beute" }
 L.RIVAL_KILLED_THEM = "Von dir getötet: %s (%s)"
 L.RIVAL_KILLED_YOU = "Hat dich getötet: %s"
 L.RIVAL_FIRST_MET = "Erste Begegnung: %s"
@@ -200,7 +226,31 @@ L.NO_RIVALS = "Noch keine Rivalen. Hier stehen alle, denen du ein Ohr abnimmst o
 function L.Times(n)
 	return n == 1 and "einmal" or ("%d-mal"):format(n)
 end
-L.RIVALS_COLUMNS = { player = "Spieler", kills = "Kills", lost = "Tode", lastMet = "Zuletzt" }
+L.RIVALS_COLUMNS =
+	{ player = "Spieler", guild = "Gilde", kills = "Kills", ears = "Ohren", lost = "Tode", lastMet = "Zuletzt" }
+L.RIVALS_PLAYERS = "Spieler"
+L.RIVALS_GUILDS = "Gilden"
+L.RIVAL_NOT_SEEN = "ungesehen"
+L.NO_GUILDS = "Noch keine Gilden. Hier steht jede Gilde, der du ein Ohr abnimmst oder die dich tötet."
+L.GUILD_TOOK = "Ohren erbeutet: %d"
+L.GUILD_LOST = "Ohren verloren: %d"
+
+L.GRUDGE_ADD = "Offene Rechnung eintragen"
+L.GRUDGE_ADD_GUILD = "Offene Rechnung mit der Gilde %s eintragen"
+L.GRUDGE_ADD_BUTTON = "Neue Rechnung..."
+L.GRUDGE_LET_GO = "Rechnung streichen"
+L.GRUDGE_LET_GO_GUILD = "Rechnung mit der Gilde %s streichen"
+L.GRUDGE_CHANGE = "Grund ändern"
+L.GRUDGE_DIALOG_PLAYER = "Neue Rechnung mit einem Spieler"
+L.GRUDGE_DIALOG_GUILD = "Neue Rechnung mit einer Gilde"
+L.GRUDGE_DIALOG_FOR = "Neue Rechnung mit %s"
+L.GRUDGE_DIALOG_CHANGE = "Deine offene Rechnung mit %s"
+L.GRUDGE_NAME_HINT = "Gib den Namen wie im Spiel ein. Groß/klein ist egal."
+L.GRUDGE_WHY = "Warum? (optional)"
+L.GRUDGE_WHY_HINT = "Leer lassen, um den Standardtext zu verwenden."
+L.GRUDGE_CONFIRM = "Hinzufügen"
+L.GRUDGE_SAVE = "Speichern"
+L.GRUDGE_CANCEL = "Abbrechen"
 
 L.BINDING_TOGGLE = "Ohrenbeutel öffnen/schließen"
 L.DRAWER_LATEST = "Zuletzt: %s"
@@ -238,6 +288,8 @@ L.ERRORS_NONE = "Keine Fehler aufgezeichnet."
 L.ERRORS_HEADER = "%s aufgezeichnet (neueste zuletzt). Bitte füge sie deinen Fehlerberichten bei:"
 L.ERRORS_ENTRY = "%s in %s (%s): %s"
 L.ERRORS_CLEAR_HINT = "/ears errors clear leert das Protokoll."
+L.GRUDGE_ADDED = "Du hast jetzt eine offene Rechnung mit %s. Einen Grund kannst du im Reiter „Rivalen“ angeben."
+L.GRUDGE_USAGE = "/ears grudge <Spielername> oder /ears grudge guild <Gildenname>"
 L.HELP = {
 	"Ear Collector %s. Befehle:",
 	"/ears: Ohrenbeutel öffnen oder schließen (auch: Addon-Fach der Minikarte, eine Tastenbelegung, deine Taschen)",
@@ -249,6 +301,8 @@ L.HELP = {
 	"/ears popup on|off, /ears sound on|off: das Pop-up beim Erbeuten eines Ohrs und sein Klang",
 	"/ears popup move: Pop-ups an die gewünschte Stelle ziehen (/ears popup reset setzt sie zurück)",
 	"/ears errors: vom Addon abgefangene Fehler (es läuft weiter); /ears errors clear",
+	"/ears grudge <Name>, /ears grudge guild <Name>: offene Rechnung eintragen "
+		.. "(auch: Rechtsklick auf das Porträt des Gegners oder der Reiter „Rivalen“)",
 }
 L.UNKNOWN_COMMAND = "Unbekannter Befehl „%s“."
 L.OPTIONS_UNAVAILABLE = "Die Optionsseite ist nicht verfügbar. /ears help listet die Befehle auf."
@@ -278,6 +332,10 @@ L.OPT_SECTION_GRUDGES = "Offene Rechnungen"
 L.OPT_GRUDGE_SOUND = "Schlachtzugswarnung bei alter Rechnung"
 L.OPT_GRUDGE_SOUND_TIP = "Spielt den Klang der Schlachtzugswarnung, wenn jemand, der sich dreimal hintereinander "
 	.. "dein Ohr geholt hat, an einem späteren Tag auftaucht. Nur du hörst ihn."
+L.OPT_HELD_REMINDER = "An eingetragene Rechnungen erinnern"
+L.OPT_HELD_REMINDER_TIP = "Schreibt eine Zeile in dein Chatfenster, wenn du an einem Tag zum ersten Mal jemanden "
+	.. "siehst, mit dem du eine offene Rechnung eingetragen hast, oder ein Mitglied einer Gilde, mit der du eine "
+	.. "eingetragen hast. Nur du siehst sie."
 L.OPT_OPEN_WITH_BAGS = "Mit den Taschen öffnen"
 L.OPT_OPEN_WITH_BAGS_TIP = "Öffnet den Beutel, wenn du deine Taschen öffnest, und schließt ihn mit ihnen, "
 	.. "wenn sie ihn geöffnet haben."
@@ -394,6 +452,8 @@ L.REASON_UNTOUCHED_SIDE = "Kein Schaden auf deiner Seite"
 L.REASON_DIED = "Du bist dabei gestorben"
 L.REASON_DISRUPTS = "Unterbrechungen und Bannungen: %d"
 L.REASON_ASSIST = "Assist, kaum Schaden kassiert"
+L.REASON_HELD = "Unvergessen"
+L.REASON_HELD_GUILD = "Unvergessen: %s"
 
 L.SUMMARY_PENDING = "Wird bewertet, sobald du den Kampf verlässt"
 L.SUMMARY_VENGEANCE = "Vergeltung für %d Tode"
@@ -492,6 +552,11 @@ L.TALE_SLIGHT = {
 L.TALE_GRUDGE = {
 	"Mich umzuhauen war schon zur Gewohnheit geworden. Die hab ich abgestellt.",
 	"Immer wieder ging's gegen mich. Hier war Schluss damit.",
+}
+L.TALE_HELD = {
+	"Ich hab nichts vergessen.",
+	"Manche Namen vergisst man nicht. Der hier gehört dazu.",
+	"Eine Rate ist bezahlt. Die Rechnung bleibt offen.",
 }
 L.TALE_VENDETTA = {
 	"Man soll aufhören, wenn's am schönsten ist.",
