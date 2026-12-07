@@ -123,6 +123,8 @@ L.NOUN_HONORABLE_KILL =
 L.NOUN_ERROR = { "ошибка", "ошибки", "ошибок" }
 L.NOUN_MINUTE = { "минуту", "минуты", "минут" } -- accusative, for "за 10 минут" in CAMPED_MORE
 L.NOUN_RIVAL = { "соперник", "соперника", "соперников" }
+L.NOUN_GUILD = { "гильдия", "гильдии", "гильдий" }
+L.NOUN_OTHER = { "игрок", "игрока", "игроков" } -- "Brom и еще 3 игрока"
 
 -- "Ухо игрока Grimbash": the name can't take the genitive, so "игрока" does.
 L.EAR_NAME = "Ухо игрока %s"
@@ -154,6 +156,35 @@ L.GRUDGE_OWED_LEGENDARY = "следующее ухо будет легендар
 L.GRUDGE_OWED_MORE = "следующее ухо будет ценнее"
 L.GRUDGE_NEXT_LEGENDARY = "Следующее ухо будет легендарным"
 L.GRUDGE_NEXT_MORE = "Следующее ухо будет ценнее"
+
+-- A guild's name stands in «», after "гильдия" wherever it would need declining.
+L.HELD_TIP = "Вы не забыли этого игрока"
+L.HELD_TIP_GUILD = "Вы не забыли гильдию «%s»"
+L.HELD_REASON_GUILD = "«%s»: %s" -- the guild, then your reason for it
+-- The date you added it ends the line, so "нояб." isn't followed by a second period.
+L.HELD_SINCE = "Следующее ухо будет ценнее. Обида с %s"
+L.GRUDGE_OWN_FACTION = "Ваша фракция: эта обида ни на что не влияет."
+
+--- "Brom и еще 2 игрока из гильдии «X» рядом": "рядом" takes no verb, so nothing
+--- has to agree with the name or the count. Once the default has named the
+--- guild, the rest says "из этой гильдии".
+function L.HeldNear(name, guild, others, reason)
+	local who = ("%s рядом"):format(name)
+	if guild then
+		local of = reason and ("из гильдии «%s»"):format(guild) or "из этой гильдии"
+		who = others > 0 and ("%s и еще %s %s рядом"):format(name, L.Count(others, L.NOUN_OTHER), of)
+			or ("%s %s рядом"):format(name, of)
+	end
+	if reason then
+		return ("%s: %s. Следующее ухо будет ценнее."):format(who, reason)
+	elseif guild then
+		return ("Вы не забыли гильдию «%s». %s. Следующее ухо будет ценнее."):format(
+			guild,
+			who
+		)
+	end
+	return ("Вы не забыли игрока %s. Следующее ухо будет ценнее."):format(name)
+end
 
 -- "раз" for a count of times: "один раз", "три раза", "пять раз".
 local TIMES = { "раз", "раза", "раз" }
@@ -187,6 +218,7 @@ end
 L.TOAST_EAR_COLLECTED = "Ухо получено"
 L.TOAST_ASSIST_COLLECTED = "Ухо за ассист"
 L.TOAST_REVENGE = "Месть!"
+L.TOAST_HELD = "Не забыто"
 L.TOAST_VENGEANCE = "Возмездие!"
 L.TOAST_EAR_LOST = "Ухо потеряно"
 L.TOAST_TOOK_YOUR_EAR = "%s забирает ваше ухо"
@@ -242,7 +274,7 @@ L.UNKNOWN = "Неизвестно"
 L.LEDGER_EMPTY = "Летопись пуста. Получите ухо, чтобы начать ее."
 
 -- "Победа" and "поражение" for a kill and a death, as the client's "почетная победа".
-L.MARKS = { Avenge = "Отомстить", Nemesis = "Немезида", Prey = "Добыча" }
+L.MARKS = { Avenge = "Отомстить", Grudge = "Обида", Nemesis = "Немезида", Prey = "Добыча" }
 L.RIVAL_KILLED_THEM = "Вы убили этого игрока %s (%s)"
 L.RIVAL_KILLED_YOU = "Этот игрок убил вас %s"
 L.RIVAL_FIRST_MET = "Первая встреча: %s"
@@ -262,7 +294,41 @@ L.NO_RIVALS =
 function L.Times(n)
 	return n == 1 and "один раз" or ("%d %s"):format(n, L.Noun(n, TIMES))
 end
-L.RIVALS_COLUMNS = { player = "Игрок", kills = "Победы", lost = "Потери", lastMet = "Встреча" }
+L.RIVALS_COLUMNS = {
+	player = "Игрок",
+	guild = "Гильдия",
+	kills = "Победы",
+	ears = "Уши",
+	lost = "Потери",
+	lastMet = "Встреча",
+}
+L.RIVALS_PLAYERS = "Игроки"
+L.RIVALS_GUILDS = "Гильдии"
+L.RIVAL_NOT_SEEN = "не видели"
+L.NO_GUILDS =
+	"Гильдий пока нет. Здесь будут гильдии всех, у кого вы заберете ухо, и всех, кто убьет вас."
+L.GUILD_TOOK = "Вы забрали ушей: %d"
+L.GUILD_LOST = "Они забрали ваших ушей: %d"
+
+-- "Затаить обиду" is to hold a grudge; "забыть обиду", to let it go. A name that
+-- may be a player's or a guild's follows a colon, so it needn't be declined.
+L.GRUDGE_ADD = "Затаить обиду"
+L.GRUDGE_ADD_GUILD = "Затаить обиду на гильдию «%s»"
+L.GRUDGE_ADD_BUTTON = "Затаить обиду..."
+L.GRUDGE_LET_GO = "Забыть обиду"
+L.GRUDGE_LET_GO_GUILD = "Забыть обиду на гильдию «%s»"
+L.GRUDGE_CHANGE = "Изменить причину"
+L.GRUDGE_DIALOG_PLAYER = "Затаить обиду на игрока"
+L.GRUDGE_DIALOG_GUILD = "Затаить обиду на гильдию"
+L.GRUDGE_DIALOG_FOR = "Затаить обиду: %s"
+L.GRUDGE_DIALOG_CHANGE = "Ваша обида: %s"
+L.GRUDGE_NAME_HINT =
+	"Введите так, как показывает игра. Заглавные буквы не важны."
+L.GRUDGE_WHY = "За что? (не обязательно)"
+L.GRUDGE_WHY_HINT = "Если оставить пустым, будет текст по умолчанию."
+L.GRUDGE_CONFIRM = "Добавить"
+L.GRUDGE_SAVE = "Сохранить"
+L.GRUDGE_CANCEL = "Отмена"
 
 L.BINDING_TOGGLE = "Открыть/закрыть мешочек для ушей"
 L.DRAWER_LATEST = "Последнее: %s"
@@ -308,6 +374,9 @@ L.ERRORS_HEADER =
 	"Записано: %s (новые в конце). Пожалуйста, прикладывайте их к сообщениям об ошибках:"
 L.ERRORS_ENTRY = "%s, %s (%s): %s"
 L.ERRORS_CLEAR_HINT = "Очистить журнал: /ears errors clear."
+L.GRUDGE_ADDED =
+	"Вы затаили обиду: %s. Причину можно указать на вкладке «Соперники»."
+L.GRUDGE_USAGE = "/ears grudge <имя игрока> или /ears grudge guild <название гильдии>"
 L.HELP = {
 	"Ear Collector %s. Команды:",
 	"/ears: открыть или закрыть мешочек для ушей (а также: кнопка модификаций у мини-карты, "
@@ -322,6 +391,8 @@ L.HELP = {
 	"/ears popup on|off, /ears sound on|off: оповещение о новом ухе и его звук",
 	"/ears popup move: перетащить оповещения куда нужно (/ears popup reset вернет их на место)",
 	"/ears errors: ошибки, перехваченные аддоном (он продолжает работать); /ears errors clear",
+	"/ears grudge <имя>, /ears grudge guild <название>: затаить обиду "
+		.. "(а также: ПКМ по игроку или вкладка «Соперники»)",
 }
 L.UNKNOWN_COMMAND = "Неизвестная команда: «%s»."
 L.OPTIONS_UNAVAILABLE =
@@ -354,6 +425,9 @@ L.OPT_SECTION_GRUDGES = "Обиды"
 L.OPT_GRUDGE_SOUND = "Сигнал о старой обиде"
 L.OPT_GRUDGE_SOUND_TIP = "Проигрывать звук объявления рейду, когда в другой день появляется игрок, "
 	.. "который забирал ваше ухо три раза подряд. Его слышите только вы."
+L.OPT_HELD_REMINDER = "Напоминать о затаенных обидах"
+L.OPT_HELD_REMINDER_TIP = "Выводить сообщение в окно чата, когда вы впервые за день видите игрока, "
+	.. "на которого затаили обиду, или участника гильдии, на которую ее затаили. Его видите только вы."
 L.OPT_OPEN_WITH_BAGS = "Открывать вместе с сумками"
 L.OPT_OPEN_WITH_BAGS_TIP = "Открывать мешочек, когда вы открываете сумки, "
 	.. "и закрывать его вместе с ними, если открыли его они."
@@ -505,6 +579,8 @@ L.REASON_UNTOUCHED_SIDE = "Никто из вас не получил урона
 L.REASON_DIED = "Вы тоже погибли"
 L.REASON_DISRUPTS = "Прерываний и развеиваний: %d"
 L.REASON_ASSIST = "Ассист с небольшим уроном по вам" -- no comma, as overflow joins reasons with commas
+L.REASON_HELD = "Не забыто"
+L.REASON_HELD_GUILD = "Не забыто: гильдия «%s»"
 
 L.SUMMARY_PENDING = "Оценка после выхода из боя"
 L.SUMMARY_VENGEANCE = "Возмездие за смерти: %d"
@@ -636,6 +712,11 @@ L.TALE_SLIGHT = {
 L.TALE_GRUDGE = {
 	"Они повадились меня укладывать. Пришлось отучить.",
 	"Они не раз приходили по мою душу. Здесь это и кончилось.",
+}
+L.TALE_HELD = {
+	"Я их не забываю.",
+	"Некоторые имена врезаются в память. Их имя врезалось.",
+	"Их имя было в моем списке. Оно и сейчас там.",
 }
 L.TALE_VENDETTA = {
 	"Им стоило остановиться, пока везло.",
