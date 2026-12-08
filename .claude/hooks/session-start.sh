@@ -1,17 +1,26 @@
 #!/usr/bin/env bash
-# SessionStart hook: make the check toolchain available in Claude Code cloud
-# sessions. Local sessions are left alone (see CONTRIBUTING.md, "Development").
-# Always exits 0 so a network hiccup never blocks the session; stdout is added
-# to Claude's context, so it says plainly whether the tools are ready.
+# SessionStart hook: build the flake's shell, which links the check tools at
+# .cache/tools, and put them on PATH for the session's Bash commands. Runs in
+# local and cloud sessions. Always exits 0 so a network hiccup never blocks the
+# session. Stdout is added to Claude's context, so it says plainly whether the
+# tools are ready.
 set -uo pipefail
-[ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
-if out="$(scripts/setup-tools.sh 2>&1)"; then
-	echo "WoW addon check tools are installed. Run scripts/check.sh before calling work done."
-else
-	echo "WARNING: scripts/setup-tools.sh failed, so some scripts/check.sh steps will report missing tools."
+if ! command -v nix >/dev/null; then
+	echo "WARNING: Nix isn't installed, so scripts/check.sh will report missing tools."
+	exit 0
+fi
+if ! out="$(nix --extra-experimental-features "nix-command flakes" develop -c true 2>&1)"; then
+	echo "WARNING: nix develop failed, so scripts/check.sh will report missing tools."
 	echo "Last output:"
 	printf '%s\n' "$out" | tail -n 15
+	exit 0
+fi
+if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+	printf "export PATH=%q:\"\$PATH\"\n" "$PWD/.cache/tools/bin" >>"$CLAUDE_ENV_FILE"
+	echo "The check tools are on PATH. Run scripts/check.sh before calling work done."
+else
+	echo "The check tools are built. Run nix develop -c scripts/check.sh before calling work done."
 fi
 exit 0

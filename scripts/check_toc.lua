@@ -123,8 +123,8 @@ for _, toc in ipairs(tocs) do
 			end
 			values[v] = true
 		end
-		-- The client build we target is pinned in scripts/setup-tools.sh; its
-		-- version.txt (e.g. 1.60.1.71037) gives the Interface number (16001).
+		-- The client build we target is pinned in flake.nix. Its version.txt
+		-- (e.g. 1.60.1.71037) gives the Interface number (16001).
 		local build = readAll(root .. "/.cache/wow-ui-source/version.txt")
 		local major, minor, patch = (build or ""):match("^(%d+)%.(%d+)%.(%d+)")
 		if major then

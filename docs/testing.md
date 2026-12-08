@@ -9,9 +9,9 @@ headlessly and which need the game.
 
 `scripts/check.sh` runs every step in a few seconds, and CI runs the same
 command. `scripts/check.sh --fix` formats first, and `scripts/check.sh luals test`
-runs only the named steps. A "missing tool" message means you need
-`scripts/setup-tools.sh`, which pins every tool version and the Forever build
-the checks read.
+runs only the named steps. A "missing tool" message means you're outside the
+flake's shell: run `nix develop -c scripts/check.sh`
+([CONTRIBUTING.md](../CONTRIBUTING.md#development)).
 
 | Step | What it checks |
 |---|---|

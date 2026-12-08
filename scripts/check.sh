@@ -6,9 +6,9 @@
 #   scripts/check.sh luacheck test    # only the named steps
 #
 # Steps: syntax toc luacheck names luals xml art format test
-# Missing tools or data? Run scripts/setup-tools.sh.
+# Missing tools or data? Run it inside nix develop.
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
 CACHE=.cache
 ANNOTATIONS="$CACHE/wow-api/Annotations/Core"
@@ -47,7 +47,7 @@ XML_FILES=$(list xml | grep -vE '^(spec|scripts|\.github)/' || true)
 need() {
 	for t in "$@"; do
 		if ! command -v "$t" >/dev/null 2>&1; then
-			echo "missing tool: $t (run scripts/setup-tools.sh)"
+			echo "missing tool: $t (run inside nix develop)"
 			return 1
 		fi
 	done
@@ -55,7 +55,7 @@ need() {
 need_data() {
 	for d in "$@"; do
 		if [ ! -e "$d" ]; then
-			echo "missing $d (run scripts/setup-tools.sh, or scripts/setup-tools.sh --data-only)"
+			echo "missing $d (run inside nix develop)"
 			return 1
 		fi
 	done

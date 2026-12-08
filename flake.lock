@@ -1,0 +1,63 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796465000,
+        "narHash": "sha256-hCvvJHIIXqLkWF3s8ea3wXsDV8QvGEtaSucBEtKTRHg=",
+        "rev": "c8885d2a398f53541d10ffc942829889bb43c941",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.1344.c8885d2a398f/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "wow-api": "wow-api",
+        "wow-ui-source": "wow-ui-source"
+      }
+    },
+    "wow-api": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1782307145,
+        "narHash": "sha256-moaTfFGbW35Pebyn0qKNO+T656dyhk+7yRhyk/p73T4=",
+        "ref": "refs/heads/master",
+        "rev": "d0b5b51fac4c52c493371b9b18e66ce604ea4326",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/Ketho/vscode-wow-api"
+      },
+      "original": {
+        "rev": "d0b5b51fac4c52c493371b9b18e66ce604ea4326",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/Ketho/vscode-wow-api"
+      }
+    },
+    "wow-ui-source": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795199470,
+        "narHash": "sha256-pwvXJEJ8DIKminPxeAw0CsLy+qtunUKScqpHJO8U8QA=",
+        "ref": "forever",
+        "rev": "734f065329cff4992835b01a84f210a297db91b6",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/Gethe/wow-ui-source"
+      },
+      "original": {
+        "ref": "forever",
+        "rev": "734f065329cff4992835b01a84f210a297db91b6",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/Gethe/wow-ui-source"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

@@ -14,4 +14,6 @@ ignore:
   - CLAUDE.md
   - CONTRIBUTING.md
   - DCO
+  - flake.lock
+  - flake.nix
   - README.md

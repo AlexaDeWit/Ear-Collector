@@ -1,7 +1,7 @@
 name: CI
 
-# Runs the same two scripts as Claude Code cloud sessions and local machines:
-# scripts/setup-tools.sh (pinned toolchain) then scripts/check.sh (every check).
+# Runs scripts/check.sh in the flake's shell, as local machines and Claude Code
+# sessions do.
 
 on:
   push:
@@ -25,25 +25,25 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Cache WoW API data
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache
-          key: wow-api-${{ hashFiles('scripts/setup-tools.sh') }}
-
-      - name: Install toolchain
-        run: scripts/setup-tools.sh
-
-      - name: Show tool versions
+      # A run step, because the repository allows only GitHub's own actions and
+      # the packager. The install script checks the hash of the Nix it fetches.
+      - name: Install Nix
+        env:
+          NIX_VERSION: "2.34.7"
+          INSTALL_SHA256: e9d447ce3d2ff62d7ff9cb6ef401de6fa8acb148839dd00f7271945d7b638b14
         run: |
-          lua -v  # busted runs under `lua`; must be 5.1
-          luacheck --version
-          busted --version
-          stylua --version
-          lua-language-server --version
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/install-nix" "https://releases.nixos.org/nix/nix-$NIX_VERSION/install"
+          echo "$INSTALL_SHA256  $RUNNER_TEMP/install-nix" | sha256sum -c -
+          sh "$RUNNER_TEMP/install-nix" --no-daemon --no-channel-add
+          mkdir -p ~/.config/nix
+          echo "experimental-features = nix-command flakes" >~/.config/nix/nix.conf
+          echo "$HOME/.nix-profile/bin" >>"$GITHUB_PATH"
+
+      - name: Build the shell and show tool versions
+        run: nix develop -c sh -c 'lua -v && luacheck --version && busted --version && stylua --version && lua-language-server --version'
 
       - name: Run all checks
-        run: scripts/check.sh
+        run: nix develop -c scripts/check.sh
 
   package:
     name: Package (dry run)

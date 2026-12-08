@@ -3,7 +3,7 @@
 The game behaviour Ear Collector depends on. Read it before you touch detection or
 any call into the game. Each fact names the Blizzard file it comes from, in the
 `forever` branch of [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/forever)
-(the build `scripts/setup-tools.sh` pins). Facts that only play in the game can
+(the build `flake.nix` pins). Facts that only play in the game can
 confirm are marked, and `docs/in-game-tests.md` tests them.
 
 ## Finding things offline
@@ -14,15 +14,8 @@ confirm are marked, and `docs/in-game-tests.md` tests them.
 - **Ketho's LuaLS annotations** are in `.cache/wow-api/Annotations/Core`. They
   follow Retail and lag it, so `types/wow-forever.lua` declares the real globals
   they miss, each with the Blizzard file that defines it.
-- **Blizzard's UI code.** `.cache/wow-ui-source` is a sparse, blob-less clone, so
-  `git grep` in it fetches one file at a time and stalls. Make a worktree
-  elsewhere, set a sparse pattern, and check out in one batch (about 35 MB):
-
-  ```bash
-  git -C .cache/wow-ui-source worktree add --no-checkout /tmp/ui HEAD
-  git -C /tmp/ui sparse-checkout set --no-cone '/Interface/**/*.lua'
-  git -C /tmp/ui checkout
-  ```
+- **Blizzard's UI code** is all in `.cache/wow-ui-source`, so `grep -r` works
+  there.
 
 - warcraft.wiki.gg blocks cloud sessions.
 
