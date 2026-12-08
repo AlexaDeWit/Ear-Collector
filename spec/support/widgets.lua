@@ -131,6 +131,7 @@ function widgetMethods:GetStringWidth()
 	local text = tostring(self.text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
 	return 5 * select(2, text:gsub("[^\128-\191]", ""))
 end
+widgetMethods.GetTextWidth = widgetMethods.GetStringWidth
 function widgetMethods:SetAtlas(atlas)
 	self.atlas, self.texture = atlas, nil
 end

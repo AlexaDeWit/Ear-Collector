@@ -44,6 +44,7 @@ Core\Ears.lua
 Core\Ledger.lua
 Core\Rivals.lua
 Core\Deaths.lua
+Core\HeldGrudges.lua
 Core\Assists.lua
 Core\Appraisal.lua
 UI\Chat.lua
@@ -64,6 +65,7 @@ UI\Pouch.lua
 UI\GradeFilter.lua
 UI\EarsTab.lua
 UI\LedgerTab.lua
+UI\GrudgeDialog.lua
 UI\RivalsTab.lua
 UI\Toast.lua
 UI\ToastMover.lua

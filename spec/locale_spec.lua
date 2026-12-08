@@ -351,7 +351,7 @@ describe("languages", function()
 	end)
 
 	-- Functions a language may take from English as they are.
-	local SHARED = { Capital = true, Lower = true }
+	local SHARED = { Capital = true, Lower = true, Fold = true }
 
 	-- English keys a translation hasn't set itself, at any depth.
 	local function unset(words, english, path, out)
@@ -376,15 +376,15 @@ describe("languages", function()
 	end
 
 	it("ships every language whole, so none shows a word of English", function()
-		local ns = load("enUS")
+		local ns, missing = load("enUS"), {}
 		for code, words in pairs(ns.Locales) do
-			local missing = unset(words, ns.Locales.enUS, code, {})
+			unset(words, ns.Locales.enUS, code, missing)
 			for grade = 0, 5 do
-				missing[#missing + 1] = not words.GRADES[grade] and "GRADES." .. grade or nil
+				missing[#missing + 1] = not words.GRADES[grade] and ("%s.GRADES.%d"):format(code, grade) or nil
 			end
-			table.sort(missing)
-			assert.are.same({}, missing)
 		end
+		table.sort(missing)
+		assert.are.same({}, missing)
 	end)
 
 	it("tells every line in each language it ships, with nothing left to fill in", function()

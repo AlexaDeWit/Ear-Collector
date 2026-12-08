@@ -107,6 +107,14 @@ local LINES = {
 		return L.ReasonRepeat(f.earlier)
 	end,
 	assist = fixed("REASON_ASSIST"),
+	-- A grudge you held: your reason as it was at the kill, or the default.
+	held = function(f)
+		local reason = type(f.held) == "string" and f.held or nil
+		if type(f.heldGuild) == "string" then
+			return reason and L.HELD_REASON_GUILD:format(f.heldGuild, reason) or L.REASON_HELD_GUILD:format(f.heldGuild)
+		end
+		return reason and L.Capital(reason) or L.REASON_HELD
+	end,
 }
 
 local function strength(points)

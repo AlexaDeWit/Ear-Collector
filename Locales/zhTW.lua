@@ -73,6 +73,8 @@ L.NOUN_HONORABLE_KILL = { "次榮譽擊殺" }
 L.NOUN_ERROR = { "個錯誤" }
 L.NOUN_MINUTE = { "分鐘" }
 L.NOUN_RIVAL = { "名對手" }
+L.NOUN_GUILD = { "個公會" }
+L.NOUN_OTHER = { "人" }
 
 L.EAR_NAME = "%s的耳朵"
 L.EARS_WITH_ASSISTS = "%s（含%s）" -- "22隻耳朵（含6次助攻）"
@@ -102,6 +104,24 @@ L.GRUDGE_OWED_MORE = "對方的下一隻耳朵價值更高"
 L.GRUDGE_NEXT_LEGENDARY = "對方的下一隻耳朵是傳說品質"
 L.GRUDGE_NEXT_MORE = "對方的下一隻耳朵價值更高"
 
+L.HELD_TIP = "你沒有忘記對方"
+L.HELD_TIP_GUILD = "你沒有忘記%s" -- the guild
+L.HELD_REASON_GUILD = "%s：%s" -- the guild, then your reason for it
+L.HELD_SINCE = "記仇於%s。對方的下一隻耳朵價值更高。" -- the date you added it
+L.GRUDGE_OWN_FACTION = "與你同陣營：這筆仇沒有作用。"
+
+--- "你沒有忘記某公會。其成員某某和另外3人就在附近。對方的下一隻耳朵價值更高。"
+function L.HeldNear(name, guild, others, reason)
+	local who = guild and others > 0 and ("%s和另外%s"):format(name, L.Count(others, L.NOUN_OTHER)) or name
+	local more = L.GRUDGE_NEXT_MORE .. "。"
+	if reason then
+		return ("%s%s就在附近：%s。"):format(guild and ("公會%s的"):format(guild) or "", who, reason) .. more
+	elseif guild then
+		return ("你沒有忘記%s。其成員%s就在附近。"):format(guild, who) .. more
+	end
+	return ("你沒有忘記%s。"):format(name) .. more
+end
+
 --- "連續三次拿走了你的耳朵，最近一次是11月18日".
 function L.GrudgeHistory(debt, lastAt)
 	local times = debt == 1 and "拿走了你的耳朵" or ("連續%s次拿走了你的耳朵"):format(L.Word(debt))
@@ -122,6 +142,7 @@ end
 L.TOAST_EAR_COLLECTED = "取得耳朵"
 L.TOAST_ASSIST_COLLECTED = "取得助攻耳朵"
 L.TOAST_REVENGE = "一雪前恥！"
+L.TOAST_HELD = "未曾忘記"
 L.TOAST_VENGEANCE = "血債血償！"
 L.TOAST_EAR_LOST = "失去耳朵"
 L.TOAST_TOOK_YOUR_EAR = "%s拿走了你的耳朵"
@@ -173,7 +194,7 @@ L.UNKNOWN = "未知"
 L.LEDGER_EMPTY = "帳本還是空的。取得一隻耳朵就會開始記帳。"
 
 -- The Rivals tab.
-L.MARKS = { Avenge = "報仇", Nemesis = "宿敵", Prey = "獵物" }
+L.MARKS = { Avenge = "報仇", Grudge = "記仇", Nemesis = "宿敵", Prey = "獵物" }
 L.RIVAL_KILLED_THEM = "你擊殺了對方%s（%s）"
 L.RIVAL_KILLED_YOU = "對方擊殺了你%s"
 L.RIVAL_FIRST_MET = "初次交手：%s"
@@ -193,7 +214,37 @@ L.NO_RIVALS = "還沒有對手。被你拿走耳朵的人，以及擊殺過你�
 function L.Times(n)
 	return ("%d次"):format(n)
 end
-L.RIVALS_COLUMNS = { player = "玩家", kills = "擊殺", lost = "被殺", lastMet = "上次交手" }
+L.RIVALS_COLUMNS = {
+	player = "玩家",
+	guild = "公會",
+	kills = "擊殺",
+	ears = "耳朵",
+	lost = "被殺",
+	lastMet = "上次交手",
+}
+L.RIVALS_PLAYERS = "玩家"
+L.RIVALS_GUILDS = "公會"
+L.RIVAL_NOT_SEEN = "未見過"
+L.NO_GUILDS = "還沒有公會。被你拿走過耳朵的公會，以及擊殺過你的公會，都會列在這裡。"
+L.GUILD_TOOK = "你拿走的耳朵：%d"
+L.GUILD_LOST = "對方拿走的耳朵：%d"
+
+L.GRUDGE_ADD = "記仇"
+L.GRUDGE_ADD_GUILD = "對公會%s記仇" -- a guild
+L.GRUDGE_ADD_BUTTON = "記仇..."
+L.GRUDGE_LET_GO = "一筆勾銷"
+L.GRUDGE_LET_GO_GUILD = "和公會%s的仇一筆勾銷" -- a guild
+L.GRUDGE_CHANGE = "變更理由"
+L.GRUDGE_DIALOG_PLAYER = "對玩家記仇"
+L.GRUDGE_DIALOG_GUILD = "對公會記仇"
+L.GRUDGE_DIALOG_FOR = "對%s記仇"
+L.GRUDGE_DIALOG_CHANGE = "你對%s記的仇"
+L.GRUDGE_NAME_HINT = "依遊戲中顯示的名稱輸入，不分大小寫。"
+L.GRUDGE_WHY = "為什麼？（非必要）"
+L.GRUDGE_WHY_HINT = "留空即使用預設文字。"
+L.GRUDGE_CONFIRM = "增加"
+L.GRUDGE_SAVE = "儲存"
+L.GRUDGE_CANCEL = "取消"
 
 -- Ways in.
 L.BINDING_TOGGLE = "切換耳朵袋"
@@ -233,6 +284,8 @@ L.ERRORS_NONE = "沒有錯誤紀錄。"
 L.ERRORS_HEADER = "共記錄%s（最新的在最後）。回報問題時請附上以下內容："
 L.ERRORS_ENTRY = "%s 於%s發生錯誤（版本%s）：%s"
 L.ERRORS_CLEAR_HINT = "輸入 /ears errors clear 即可清除紀錄。"
+L.GRUDGE_ADDED = "你已對%s記仇。可以在「對手」頁寫下理由。"
+L.GRUDGE_USAGE = "/ears grudge <玩家名稱>，或 /ears grudge guild <公會名稱>"
 L.HELP = {
 	"Ear Collector %s。指令：",
 	"/ears：開啟或關閉耳朵袋（也可以用小地圖插件選單、按鍵綁定或背包）",
@@ -244,6 +297,7 @@ L.HELP = {
 	"/ears popup on|off，/ears sound on|off：取得耳朵時的彈出視窗與音效",
 	"/ears popup move：把彈出視窗拖曳到想要的位置（/ears popup reset 可恢復原位）",
 	"/ears errors：插件攔截到的錯誤（插件會繼續運作）；/ears errors clear 可清除",
+	"/ears grudge <名稱>，/ears grudge guild <名稱>：記仇（也可以右鍵點擊對方，或使用「對手」頁）",
 }
 L.UNKNOWN_COMMAND = "未知的指令：「%s」。"
 L.OPTIONS_UNAVAILABLE = "無法使用選項頁面。輸入 /ears help 查看指令列表。"
@@ -271,6 +325,9 @@ L.OPT_SECTION_GRUDGES = "記仇"
 L.OPT_GRUDGE_SOUND = "仇人現身時播放團隊警告音效"
 L.OPT_GRUDGE_SOUND_TIP = "連續三次拿走你耳朵的人在之後的某一天再次出現時，播放團隊警告音效。"
 	.. "只有你聽得到。"
+L.OPT_HELD_REMINDER = "提醒我記下的仇"
+L.OPT_HELD_REMINDER_TIP = "每天第一次遇到你記了仇的玩家，或你記了仇的公會的成員時，在對話視窗顯示一行訊息。"
+	.. "只有你看得到。"
 L.OPT_OPEN_WITH_BAGS = "隨背包一起開啟"
 L.OPT_OPEN_WITH_BAGS_TIP =
 	"開啟背包時一起開啟耳朵袋；若耳朵袋是隨背包開啟的，關閉背包時也會一起關閉。"
@@ -371,6 +428,8 @@ L.REASON_UNTOUCHED_SIDE = "你方毫髮無傷"
 L.REASON_DIED = "你也陣亡了"
 L.REASON_DISRUPTS = "中斷與驅散：%d次"
 L.REASON_ASSIST = "助攻，你幾乎沒受傷"
+L.REASON_HELD = "未曾忘記"
+L.REASON_HELD_GUILD = "未曾忘記%s" -- the guild
 
 -- The lines under an ear's grade, besides its reasons.
 L.SUMMARY_PENDING = "脫離戰鬥後評定"
@@ -459,6 +518,11 @@ L.TALE_SLIGHT = {
 L.TALE_GRUDGE = {
 	"對方殺我殺成了習慣，今天幫對方把這習慣戒了。",
 	"對方一直來找我麻煩，今天到此為止。",
+}
+L.TALE_HELD = {
+	"我從來沒忘記過對方。",
+	"有些名字就是忘不掉，對方的就是其中之一。",
+	"對方的名字記在我的帳上，現在也還在。",
 }
 L.TALE_VENDETTA = {
 	"對方早該見好就收的。",

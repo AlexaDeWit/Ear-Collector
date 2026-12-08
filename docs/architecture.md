@@ -22,10 +22,12 @@ to the game stays thin.
 | `Core/Assists.lua` | Matching honorable kills and damage to deaths |
 | `Core/Appraisal.lua` | An ear's grade from its fight: bands, score, grade buckets |
 | `Core/Deaths.lua` | Recording deaths, reading the recap, matching killers, vengeance |
+| `Core/HeldGrudges.lua` | Grudges you add yourself, against an enemy player or a guild |
 | `Core/Ledger.lua`, `Core/Rivals.lua` | Totals and per-player rows for the pouch's tabs |
 | `Detectors/` | Event handlers: kills (`PartyKill`), assists (`HonorKill`, `DamageMeter`), the fight behind an ear (`FightFacts`), your deaths (`Death`), grudges you see (`Grudges`), the guilds of players on screen during a fight (`Guilds`), and what they share (`Shared`) |
 | `UI/Pouch.lua` | The Ear Pouch window, its tab strip and paging |
 | `UI/EarsTab.lua`, `UI/LedgerTab.lua`, `UI/RivalsTab.lua` | The pouch's three tabs |
+| `UI/GrudgeDialog.lua` | The box that adds a grudge, and the lines it adds to an enemy player's right-click menu |
 | `UI/GradeFilter.lua` | The Ears tab's grade buttons, which hide or show each grade |
 | `UI/Toast.lua` | The pop-up when you collect an ear |
 | `UI/Share.lua` | Shift-click an ear to put a line about it in your chat box |
@@ -86,7 +88,8 @@ victims give no honor (`Ears.IsTrivial`).
   members who fell, your own
   death, the level (orange, red and green by colour, and within yellow
   `Appraisal.LEVEL_STEP` per level, no lower than `Appraisal.LEVEL_FLOOR`),
-  revenge (deaths owed), earlier ears from the player that day, and an assist
+  revenge (deaths owed) or else a grudge you hold (worth the same as one death
+  owed, never added to revenge), earlier ears from the player that day, and an assist
   where the meter shows you took little damage and healed little (enough to
   make an even assist Common, and in place of the one-sided band).
 - A burst doesn't count against someone lower than you (unless they had your
@@ -247,6 +250,7 @@ The Rivals tab marks each player with at most one of these, in this order:
 | Mark | When |
 |---|---|
 | Avenge | Vengeance is owed: three deaths |
+| Grudge | You hold a grudge against them or their guild |
 | Nemesis | They killed you twice or more, and more often than you killed them |
 | Avenge | Revenge is owed: one or two deaths |
 | Prey | You killed them three or more times, and they never killed you |
@@ -264,11 +268,35 @@ player you owe always adds the grudge to their tooltip, through
 `TooltipDataProcessor`. The reminders of the day are kept only until you log
 out.
 
+**Grudges you hold.** The player adds these themselves (`Core/HeldGrudges.lua`),
+against an enemy player or a whole guild, with a reason in their own words of
+up to `HeldGrudges.REASON_LETTERS` (60) letters, or none for the default. They
+keep them account-wide in `heldGrudges`, by name: trimmed, single-spaced and
+lowercased in every alphabet that has capitals (`L.Fold`). A player's grudge
+also learns their GUID and faction when they're first seen, so a namesake with
+another GUID doesn't match, and one that turns out to be on your own faction
+does nothing; the Rivals tab still lists it, so it can be let go. A grudge never
+expires.
+
+- **Adding one.** The right-click menu of an enemy player's portrait or target
+  frame gains a grudge against them and one against their guild, through
+  `Menu.ModifyMenu("MENU_UNIT_ENEMY_PLAYER")` (`UI/GrudgeDialog.lua`). The
+  Rivals tab's button and its rows' right-click menus add one by name, change
+  its reason or let it go, and so does `/ears grudge [guild] <name>`.
+- **Seeing them.** The same sightings as above remind you once a day, out of
+  combat, when the `heldReminder` setting is on: a player at once, and a
+  guild's members seen within `Grudges.GROUP_WINDOW` (1.5 seconds) in one line.
+  Their tooltip shows the reason. While you hold no grudge the addon asks the
+  game nothing about guilds.
+- **On the ear.** A held grudge adds the `held` band, unless revenge or
+  Vengeance is owed, and the ear saves the reason it had (`fight.held`, and
+  `fight.heldGuild` for a guild's) so changing it later leaves old ears alone.
+
 ## Saved data
 
 | Global | Saved for | Holds |
 |---|---|---|
-| `EarCollectorDB` | The account | `settings`, `ui` (pouch position), `errors`, `debugLog` |
+| `EarCollectorDB` | The account | `settings`, `ui` (pouch position), `errors`, `debugLog`, `heldGrudges` |
 | `EarCollectorCharDB` | Each character | `ears`, `deaths`, `stats`, `hiddenGrades` (grades the Ears tab hides) |
 
 `ns.db` is a view whose fields are the saved tables themselves

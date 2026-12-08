@@ -288,11 +288,13 @@ function Toast.Show(ear, label)
 	toast.icon:SetTexture(Art.EarTexture(ear.race, ear.guid))
 	toast.icon:SetDesaturated(ear.quality == 0)
 	local revenge = type(ear.fight) == "table" and type(ear.fight.debt) == "number" and ear.fight.debt > 0
+	local held = type(ear.fight) == "table" and ear.fight.held ~= nil
 	local L = ns.L
 	toast.label:SetText(
 		label
 			or ear.vengeance and L.TOAST_VENGEANCE
 			or revenge and L.TOAST_REVENGE
+			or held and L.TOAST_HELD
 			or ear.by == "assist" and L.TOAST_ASSIST_COLLECTED
 			or L.TOAST_EAR_COLLECTED
 	)

@@ -29,6 +29,7 @@ Options.SECTIONS = {
 		title = L.OPT_SECTION_GRUDGES,
 		checkboxes = {
 			{ key = "grudgeSound", label = L.OPT_GRUDGE_SOUND, tooltip = L.OPT_GRUDGE_SOUND_TIP },
+			{ key = "heldReminder", label = L.OPT_HELD_REMINDER, tooltip = L.OPT_HELD_REMINDER_TIP },
 		},
 	},
 	{

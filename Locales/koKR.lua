@@ -83,6 +83,8 @@ L.NOUN_HONORABLE_KILL = { "명예 승리", "회" }
 L.NOUN_ERROR = { "오류", "건" }
 L.NOUN_MINUTE = { "분" }
 L.NOUN_RIVAL = { "라이벌", "명" }
+L.NOUN_GUILD = { "길드", "개" }
+L.NOUN_OTHER = { "외", "명" } -- "Joss 외 3명"
 
 -- "의" follows any name unchanged.
 L.EAR_NAME = "%s의 귀"
@@ -113,6 +115,29 @@ L.GRUDGE_OWED_MORE = "다음 귀는 가치가 더 높음"
 L.GRUDGE_NEXT_LEGENDARY = "다음 귀는 전설 등급입니다"
 L.GRUDGE_NEXT_MORE = "다음 귀는 가치가 더 높습니다"
 
+-- Held grudges, ones you add yourself. Whoever you hold one against is "잊지 않은 상대".
+L.HELD_TIP = "잊지 않은 상대"
+L.HELD_TIP_GUILD = "잊지 않은 길드: %s" -- the guild
+L.HELD_REASON_GUILD = "%s: %s" -- the guild, then your reason for it
+L.HELD_SINCE = "%s부터 품어 온 원한입니다. 다음 귀는 가치가 더 높습니다." -- the date you added it
+L.GRUDGE_OWN_FACTION = "같은 진영이라 이 원한은 아무 효과가 없습니다."
+
+--- "잊지 않은 상대, Joss의 모습이 보입니다. 다음 귀는 가치가 더 높습니다.", or
+--- for a guild "<길드> 길드원 Joss 외 3명의 모습이 보입니다: 이유. …".
+function L.HeldNear(name, guild, others, reason)
+	local who = guild and others > 0 and ("%s %s"):format(name, L.Count(others, L.NOUN_OTHER)) or name
+	local line
+	if reason then
+		who = guild and ("%s 길드원 %s"):format(guild, who) or who
+		line = ("%s의 모습이 보입니다: %s."):format(who, reason)
+	elseif guild then
+		line = ("%s 길드를 잊지 않았습니다. 길드원 %s의 모습이 보입니다."):format(guild, who)
+	else
+		line = ("잊지 않은 상대, %s의 모습이 보입니다."):format(name)
+	end
+	return ("%s %s."):format(line, L.GRUDGE_NEXT_MORE)
+end
+
 --- "세 번 연속 내 귀를 가져감, 마지막은 11월 18일", or "11월 18일에 내 귀를
 --- 가져감" for one.
 function L.GrudgeHistory(debt, lastAt)
@@ -140,6 +165,7 @@ end
 L.TOAST_EAR_COLLECTED = "귀 획득"
 L.TOAST_ASSIST_COLLECTED = "도움 귀 획득"
 L.TOAST_REVENGE = "복수!"
+L.TOAST_HELD = "잊지 않았다"
 L.TOAST_VENGEANCE = "응징!"
 L.TOAST_EAR_LOST = "귀를 잃음"
 L.TOAST_TOOK_YOUR_EAR = "%s에게 귀를 빼앗김"
@@ -191,7 +217,7 @@ L.UNKNOWN = "알 수 없음"
 L.LEDGER_EMPTY = "장부가 비어 있습니다. 귀를 획득하면 기록이 시작됩니다."
 
 -- The Rivals tab. The tooltip's counts take the column names, 처치 and 죽음.
-L.MARKS = { Avenge = "복수", Nemesis = "숙적", Prey = "사냥감" }
+L.MARKS = { Avenge = "복수", Grudge = "원한", Nemesis = "숙적", Prey = "사냥감" }
 L.RIVAL_KILLED_THEM = "처치: %s (%s)"
 L.RIVAL_KILLED_YOU = "죽음: %s"
 L.RIVAL_FIRST_MET = "첫 조우: %s"
@@ -212,7 +238,39 @@ L.NO_RIVALS =
 function L.Times(n)
 	return ("%d회"):format(n)
 end
-L.RIVALS_COLUMNS = { player = "플레이어", kills = "처치", lost = "죽음", lastMet = "최근 조우" }
+L.RIVALS_COLUMNS = {
+	player = "플레이어",
+	guild = "길드",
+	kills = "처치",
+	ears = "귀",
+	lost = "죽음",
+	lastMet = "최근 조우",
+}
+L.RIVALS_PLAYERS = "플레이어"
+L.RIVALS_GUILDS = "길드"
+L.RIVAL_NOT_SEEN = "만난 적 없음"
+L.NO_GUILDS =
+	"아직 길드가 없습니다. 귀를 얻은 상대나 나를 처치한 상대가 속한 길드가 모두 여기에 표시됩니다."
+L.GUILD_TOOK = "얻은 귀: %d개"
+L.GUILD_LOST = "잃은 귀: %d개"
+
+-- Adding a grudge.
+L.GRUDGE_ADD = "원한 품기"
+L.GRUDGE_ADD_GUILD = "%s 길드에 원한 품기" -- a guild
+L.GRUDGE_ADD_BUTTON = "원한 품기..."
+L.GRUDGE_LET_GO = "원한 내려놓기"
+L.GRUDGE_LET_GO_GUILD = "%s 길드에 대한 원한 내려놓기" -- a guild
+L.GRUDGE_CHANGE = "이유 바꾸기"
+L.GRUDGE_DIALOG_PLAYER = "플레이어에게 원한 품기"
+L.GRUDGE_DIALOG_GUILD = "길드에 원한 품기"
+L.GRUDGE_DIALOG_FOR = "원한 품기: %s"
+L.GRUDGE_DIALOG_CHANGE = "%s에 대한 원한"
+L.GRUDGE_NAME_HINT = "게임에 표시되는 그대로 입력하세요. 대소문자는 구분하지 않습니다."
+L.GRUDGE_WHY = "이유는? (선택)"
+L.GRUDGE_WHY_HINT = "비워 두면 기본 문구가 표시됩니다."
+L.GRUDGE_CONFIRM = "추가"
+L.GRUDGE_SAVE = "저장"
+L.GRUDGE_CANCEL = "취소"
 
 -- Ways in.
 L.BINDING_TOGGLE = "귀 주머니 열기/닫기"
@@ -255,6 +313,8 @@ L.ERRORS_NONE = "기록된 오류가 없습니다."
 L.ERRORS_HEADER = "기록된 %s (최신 항목이 마지막). 버그를 제보할 때 함께 보내 주세요:"
 L.ERRORS_ENTRY = "%s, %s에서 (%s): %s"
 L.ERRORS_CLEAR_HINT = "/ears errors clear 명령어로 기록을 비웁니다."
+L.GRUDGE_ADDED = "원한을 품었습니다: %s. 이유는 라이벌 탭에서 적을 수 있습니다."
+L.GRUDGE_USAGE = "/ears grudge <플레이어 이름> 또는 /ears grudge guild <길드 이름>"
 L.HELP = {
 	"Ear Collector %s. 명령어:",
 	"/ears: 귀 주머니 열기/닫기 (미니맵 애드온 목록, 단축키, 가방으로도 가능)",
@@ -266,6 +326,7 @@ L.HELP = {
 	"/ears popup on|off, /ears sound on|off: 귀를 획득할 때 뜨는 팝업과 그 소리",
 	"/ears popup move: 팝업을 원하는 곳으로 끌어서 옮기기 (되돌리기: /ears popup reset)",
 	"/ears errors: 애드온이 잡아낸 오류 (애드온은 계속 작동); 비우기: /ears errors clear",
+	"/ears grudge <이름>, /ears grudge guild <이름>: 원한 품기 (대상을 오른쪽 클릭하거나 라이벌 탭에서도 가능)",
 }
 L.UNKNOWN_COMMAND = "알 수 없는 명령어입니다: %s"
 L.OPTIONS_UNAVAILABLE =
@@ -296,6 +357,9 @@ L.OPT_SECTION_GRUDGES = "원한"
 L.OPT_GRUDGE_SOUND = "오랜 원한에 공격대 경보음"
 L.OPT_GRUDGE_SOUND_TIP = "내 귀를 세 번 연속 가져간 상대가 다른 날 다시 나타나면 공격대 경보 소리를 재생합니다. "
 	.. "다른 사람에게는 들리지 않습니다."
+L.OPT_HELD_REMINDER = "원한 대상이 보이면 알림"
+L.OPT_HELD_REMINDER_TIP = "원한 대상인 플레이어나, 원한 대상인 길드의 길드원을 그날 처음 보면 대화창에 한 줄을 출력합니다. "
+	.. "다른 사람에게는 보이지 않습니다."
 L.OPT_OPEN_WITH_BAGS = "가방과 함께 열기"
 L.OPT_OPEN_WITH_BAGS_TIP =
 	"가방을 열면 주머니도 열고, 가방이 주머니를 열었다면 가방을 닫을 때 함께 닫습니다."
@@ -406,6 +470,8 @@ L.REASON_UNTOUCHED_SIDE = "우리 편이 받은 피해 없음"
 L.REASON_DIED = "나도 죽음"
 L.REASON_DISRUPTS = "차단과 해제: %d회"
 L.REASON_ASSIST = "피해를 적게 받은 도움"
+L.REASON_HELD = "잊지 않은 상대" -- a grudge you held, when you gave no reason
+L.REASON_HELD_GUILD = "잊지 않은 길드: %s" -- the guild
 
 L.SUMMARY_PENDING = "전투가 끝나면 감정합니다"
 L.SUMMARY_VENGEANCE = "죽음 %d회에 대한 응징"
@@ -511,6 +577,11 @@ L.TALE_SLIGHT = {
 L.TALE_GRUDGE = {
 	"날 쓰러뜨리는 게 버릇이 됐더라. 그 버릇, 내가 고쳐 줬어.",
 	"자꾸 날 쫓아오더니, 그것도 여기서 끝났어.",
+}
+L.TALE_HELD = {
+	"난 잊지 않았거든.",
+	"잊히지 않는 이름이 있어. 그 이름이 그랬지.",
+	"그 이름은 내 명단에 있었어. 지금도 있고.",
 }
 L.TALE_VENDETTA = {
 	"이기고 있을 때 그만뒀어야지.",

@@ -61,6 +61,8 @@ function Tales.Story(ear)
 	for _, r in ipairs(ns.Reasons.List(fight, ear)) do
 		if r.key == "revenge" then
 			return pick(debt >= 2 and L.TALE_GRUDGE or L.TALE_SLIGHT, ear)
+		elseif r.key == "held" then
+			return pick(L.TALE_HELD, ear)
 		end
 		local tale = L.TALES[r.key]
 		if tale and fight.rule ~= "grey" then

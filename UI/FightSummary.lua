@@ -59,7 +59,7 @@ function FightSummary.Lines(ear)
 	elseif fight.rule == "grey" or fight.rule == "absent" then
 		add(fight.rule == "grey" and L.SUMMARY_GREY or L.SUMMARY_ABSENT, "note")
 		for _, r in ipairs(list) do
-			if r.key == "revenge" then
+			if r.key == "revenge" or r.key == "held" then
 				add(r.line, "up", r.strength)
 			end
 		end
@@ -94,7 +94,7 @@ function FightSummary.Short(ear)
 	end
 	local fixed = fight.rule == "grey" or fight.rule == "absent"
 	for _, r in ipairs(Reasons.List(fight, ear)) do
-		if not fixed or r.key == "revenge" then
+		if not fixed or r.key == "revenge" or r.key == "held" then
 			return r.line
 		end
 	end

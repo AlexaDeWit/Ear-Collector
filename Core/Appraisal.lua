@@ -146,6 +146,7 @@ Appraisal.SIGNALS = {
 
 -- Bands about you and the victim rather than the fight.
 local REVENGE = { [1] = 9, [2] = 18 }
+local HELD = REVENGE[1] -- a grudge you hold: as much as a first revenge, never on top of one
 local REPEAT = -4 -- per earlier ear from them today, counting up to two
 local ASSIST = -6 -- an assist where the meter shows you did little: Common at even odds
 
@@ -167,8 +168,10 @@ function Appraisal.Bucket(score)
 end
 
 --- Score a kill.
----@param kill { level: integer, gap: integer?, debt: integer?, earlier: integer?, assist: boolean?, group: boolean? }
---- level: Ears.Grade's 0..4; gap: their level less yours; group: your group's killing blow
+---@param kill { level: integer, gap: integer?, debt: integer?, earlier: integer?, assist: boolean?, group: boolean?,
+--- held: table? }
+--- level: Ears.Grade's 0..4; gap: their level less yours; group: your group's killing blow;
+--- held: a grudge you hold against them (Core/HeldGrudges.lua)
 ---@param facts EarCollector.FightFacts? nil before the fight is read
 ---@return EarCollector.Appraisal
 function Appraisal.Appraise(kill, facts)
@@ -193,6 +196,8 @@ function Appraisal.Appraise(kill, facts)
 	end
 	if REVENGE[debt] then
 		add(parts, "revenge", REVENGE[debt], false)
+	elseif kill.held and debt < ns.Deaths.VENGEANCE then
+		add(parts, "held", HELD, false)
 	end
 	if earlier > 0 then
 		add(parts, "repeat", REPEAT * earlier, false)
@@ -238,7 +243,7 @@ end
 --- What an ear saves about its grade, before (or without) its fight's facts. It
 --- keeps each band's points and the rule, so the ear says the same after the
 --- bands are retuned.
----@param kill { gap: integer?, debt: integer?, earlier: integer? } the terms Appraise was given
+---@param kill { gap: integer?, debt: integer?, earlier: integer?, held: table? } the terms Appraise was given
 ---@param result EarCollector.Appraisal
 ---@return table
 function Appraisal.Record(kill, result)
@@ -252,10 +257,12 @@ function Appraisal.Record(kill, result)
 		why = result.why,
 		points = result.points,
 		rule = result.rule,
+		held = kill.held and (kill.held.reason or true) or nil, -- the reason as it was at the kill
+		heldGuild = kill.held and kill.held.guild,
 	}
 end
 
-local POINTS = { assist = ASSIST }
+local POINTS = { assist = ASSIST, held = HELD }
 for _, level in pairs(LEVEL) do
 	POINTS[level[1]] = level[2]
 end

@@ -191,6 +191,41 @@ This needs "Your deaths" to work, and enemy nameplates on (press V).
 5. If an ear never shows a guild, even for a target you killed, say so: the
    game may hide guild names during combat. Send your character's saved file.
 
+## Grudges you hold
+
+This needs enemy nameplates on (press V), and an enemy player in a guild who
+you can target.
+
+1. Target the enemy player and right-click their portrait at the top of the
+   screen. Under the game's own lines, a line "Ear Collector" heads two more:
+   "Add a grudge" and "Add a grudge against <their guild>". If the lines are
+   missing, say so, and try their nameplate and their name in chat too.
+2. Click "Add a grudge". A small box titled "Add a grudge against <name>" asks
+   "Why? (optional)". Type `trained mobs onto me` and click Add.
+3. Hover them. Their tooltip ends with an orange "Trained mobs onto me" and a
+   grey "Held since <today>. Their next ear is worth more."
+4. Right-click their portrait again: the first line now says "Let it go".
+5. Open the pouch's Rivals tab. They're near the top with an orange "Grudge"
+   mark. Click Guilds at the top left, then "Add a grudge..." at the top right.
+   Type a guild name you've never met, leave Why blank, and press Enter. The
+   guild is listed first with "not seen" and a "Grudge" mark.
+6. Right-click that guild's row: "Change the reason" and "Let it go". Change
+   the reason to `kill on sight` and click Save. Hovering the row shows "<guild>:
+   kill on sight".
+7. Log out and back in (or wait for the next day), then let the enemy player
+   come into view out of combat. Chat says `<name> is near: trained mobs onto
+   me. Their next ear is worth more.` once, and nothing more that day.
+8. Kill them. The ear's pop-up says "Not forgotten", its tooltip lists
+   "Trained mobs onto me" among the reasons, and its grade is higher than the
+   fight alone would give.
+9. Type `/ears grudge guild <their guild>`. Chat confirms it. When several of
+   that guild come into view together, out of combat, chat gives one line for
+   them all.
+10. In Options > AddOns > Ear Collector, turn off "Remind me of grudges I
+    hold": no more chat lines. Tooltips still show the grudge.
+11. Let both grudges go from the Rivals tab when you're done. Send the log if
+    anything didn't match.
+
 ## Sharing
 
 1. Hovering an ear ends its tooltip with "Shift-click to put it in chat".
@@ -340,14 +375,17 @@ log). This test checks that closing the pouch with Escape never shows up there.
    split by grade with a coloured legend on one line, your top classes with bars
    in class colours, your top zones, and Totals (Players, Kills with repeats).
    Long zone names are cut short, not wrapped.
-3. Rivals lists one row per player: anyone marked "Avenge" first, then most
-   encounters, with "Lost" and "Last met" columns and the count of rivals in
-   the bottom bar. Hovering a row shows a tooltip, and clicking it jumps to their
-   latest ear on the Ears tab.
-4. With more than ten rivals, the page buttons and the mouse wheel page through
+3. Rivals lists one row per player: anyone marked "Avenge" first, then grudges
+   you hold, then most encounters, with "Lost" and "Last met" columns and the
+   count of rivals in the bottom bar. Hovering a row shows a tooltip, and
+   clicking it jumps to their latest ear on the Ears tab.
+4. With more than nine rivals, the page buttons and the mouse wheel page through
    them. The Ledger hides the page buttons.
-5. Collect an ear with the Ledger open: the numbers update.
-6. Note anything that overlaps or runs off the window.
+5. Click Guilds at the top left: one row per guild you took ears from or lost
+   ears to, with "Ears" and "Lost" columns. Click Players to go back. The two
+   buttons and "Add a grudge..." fit on one line without overlapping.
+6. Collect an ear with the Ledger open: the numbers update.
+7. Note anything that overlaps or runs off the window.
 
 ## Languages
 

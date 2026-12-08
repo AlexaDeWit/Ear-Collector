@@ -129,6 +129,24 @@ function commands.errors(db, args)
 	Chat.Print(L.ERRORS_CLEAR_HINT)
 end
 
+--- /ears grudge <name>, /ears grudge guild <name>: hold a grudge, keeping any
+--- reason it has. The box in the Rivals tab gives one.
+function commands.grudge(db, args)
+	local kind, name = "players", args
+	if args:lower():find("^guild%s") then
+		kind, name = "guilds", args:gsub("^%S+%s+", "")
+	end
+	local entry = ns.HeldGrudges.Add(db, kind, name, nil, GetServerTime())
+	if not entry then
+		Chat.Print(L.GRUDGE_USAGE)
+		return
+	end
+	Chat.Print(L.GRUDGE_ADDED:format(entry.name))
+	if ns.Pouch then
+		ns.Pouch.Refresh()
+	end
+end
+
 function commands.help()
 	Chat.Print(L.HELP[1]:format(ns.version))
 	for i = 2, #L.HELP do
