@@ -1,6 +1,6 @@
 ---@meta
 -- Type declarations for real WoW Forever globals that Ketho's annotations
--- (pinned in scripts/setup-tools.sh) don't include. This file is read by
+-- (pinned in flake.nix) don't include. This file is read by
 -- lua-language-server only; it is not loaded by the game or packaged.
 -- Add an entry only after confirming the global exists in the Forever client
 -- (search .cache/wow-ui-source), and say where it is defined.

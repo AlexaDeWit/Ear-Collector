@@ -14,17 +14,16 @@ in English. What players read can be translated: see [Translations](#translation
 
 ## Development
 
-The tools install on Ubuntu or another Debian-based Linux:
+The tools come from a [Nix](https://nixos.org) flake, on Linux or an Apple
+silicon Mac. With flakes enabled:
 
 ```bash
-scripts/setup-tools.sh   # the pinned toolchain and Blizzard's Forever API data
-scripts/check.sh         # every check: lint, types, art, format, tests
+nix develop -c scripts/check.sh   # every check: lint, types, art, format, tests
 ```
 
-With [Nix](https://nixos.org) and flakes, on Linux or an Apple silicon Mac,
-`nix develop` opens a shell with the same pinned tools and links the API data
-into `.cache/`, in place of `scripts/setup-tools.sh`. `nix develop -c
-scripts/check.sh` runs the checks without staying in it.
+`nix develop` alone opens a shell with the pinned tools, and links Blizzard's
+Forever API data into `.cache/`. `flake.nix` pins every tool and the Forever
+build.
 
 `scripts/check.sh` must pass before you push, and CI runs the same command.
 [`docs/testing.md`](docs/testing.md) explains each step and the fake game client
@@ -159,8 +158,8 @@ a single line.
 
 2. Set every key in `Locales/enUS.lua`, in its order. The grades are the game's
    own item quality names (`ITEM_QUALITY0_DESC` to `ITEM_QUALITY5_DESC`), and
-   other game terms are the client's. `scripts/setup-tools.sh` downloads every
-   client's strings to `.cache/wow-api/src/data/globalstring/`: find the
+   other game terms are the client's. `nix develop` links every client's
+   strings into `.cache/wow-api/src/data/globalstring/`: find the
    English term's key in `enUS.ts`, then the same key in your language's file.
 3. Replace the functions whose grammar differs from English: `L.Noun` and
    `L.Count`, `L.Word`, `L.Ordinal`, `L.Article` (`""` in a language without

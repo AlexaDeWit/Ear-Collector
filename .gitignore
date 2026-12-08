@@ -1,4 +1,4 @@
-# Tool data fetched by scripts/setup-tools.sh
+# Tools and WoW API data that nix develop links
 .cache/
 # Packager output
 .release/

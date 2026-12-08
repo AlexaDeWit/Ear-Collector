@@ -1,12 +1,32 @@
 {
   description = "Ear Collector's check toolchain: run scripts/check.sh inside nix develop";
 
-  # A release whose StyLua and lua-language-server match the pins in
-  # scripts/setup-tools.sh. The shell refuses to build when they stop matching.
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  # Every pin. Bump one deliberately, in its own commit, and let CI confirm:
+  # `nix flake update nixpkgs`, or a new rev below and then `nix flake lock`.
+  # Nothing comes from a GitHub archive, which cloud sessions can't download.
+  inputs = {
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
+    # Ketho's LuaLS annotations for the WoW API (Retail engine), and every
+    # client's strings in src/data/globalstring/.
+    wow-api = {
+      url = "git+https://github.com/Ketho/vscode-wow-api?rev=d0b5b51fac4c52c493371b9b18e66ce604ea4326&shallow=1";
+      flake = false;
+    };
+    # Blizzard's UI source for WoW Forever 1.60.1.71037: the generated API docs
+    # (the authoritative event list), UI.xsd and version.txt.
+    wow-ui-source = {
+      url = "git+https://github.com/Gethe/wow-ui-source?ref=forever&rev=734f065329cff4992835b01a84f210a297db91b6&shallow=1";
+      flake = false;
+    };
+  };
 
   outputs =
-    { nixpkgs, ... }:
+    {
+      nixpkgs,
+      wow-api,
+      wow-ui-source,
+      ...
+    }:
     let
       inherit (nixpkgs) lib;
       # nixpkgs 26.11 has no x86_64-darwin.
@@ -16,69 +36,38 @@
         "aarch64-darwin"
       ];
 
-      # scripts/setup-tools.sh, which CI and cloud sessions run, holds every pin.
-      setupTools = builtins.readFile ./scripts/setup-tools.sh;
-      pin = name: builtins.head (builtins.match ".*\n${name}=\"([^\"]*)\".*" setupTools);
-      github =
-        owner: repo: rev:
-        builtins.fetchTree {
-          type = "github";
-          inherit owner repo rev;
-        };
-      wowApi = github "Ketho" "vscode-wow-api" (pin "WOW_API_COMMIT");
-      wowUiSource = github "Gethe" "wow-ui-source" (pin "WOW_UI_SOURCE_COMMIT");
-
       devShell =
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
           lua = pkgs.lua5_1;
 
-          pinned =
-            pkg: name:
-            assert lib.assertMsg (pkg.version == pin name)
-              "scripts/setup-tools.sh pins ${pkg.pname} ${pin name}, but flake.lock has ${pkg.version}. Move nixpkgs in flake.lock to a revision with ${pin name}.";
-            pkg;
-
-          # CI's apt-get installs Ubuntu 24.04's luacheck, one release behind
-          # nixpkgs, whose 1.2.0 can warn where CI doesn't. busted stays at
-          # nixpkgs' 2.3.0 (CI has 2.2.0): 2.2.0's rockspec wants lua_cliargs
-          # 3.0 exactly, and the specs pass under both.
-          luacheck = pkgs.lua51Packages.luacheck.overrideAttrs {
-            version = "1.1.2";
-            knownRockspec =
-              (pkgs.fetchurl {
-                url = "mirror://luarocks/luacheck-1.1.2-1.rockspec";
-                sha256 = "11p7kf7v1b5rhi3m57g2zqwzmnnp79v76gh13b0fg2c78ljkq1k9";
-              }).outPath;
-            src = pkgs.fetchFromGitHub {
-              owner = "lunarmodules";
-              repo = "luacheck";
-              tag = "v1.1.2";
-              hash = "sha256-AUEHRuldlnuxBWGRzcbjM4zu5IBGfbNEUakPmpS4VIo=";
-            };
-            # nixpkgs patches 1.2.0 for Lua 5.5, which this shell doesn't use.
-            patches = [ ];
-          };
-
-          # scripts/check.sh calls Lua by its Debian names.
-          debianNames = pkgs.runCommand "lua5.1-debian-names" { } ''
+          # scripts/check.sh calls Lua by its versioned names, so a newer Lua
+          # elsewhere on PATH can't stand in for 5.1.
+          versionedNames = pkgs.runCommand "lua5.1-versioned-names" { } ''
             mkdir -p $out/bin
             ln -s ${lua}/bin/lua $out/bin/lua5.1
             ln -s ${lua}/bin/luac $out/bin/luac5.1
           '';
+
+          # Linked at .cache/tools, so the Claude Code hooks find the tools
+          # without the rest of the shell.
+          tools = pkgs.buildEnv {
+            name = "ear-collector-tools";
+            paths = [
+              lua
+              versionedNames
+              pkgs.lua51Packages.luacheck
+              pkgs.lua51Packages.busted
+              pkgs.stylua
+              pkgs.lua-language-server
+              (lib.getBin pkgs.libxml2)
+              pkgs.jq
+            ];
+          };
         in
         pkgs.mkShellNoCC {
-          packages = [
-            lua
-            debianNames
-            luacheck
-            pkgs.lua51Packages.busted
-            (pinned pkgs.stylua "STYLUA_VERSION")
-            (pinned pkgs.lua-language-server "LUALS_VERSION")
-            (lib.getBin pkgs.libxml2)
-            pkgs.jq
-          ];
+          packages = [ tools ];
 
           # scripts/check.sh and .luarc.json read the API data from .cache/. Each
           # link is also a GC root, so collecting garbage doesn't break it.
@@ -90,8 +79,9 @@
             }
             ear_collector_cache="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.cache"
             mkdir -p "$ear_collector_cache"
-            ear_collector_link ${wowApi} "$ear_collector_cache/wow-api"
-            ear_collector_link ${wowUiSource} "$ear_collector_cache/wow-ui-source"
+            ear_collector_link ${wow-api} "$ear_collector_cache/wow-api"
+            ear_collector_link ${wow-ui-source} "$ear_collector_cache/wow-ui-source"
+            ear_collector_link ${tools} "$ear_collector_cache/tools"
             unset -f ear_collector_link
             unset ear_collector_cache
           '';
