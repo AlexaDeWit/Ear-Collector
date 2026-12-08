@@ -38,7 +38,8 @@ suggestions.
   files, and files that grew a second concern.
 - **Local verification**: `scripts/check.sh` passes before you call work done.
   A "missing tool" message means `scripts/setup-tools.sh`, which the
-  SessionStart hook runs in cloud sessions.
+  SessionStart hook runs in cloud sessions. Where Nix is installed, run
+  `nix develop -c scripts/check.sh` instead.
 - **Fix the cause of a finding.** Suppressions need the maintainer's agreement.
 - **Report what you verified.** Say what passed headlessly and what needs the
   game, with the in-game steps.

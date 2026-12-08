@@ -11,7 +11,8 @@ headlessly and which need the game.
 command. `scripts/check.sh --fix` formats first, and `scripts/check.sh luals test`
 runs only the named steps. A "missing tool" message means you need
 `scripts/setup-tools.sh`, which pins every tool version and the Forever build
-the checks read.
+the checks read, or a `nix develop` shell
+([CONTRIBUTING.md](../CONTRIBUTING.md#development)).
 
 | Step | What it checks |
 |---|---|

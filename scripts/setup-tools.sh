@@ -12,6 +12,8 @@
 set -euo pipefail
 
 # Pinned versions. Bump deliberately, in one commit, and let CI confirm.
+# flake.nix reads these NAME="value" lines. Its shell refuses a StyLua or
+# LuaLS version that flake.lock's nixpkgs doesn't have.
 LUALS_VERSION="3.19.2"
 STYLUA_VERSION="2.6.0"
 # Ketho/vscode-wow-api: LuaLS annotations for the WoW API (Retail/Mainline engine).

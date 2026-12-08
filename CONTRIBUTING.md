@@ -21,6 +21,11 @@ scripts/setup-tools.sh   # the pinned toolchain and Blizzard's Forever API data
 scripts/check.sh         # every check: lint, types, art, format, tests
 ```
 
+With [Nix](https://nixos.org) and flakes, on Linux or an Apple silicon Mac,
+`nix develop` opens a shell with the same pinned tools and links the API data
+into `.cache/`, in place of `scripts/setup-tools.sh`. `nix develop -c
+scripts/check.sh` runs the checks without staying in it.
+
 `scripts/check.sh` must pass before you push, and CI runs the same command.
 [`docs/testing.md`](docs/testing.md) explains each step and the fake game client
 the specs run against.
