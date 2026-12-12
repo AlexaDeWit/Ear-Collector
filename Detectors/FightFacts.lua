@@ -329,11 +329,22 @@ local function announce(db, entry)
 	end
 end
 
+local settleWrapped
+
 local function settle()
 	scheduled = false
 	local db = ns.db
-	if not db or Context.InCombat() then
-		return -- leaving combat, or the game lifting its combat restriction, settles again
+	if not db then
+		return
+	elseif Context.InCombat() then
+		-- In a new fight, leaving it settles again. If you left combat and the game
+		-- still reports it, try again shortly, for as long as it takes.
+		local fight = DamageMeter.Fight()
+		if fight and fight.finish then
+			scheduled = true
+			C_Timer.After(DamageMeter.RETRY, settleWrapped)
+		end
+		return
 	end
 	local entries = pending
 	pending = {}
@@ -343,7 +354,7 @@ local function settle()
 	end
 end
 
-local settleWrapped = Errors.Wrap("fight facts", settle)
+settleWrapped = Errors.Wrap("fight facts", settle)
 
 --- Grade a new ear from its fight: at once out of combat, else when the fight
 --- ends. Runs inside ns.Collect.
@@ -379,9 +390,3 @@ local function settleSoon()
 end
 
 ns.On("PLAYER_REGEN_ENABLED", settleSoon)
--- The game may lift its combat restriction after you leave combat.
-ns.On("ADDON_RESTRICTION_STATE_CHANGED", function(kind, state)
-	if Context.CombatLifted(kind, state) then
-		settleSoon()
-	end
-end)

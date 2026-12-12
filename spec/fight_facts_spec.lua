@@ -84,13 +84,14 @@ describe("grading an ear from its fight", function()
 			assert.are.equal(1, #ns.Toast.Active())
 		end)
 
-		it("is graded when the game lifts its combat restriction after the fight", function()
+		it("is graded once the game stops reporting combat after the fight, however long", function()
 			hardFight()
 			wow.state().restrictions.Combat = true
 			endFight()
+			wow.advance(120)
 			assert.is_true(ns.db.ears[1].pending)
-			wow.liftRestriction("Combat")
-			wow.advance(ns.DamageMeter.SETTLE)
+			wow.state().restrictions.Combat = nil
+			wow.advance(ns.DamageMeter.RETRY)
 			assert.are.equal(3, ns.db.ears[1].quality)
 			assert.are.equal(1, wow.printed("You collected"))
 		end)

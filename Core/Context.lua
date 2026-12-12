@@ -35,21 +35,6 @@ function Context.InCombat()
 	return not Context.Readable(active) or active == true
 end
 
---- Whether an ADDON_RESTRICTION_STATE_CHANGED payload says the Combat
---- restriction has lifted, so what was secret in combat can be read.
----@param kind any the restriction type
----@param state any its new state
----@return boolean
-function Context.CombatLifted(kind, state)
-	local kinds, states = Enum.AddOnRestrictionType, Enum.AddOnRestrictionState
-	return kinds ~= nil
-		and states ~= nil
-		and Context.Readable(kind)
-		and kind == kinds.Combat
-		and Context.Readable(state)
-		and state == states.Inactive
-end
-
 --- Decide whether a kill here counts. Pure: callers pass in what the API reported.
 ---@param inInstance boolean from IsInInstance()
 ---@param instanceType string from IsInInstance(): "none", "pvp", "arena", "party", "raid", "scenario"

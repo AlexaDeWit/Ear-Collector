@@ -114,12 +114,12 @@ kill alone, then hands it to `FightFacts.Hold`. Out of combat the ear is graded
 at once, from your last fight however long ago it ended: a big battle goes on
 after you die. In combat it waits in silence, however long the fight runs, so
 nothing distracts you mid-fight: no chat line, no pop-up. A camped repeat in
-combat goes unsaid too. When combat ends (`PLAYER_REGEN_ENABLED`, or the game
-lifting its combat restriction if that comes later, then `DamageMeter.SETTLE`)
-the meter's views for that fight are read once, every waiting ear is graded,
-and each gets its chat line and pop-up. Up to `FightFacts.PENDING` (1000) ears
-wait; past that the oldest keeps the grade from the kill alone, and the debug
-log says so. An assist is graded from the fight its victim died in or after,
+combat goes unsaid too. When combat ends (`PLAYER_REGEN_ENABLED`, then
+`DamageMeter.SETTLE`, and every `DamageMeter.RETRY` (2) seconds after while the
+game still reports combat) the meter's views for that fight are read once,
+every waiting ear is graded, and each gets its chat line and pop-up. Up to
+`FightFacts.PENDING` (1000) ears wait; past that the oldest keeps the grade
+from the kill alone, and the debug log says so. An assist is graded from the fight its victim died in or after,
 even when the meter decides it after a later fight. A fight's record grades an
 ear only if the victim is in it, so a kill your group makes while you aren't
 fighting isn't graded from a fight they weren't in. When the fight's own
@@ -205,14 +205,17 @@ A death no credit named is unclaimed, and the damage meter decides it
   they died and came back counts for both lives. A fight that started after
   they died never counts.
 - The meter's data is secret in combat, so unclaimed deaths wait, however
-  long it takes, until you've left combat and the game has lifted its combat
-  restriction (`ADDON_RESTRICTION_STATE_CHANGED`). Nothing polls, and no timer
-  lets a death go. A death after your fight is checked as soon as it's
-  unclaimed. Up to `DamageMeter.QUEUE_SIZE` (1000) wait; past that the oldest
-  is let go, and the debug log says so.
-- Your fights are remembered, up to `DamageMeter.FIGHTS` (1000), while the
-  meter still lists their sessions. It keeps a list of recent fights and can
-  be reset, and nothing can be read of a fight it no longer lists.
+  long it takes, until you've left combat and the game no longer reports it.
+  The game's combat restriction can outlast `PLAYER_REGEN_ENABLED`, so while
+  it does, the check is tried again every `DamageMeter.RETRY` (2) seconds,
+  relying on no event to say it's over. No timer lets a death go. A death after
+  your fight is checked as soon as it's unclaimed. Up to
+  `DamageMeter.QUEUE_SIZE` (1000) wait; past that the oldest is let go, and
+  the debug log says so.
+- Your last `DamageMeter.FIGHTS` (50) fights are remembered, so a check reads
+  at most that many meter sessions, while the meter still lists them. It keeps
+  a list of recent fights and can be reset, and nothing can be read of a fight
+  it no longer lists. When its list can't be read, nothing is forgotten.
 - An assist ear is dated when the player died, not when the meter decided it.
 - A fight's meter session (`DamageMeter.SessionOf`) is the one the meter
   reports updating during it. The meter may name it late, so the first one it
