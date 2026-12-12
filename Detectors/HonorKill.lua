@@ -93,7 +93,7 @@ ns.On("UNIT_DIED", function(guid)
 	end
 	local kill = ns.VictimDetails(guid)
 	if kill then
-		kill.during = ns.DamageMeter.Recent()
+		kill.during = ns.DamageMeter.Fight()
 		Assists.NoteDeath(ns.assistTracker, { guid = guid, t = GetTime(), kill = kill })
 		ns.ScheduleAssistCheck()
 		ns.Trace(db, "UNIT_DIED", nil, guid, "assist candidate")

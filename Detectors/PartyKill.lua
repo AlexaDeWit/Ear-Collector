@@ -86,7 +86,7 @@ function ns.OnPartyKill(attackerGUID, targetGUID)
 			return
 		end
 		-- Not ours, but if honor credit arrives for it, it's an assist.
-		kill.during = ns.DamageMeter.Recent()
+		kill.during = ns.DamageMeter.Fight()
 		Assists.NoteDeath(ns.assistTracker, { guid = targetGUID, t = GetTime(), kill = kill })
 		ns.ScheduleAssistCheck()
 		trace("not you or your group: assist candidate")

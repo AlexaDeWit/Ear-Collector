@@ -352,7 +352,7 @@ local settleWrapped = Errors.Wrap("fight facts", settle)
 ---@param kill EarCollector.Kill with `appraise` set (Appraisal.Appraise's kill)
 ---@return boolean waiting true when the ear waits for its fight to end
 function FightFacts.Hold(db, ear, kill)
-	local fight = kill.during or DamageMeter.Recent() -- an assist judged late keeps its own fight
+	local fight = kill.during or DamageMeter.Fight() -- an assist judged late keeps its own fight
 	local entry = { ear = ear, kill = kill, fight = fight, health = victimHealth(ear.guid) }
 	if fight and fight.start then
 		entry.secs = (fight.finish or GetTime()) - fight.start

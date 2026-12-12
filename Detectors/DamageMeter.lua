@@ -1,7 +1,8 @@
 -- The game's damage meter (C_DamageMeter), read after a fight: it lists the
 -- enemies you and your group damaged. That's the evidence for an assist no honor
 -- named, and a way to put a GUID to your killer's name. Its data is secret in
--- combat, so it's read when combat ends, and only when a death waits on it.
+-- combat, so a death waits for it until you're out of combat, however long that
+-- takes, and is judged by every fight of yours the player was alive for.
 local _, ns = ...
 
 local Assists, Context, Errors = ns.Assists, ns.Context, ns.Errors
@@ -12,9 +13,10 @@ ns.DamageMeter = DamageMeter
 
 DamageMeter.SETTLE = 0.5 -- seconds after combat ends before reading the meter
 DamageMeter.QUEUE_SIZE = 1000 -- unclaimed deaths waiting for a check, at most
-DamageMeter.LATE = 5 -- seconds after combat ends that the meter may still update the fight's session
+DamageMeter.FIGHTS = 1000 -- your fights remembered, at most, while the meter still keeps them
 
-local fight -- your latest fight: { start, finish } in GetTime(), and how to find its meter session
+local fights = {} -- your fights, oldest first: { start, finish } in GetTime(), and how to find each one's session
+local fight -- the latest of them
 local queue = {} -- unclaimed deaths waiting for the meter
 local checkScheduled = false
 
@@ -37,14 +39,27 @@ local function latestSessionID(sessions)
 	return latest
 end
 
---- Enemy players you or your group damaged in your latest fight (and in the
---- meter sessions `sessionIDs` names), by GUID, with their name when it's
---- readable (false when not).
----@param sessionIDs table<number, true>? more sessions to read
----@param only boolean? read those sessions alone, not your latest fight
+-- The session IDs in a GetAvailableCombatSessions() list, as a set.
+local function listed(sessions)
+	local ids = {}
+	if Readable(sessions) and type(sessions) == "table" then
+		for _, session in ipairs(sessions) do
+			local id = Readable(session) and type(session) == "table" and session.sessionID
+			if Readable(id) and type(id) == "number" then
+				ids[id] = true
+			end
+		end
+	end
+	return ids
+end
+
+--- Enemy players you or your group damaged, by GUID, with their name when it's
+--- readable (false when not): in meter session `id`, in the meter's current
+--- fight for "current", or in its current and newest fights with no `id`.
+---@param id number|"current"|nil
 ---@return table<string, string|false>|nil damaged nil when the meter can't be read
 ---@return string|nil reason why it can't
-function DamageMeter.EnemyPlayers(sessionIDs, only)
+function DamageMeter.EnemyPlayers(id)
 	local meter = C_DamageMeter
 	local types = Enum.DamageMeterType
 	local sessionTypes = Enum.DamageMeterSessionType
@@ -83,18 +98,12 @@ function DamageMeter.EnemyPlayers(sessionIDs, only)
 			end
 		end
 	end
-	local ids = {}
-	if not only then
+	if id == nil or id == "current" then
 		read(meter.GetCombatSessionFromType(sessionTypes.Current, types.EnemyDamageTaken))
-		ids[latestSessionID(meter.GetAvailableCombatSessions()) or false] = true
 	end
-	for id in pairs(sessionIDs or {}) do
-		ids[id] = true
-	end
-	for id in pairs(ids) do
-		if id then
-			read(meter.GetCombatSessionFromID(id, types.EnemyDamageTaken))
-		end
+	local session = id == nil and latestSessionID(meter.GetAvailableCombatSessions()) or id
+	if type(session) == "number" then
+		read(meter.GetCombatSessionFromID(session, types.EnemyDamageTaken))
 	end
 	if not readAny then
 		return nil, "no fight on the damage meter"
@@ -102,21 +111,12 @@ function DamageMeter.EnemyPlayers(sessionIDs, only)
 	return damaged
 end
 
---- Your latest fight: { start, finish? } in GetTime(). Nil before your first
---- fight this session. Its meter session comes from DamageMeter.SessionOf.
+--- Your latest fight: { start, finish? } in GetTime(), the one you're in or
+--- your last. Nil before your first fight this session. Its meter session comes
+--- from DamageMeter.SessionOf.
 ---@return table|nil
 function DamageMeter.Fight()
 	return fight
-end
-
---- The fight something happening now belongs to: the one you're in, or your
---- last if it ended within Assists.RECENT. Nil otherwise.
----@return table|nil
-function DamageMeter.Recent()
-	if fight and (not fight.finish or GetTime() - fight.finish <= Assists.RECENT) then
-		return fight
-	end
-	return nil
 end
 
 local function newestSession()
@@ -142,24 +142,19 @@ function DamageMeter.SessionOf(f)
 	return newest ~= f.before and newest or nil
 end
 
--- Judge `deaths` by what the meter read: `damaged`, or why it couldn't.
--- `own`: it read their fight's own session alone.
-local function judge(db, deaths, damaged, reason, own)
-	if not damaged then
-		for _, death in ipairs(deaths) do
-			ns.Trace(db, "DAMAGE_METER", nil, death.guid, "no assist: " .. tostring(reason))
+-- Forget your fights whose session the meter no longer keeps (it keeps a list,
+-- and can be reset): nothing can be read of them. The fight you're in or just
+-- left stays until the next begins.
+local function forgetUnlisted()
+	local meter = C_DamageMeter
+	local kept = listed(meter and meter.GetAvailableCombatSessions())
+	local still = {}
+	for _, f in ipairs(fights) do
+		if not f.settled or kept[f.sessionID] then
+			still[#still + 1] = f
 		end
-		return
 	end
-	local assists, rejected = Assists.FromDamage(deaths, damaged, fight, GetTime(), own)
-	for _, kill in ipairs(assists) do
-		kill.by = "assist"
-		local _, isNew = ns.Collect(db, kill)
-		ns.Trace(db, "DAMAGE_METER", nil, kill.guid, isNew and "new ear (assist, damage)" or "camped (assist, damage)")
-	end
-	for _, r in ipairs(rejected) do
-		ns.Trace(db, "DAMAGE_METER", nil, r.guid, "no assist: " .. r.reason)
-	end
+	fights = still
 end
 
 local function check()
@@ -173,31 +168,36 @@ local function check()
 		ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: " .. why)
 		return
 	end
-	local deaths, now = queue, GetTime()
+	local deaths = queue
 	queue = {}
-	-- A death whose fight ended long ago is judged by that fight's own session
-	-- alone, so a later fight can't lend it damage. The rest are read together.
-	local current, sessionIDs, late, order = {}, {}, {}, {}
+	forgetUnlisted()
+	for _, f in ipairs(fights) do -- the meter's current fight stands in for a latest one it hasn't named
+		f.id = DamageMeter.SessionOf(f) or (f == fight and "current" or nil)
+	end
+	-- Read each session a death needs, once.
+	local damaged, readAny, why = {}, false, nil
 	for _, death in ipairs(deaths) do
-		local f, id = death.fight, DamageMeter.SessionOf(death.fight)
-		if id and f.finish and now - f.finish > Assists.RECENT then
-			if not late[id] then
-				late[id], order[#order + 1] = {}, id
-			end
-			table.insert(late[id], death)
-		else
-			current[#current + 1] = death
-			if id then
-				sessionIDs[id] = true
+		for _, f in ipairs(Assists.Fights(death, fights)) do
+			if f.id ~= nil and damaged[f.id] == nil then
+				local enemies, reason = DamageMeter.EnemyPlayers(f.id)
+				damaged[f.id], readAny, why = enemies or false, readAny or enemies ~= nil, why or reason
 			end
 		end
 	end
-	if #current > 0 then
-		judge(db, current, DamageMeter.EnemyPlayers(sessionIDs))
+	if why and not readAny then
+		for _, death in ipairs(deaths) do
+			ns.Trace(db, "DAMAGE_METER", nil, death.guid, "no assist: " .. tostring(why))
+		end
+		return
 	end
-	for _, id in ipairs(order) do
-		local damaged, reason = DamageMeter.EnemyPlayers({ [id] = true }, true)
-		judge(db, late[id], damaged, reason, true)
+	local assists, rejected = Assists.FromDamage(deaths, fights, damaged)
+	for _, kill in ipairs(assists) do
+		kill.by = "assist"
+		local _, isNew = ns.Collect(db, kill)
+		ns.Trace(db, "DAMAGE_METER", nil, kill.guid, isNew and "new ear (assist, damage)" or "camped (assist, damage)")
+	end
+	for _, r in ipairs(rejected) do
+		ns.Trace(db, "DAMAGE_METER", nil, r.guid, "no assist: " .. r.reason)
 	end
 end
 
@@ -214,10 +214,9 @@ end
 --- Hold deaths no honor named until the meter can say whether you took part,
 --- however long that takes. Out of combat, with your last fight settled on the
 --- meter, they're checked at once. Runs inside Errors.Call.
----@param deaths { guid: string, t: number, kill: EarCollector.Kill, fight: table? }[]
+---@param deaths { guid: string, t: number, since: number?, kill: EarCollector.Kill }[]
 function DamageMeter.Queue(deaths)
 	for _, death in ipairs(deaths) do
-		death.fight = death.fight or death.kill.during or fight -- the fight it happened in, or after
 		queue[#queue + 1] = death
 		if #queue > DamageMeter.QUEUE_SIZE then
 			local dropped = table.remove(queue, 1)
@@ -244,13 +243,18 @@ ns.On("PLAYER_REGEN_DISABLED", function()
 		fight.sessionID, fight.settled = DamageMeter.SessionOf(fight), true
 	end
 	fight = { start = GetTime(), before = newestSession() }
+	fights[#fights + 1] = fight
+	if #fights > DamageMeter.FIGHTS then
+		table.remove(fights, 1)
+	end
 end)
 
--- The meter names the session it's updating, so during a fight (or just after)
--- that's the fight's own.
+-- The meter names the session it's updating: during a fight, the fight's own.
+-- After it, it may name it late, so the first it names counts if none came
+-- during the fight.
 ns.On("DAMAGE_METER_COMBAT_SESSION_UPDATED", function(_, sessionID)
-	local recent = fight and (not fight.finish or GetTime() - fight.finish <= DamageMeter.LATE)
-	if recent and Readable(sessionID) and type(sessionID) == "number" then
+	local open = fight and (not fight.finish or not fight.reported)
+	if open and Readable(sessionID) and type(sessionID) == "number" then
 		fight.reported = sessionID
 	end
 end)

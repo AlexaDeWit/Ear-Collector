@@ -111,20 +111,20 @@ victims give no honor (`Ears.IsTrivial`).
 
 **Grading after the fight.** `ns.Collect` gives a new ear its grade from the
 kill alone, then hands it to `FightFacts.Hold`. Out of combat the ear is graded
-at once, from your last fight only if it ended within `Assists.RECENT` (60
-seconds), so a kill your group makes while you aren't fighting isn't graded from
-an old fight. In combat it waits in silence, however long the fight runs, so
+at once, from your last fight however long ago it ended: a big battle goes on
+after you die. In combat it waits in silence, however long the fight runs, so
 nothing distracts you mid-fight: no chat line, no pop-up. A camped repeat in
 combat goes unsaid too. When combat ends (`PLAYER_REGEN_ENABLED`, or the game
 lifting its combat restriction if that comes later, then `DamageMeter.SETTLE`)
 the meter's views for that fight are read once, every waiting ear is graded,
 and each gets its chat line and pop-up. Up to `FightFacts.PENDING` (1000) ears
 wait; past that the oldest keeps the grade from the kill alone, and the debug
-log says so. An assist is graded from the fight its victim died in, even when
-the meter decides it after a later fight. A fight's record
-grades an ear only if the victim is in it. When the fight's own session doesn't
-have them (a brawl that comes and goes, kept as one session by the meter), the
-meter's current fight serves, if they're in it. With
+log says so. An assist is graded from the fight its victim died in or after,
+even when the meter decides it after a later fight. A fight's record grades an
+ear only if the victim is in it, so a kill your group makes while you aren't
+fighting isn't graded from a fight they weren't in. When the fight's own
+session doesn't have them (a brawl that comes and goes, kept as one session by
+the meter), the meter's current fight serves, if they're in it. With
 `/ears debug` on, an ear with no record logs why. Every new ear saves how it was graded
 as `fight` (`Appraisal.Record`): the bands that counted, each one's points, the
 level gap, and the rule (`vengeance`, `grey` or `absent`) when one set the
@@ -195,32 +195,34 @@ Honor comes first (`Detectors/HonorKill.lua`):
 A death no credit named is unclaimed, and the damage meter decides it
 (`Detectors/DamageMeter.lua`):
 
-- It's an assist if the meter shows you or your group damaged that player, and
-  the death came during your fight or within `Assists.RECENT` (60) seconds after
-  it ended. Grey victims give no honor, so this is the only way they become
-  assists.
+- It's an assist if the meter shows you or your group damaged that player in
+  any fight of yours while they were alive (`Assists.Fights`): from when you
+  last saw them die (`Assists.Died`, which counts your group's kills too) to
+  this death, however long ago. In a big battle your part can come long
+  before they fall, even after you've died. Grey victims give no honor, so
+  this is the only way they become assists.
+- The meter keeps totals for each fight, not each moment, so a fight in which
+  they died and came back counts for both lives. A fight that started after
+  they died never counts.
 - The meter's data is secret in combat, so unclaimed deaths wait, however
   long it takes, until you've left combat and the game has lifted its combat
-  restriction (`ADDON_RESTRICTION_STATE_CHANGED`). Nothing polls. A death
-  after your fight is checked as soon as it's unclaimed. Up to
-  `DamageMeter.QUEUE_SIZE` (1000) wait; past that the oldest is let go, and
-  the debug log says so.
-- Each death belongs to the fight it happened in or just after, noted as it
-  dies, not when honor settles. Checked within `Assists.RECENT` of that fight's
-  end, it's read with the meter's latest fight too. Checked later, after
-  another fight, it's read from its own fight's session alone, so a later
-  fight can't lend it damage. Only a death whose fight has no session of its
-  own is too late to judge, and let go: a missed assist is better than a wrong
-  one.
+  restriction (`ADDON_RESTRICTION_STATE_CHANGED`). Nothing polls, and no timer
+  lets a death go. A death after your fight is checked as soon as it's
+  unclaimed. Up to `DamageMeter.QUEUE_SIZE` (1000) wait; past that the oldest
+  is let go, and the debug log says so.
+- Your fights are remembered, up to `DamageMeter.FIGHTS` (1000), while the
+  meter still lists their sessions. It keeps a list of recent fights and can
+  be reset, and nothing can be read of a fight it no longer lists.
 - An assist ear is dated when the player died, not when the meter decided it.
-- Each death is judged against the fight it happened in, and so is each kill's
-  grade (`DamageMeter.SessionOf`). A fight's meter session is the one the meter
-  reports updating during it, or up to `DamageMeter.LATE` (5) seconds after.
-  Failing that, it's the newest session, if that's newer than the newest when
-  the fight began. It's worked out when the fight is read, because the meter
-  may list a fight's session a moment after combat ends, and settled when the
-  next fight begins, so a new fight never lends an old one its session. A fight
-  with no session of its own grades its kills by the kill alone.
+- A fight's meter session (`DamageMeter.SessionOf`) is the one the meter
+  reports updating during it. The meter may name it late, so the first one it
+  names after the fight counts if none came during it, and a later one, such
+  as your group fighting on, doesn't replace it. Failing a report, it's the
+  newest session, if that's newer than the newest when the fight began. It's
+  settled when the next fight begins, so a new fight never lends an old one
+  its session. For your latest fight, the meter's current fight stands in
+  until it names one. A fight with no session of its own grades its kills by
+  the kill alone.
 - Your group's own kills are never unclaimed, so they can't become assists too.
 
 **Guilds** (`Detectors/Guilds.lua`). The game gives a player's guild only while
