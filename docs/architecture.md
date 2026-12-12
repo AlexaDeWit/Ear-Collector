@@ -212,10 +212,13 @@ A death no credit named is unclaimed, and the damage meter decides it
   your fight is checked as soon as it's unclaimed. Up to
   `DamageMeter.QUEUE_SIZE` (1000) wait; past that the oldest is let go, and
   the debug log says so.
-- Your last `DamageMeter.FIGHTS` (50) fights are remembered, so a check reads
-  at most that many meter sessions, while the meter still lists them. It keeps
-  a list of recent fights and can be reset, and nothing can be read of a fight
-  it no longer lists. When its list can't be read, nothing is forgotten.
+- Here a fight is one time you were in combat, from `PLAYER_REGEN_DISABLED` to
+  `PLAYER_REGEN_ENABLED`, whoever it was against: a mob pull counts, combat
+  that drops and comes back is two, and dying ends one. Your last
+  `DamageMeter.FIGHTS` (25) are remembered, so a check reads at most that many
+  meter sessions, while the meter still lists them. It keeps a list of recent
+  fights and can be reset, and nothing can be read of a fight it no longer
+  lists. When its list can't be read, nothing is forgotten.
 - An assist ear is dated when the player died, not when the meter decided it.
 - A fight's meter session (`DamageMeter.SessionOf`) is the one the meter
   reports updating during it. The meter may name it late, so the first one it
