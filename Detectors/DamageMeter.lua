@@ -13,7 +13,7 @@ ns.DamageMeter = DamageMeter
 
 DamageMeter.SETTLE = 0.5 -- seconds after combat ends before reading the meter
 DamageMeter.QUEUE_SIZE = 1000 -- unclaimed deaths waiting for a check, at most
-DamageMeter.FIGHTS = 50 -- your fights remembered, at most, while the meter still keeps them
+DamageMeter.FIGHTS = 25 -- times you were in combat remembered, at most, while the meter still keeps them
 DamageMeter.RETRY = 2 -- seconds between checks while the game still reports combat after you left it
 
 local fights = {} -- your fights, oldest first: { start, finish } in GetTime(), and how to find each one's session
