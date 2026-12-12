@@ -152,6 +152,8 @@ This needs "Your deaths" to work.
 1. Die to an enemy player in the open world. Chat says `<name> killed you.
    Revenge owed: their next ear is worth more.`, they appear on the pouch's
    Rivals tab with 1 under Lost, and their row shows "Avenge" in orange.
+   If you take their ear as you fall, chat says only `<name> killed you.`, and
+   their row has no "Avenge" mark.
 2. If you kill them now, the pop-up says "Revenge!", and the ear's tooltip says
    "+ Avenged your death". Their row loses the "Avenge" mark.
    If a group member kills them while you're dead, you get the same ear, and

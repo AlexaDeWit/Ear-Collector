@@ -133,7 +133,7 @@ L.KILLING_BLOW_GROUP = "Killing blow: your group."
 L.ASSIST_NOTE = "Assist."
 L.NO_RECORD_NOTE = "No record of the fight."
 L.CAMPED = "Camped %s again (kill %d). No new ear."
-L.KILLED_YOU = "%s killed you. %s"
+L.KILLED_YOU = "%s killed you. %s" -- then REVENGE_OWED, or nothing when their ear came as you died
 L.KILLED_YOU_AGAIN = "%s killed you (%d times since you last killed them). %s"
 L.KILLED_YOU_VENGEANCE =
 	"%s killed you (%d times since you last killed them). |c%sVengeance owed:|r their next ear is Legendary."

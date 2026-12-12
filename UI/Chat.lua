@@ -264,7 +264,7 @@ end
 
 --- "Grimbash killed you." plus the vengeance tally.
 ---@param death table
----@param debt integer deaths to them since you last killed them, this one included
+---@param debt integer deaths to them since you last killed them
 function Chat.AnnounceDeath(death, debt)
 	local L = ns.L
 	local who = Chat.RaceIcon(death.race, death.sex) .. Chat.InClassColour(death.name, death.class)
@@ -272,7 +272,7 @@ function Chat.AnnounceDeath(death, debt)
 		Chat.Print(L.KILLED_YOU_VENGEANCE:format(who, debt, ns.QUALITY[5].color))
 	elseif debt > 1 then
 		Chat.Print(L.KILLED_YOU_AGAIN:format(who, debt, L.REVENGE_OWED))
-	else
-		Chat.Print(L.KILLED_YOU:format(who, L.REVENGE_OWED))
+	else -- nothing owed when their ear came as you died
+		Chat.Print((L.KILLED_YOU:format(who, debt > 0 and L.REVENGE_OWED or ""):gsub("%s+$", "")))
 	end
 end

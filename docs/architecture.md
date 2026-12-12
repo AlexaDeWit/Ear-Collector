@@ -249,7 +249,9 @@ The death recap is the only record of who killed you
 
 Each death to a player since you last killed them raises their next ear's
 grade (revenge). `Deaths.VENGEANCE` (3) of them make it Legendary, even inside
-the repeat-kill window. Taking an ear from them clears the debt.
+the repeat-kill window. Taking an ear from them clears the debt. A death is
+dated when you died, not when the recap is read, so their ear taken as you fell
+settles it: nothing is owed, and the chat line and pop-up leave out revenge.
 
 The Rivals tab marks each player with at most one of these, in this order:
 

@@ -167,10 +167,11 @@ end
 ---@param db table
 ---@param killer EarCollector.Kill
 ---@param spell string?
+---@param at number? server time you died; now when not given
 ---@return EarCollector.Death death
 ---@return integer debt
-function ns.RecordDeath(db, killer, spell)
-	local death, debt = ns.Deaths.Record(db, killer, GetServerTime(), spell)
+function ns.RecordDeath(db, killer, spell, at)
+	local death, debt = ns.Deaths.Record(db, killer, at or GetServerTime(), spell)
 	-- UI work runs in its own Errors.Call: a UI bug must never switch off detection.
 	if db.settings.announce then
 		Errors.Call("chat", Chat.AnnounceDeath, death, debt)
