@@ -119,6 +119,12 @@ damaged the victim or earned honor for it.
    outside your group finish them. When you leave combat, chat shows a line
    ending in `new ear (assist, damage)`, and a grey assist ear drops. If the
    line ends in `no assist:` instead, take a screenshot: it says why.
+5. Before a big battle, type `/ears debug`. Fight beside players of your own
+   faction who aren't in your group. Players of your faction who die get no
+   line in chat. Afterwards, send your saved files, and say roughly how many
+   enemy players died around you and how many ears you got. Lines ending in
+   `too many deaths waiting for the meter` or `too late to judge` mean the
+   addon missed kills.
 
 ## Your deaths
 
@@ -146,6 +152,8 @@ This needs "Your deaths" to work.
 1. Die to an enemy player in the open world. Chat says `<name> killed you.
    Revenge owed: their next ear is worth more.`, they appear on the pouch's
    Rivals tab with 1 under Lost, and their row shows "Avenge" in orange.
+   If you take their ear as you fall, chat says only `<name> killed you.`, and
+   their row has no "Avenge" mark.
 2. If you kill them now, the pop-up says "Revenge!", and the ear's tooltip says
    "+ Avenged your death". Their row loses the "Avenge" mark.
    If a group member kills them while you're dead, you get the same ear, and

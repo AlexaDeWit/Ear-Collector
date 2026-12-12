@@ -290,6 +290,45 @@ describe("Assists", function()
 			assert.are.equal(0, ns.db.stats.unnamedHonorKills)
 		end)
 
+		describe("a player on your side", function()
+			local KNIGHT = "Player-4395-0000A11F"
+
+			before_each(function()
+				wow.addPlayer(KNIGHT, { name = "Aldric Vane", class = "Paladin", race = "Human", level = 60 })
+				wow.state().players[KNIGHT].faction = "Alliance" -- yours
+			end)
+
+			-- Your side's player and an enemy die together, and you earn one credit.
+			local function fallTogether()
+				wow.fireEvent("PARTY_KILL", VELARIA, KNIGHT)
+				wow.fireEvent("UNIT_DIED", KNIGHT)
+				wow.fireEvent("UNIT_DIED", GRIMBASH)
+				wow.honorableKill()
+				wow.advance(3)
+			end
+
+			it("is never an assist, so the credit names the enemy", function()
+				fallTogether()
+				assert.are.equal(1, #ns.db.ears)
+				assert.are.equal("Grimbash", ns.db.ears[1].name)
+				assert.are.equal(0, ns.db.stats.unnamedHonorKills)
+			end)
+
+			it("can be one in a free-for-all area", function()
+				ns.db.settings.includeFreeForAll = true
+				wow.state().pvpType, wow.state().freeForAll = "arena", true
+				fallTogether()
+				assert.are.equal(0, #ns.db.ears) -- two deaths, one credit: nobody named
+				assert.are.equal(1, ns.db.stats.unnamedHonorKills)
+			end)
+
+			it("could be either side when their race isn't tied to a faction", function()
+				wow.state().players[KNIGHT].race = "Skyborne"
+				fallTogether()
+				assert.are.equal(0, #ns.db.ears)
+			end)
+		end)
+
 		it("needs honor credit: a death you only watched is no assist", function()
 			wow.fireEvent("UNIT_DIED", GRIMBASH)
 			wow.advance(20)

@@ -168,8 +168,11 @@ by default) adds to that ear's count and restarts the window, instead of
 dropping a new ear.
 
 **Assists.** An assist starts with an enemy player's death near you:
-`UNIT_DIED`, or a `PARTY_KILL` by someone outside your group. There's no combat
-log, so two kinds of evidence say you took part (`Core/Assists.lua`).
+`UNIT_DIED`, or a `PARTY_KILL` by someone outside your group. A player whose
+race fights for your faction is never one (`ns.OnYourSide`), except in a
+free-for-all area. A race the game doesn't tie to a faction could be either,
+so it counts. There's no combat log, so two kinds of evidence say you took part
+(`Core/Assists.lua`).
 
 Honor comes first (`Detectors/HonorKill.lua`):
 
@@ -193,9 +196,11 @@ A death no credit named is unclaimed, and the damage meter decides it
   it ended. Grey victims give no honor, so this is the only way they become
   assists.
 - The meter's data is secret in combat, so unclaimed deaths wait until combat
-  ends. A death after your fight is checked as soon as it's unclaimed. If the
-  game still reports combat when the check comes due, it's tried again a second
-  later, up to `DamageMeter.RETRIES` (3) times; the debug log says so.
+  ends. Up to `DamageMeter.QUEUE_SIZE` (100) wait, enough for a long battle;
+  past that the oldest is let go, and the debug log says so. A death after
+  your fight is checked as soon as it's unclaimed. If the game still reports
+  combat when the check comes due, it's tried again a second later, up to
+  `DamageMeter.RETRIES` (3) times; the debug log says so.
 - A death whose fight ended over `Assists.RECENT` seconds before its check is
   too late to judge, and let go: the meter may have moved on, and a missed
   assist is better than a wrong one.
@@ -244,7 +249,9 @@ The death recap is the only record of who killed you
 
 Each death to a player since you last killed them raises their next ear's
 grade (revenge). `Deaths.VENGEANCE` (3) of them make it Legendary, even inside
-the repeat-kill window. Taking an ear from them clears the debt.
+the repeat-kill window. Taking an ear from them clears the debt. A death is
+dated when you died, not when the recap is read, so their ear taken as you fell
+settles it: nothing is owed, and the chat line and pop-up leave out revenge.
 
 The Rivals tab marks each player with at most one of these, in this order:
 
@@ -483,10 +490,10 @@ fixtures ([testing.md](testing.md#fixtures-from-the-game)).
 - Only decisions that involve enemy players are printed in chat; the rest are
   saved quietly, so debugging can stay on through PvE.
 - Decisions about things that never count (NPC kills, kills in dungeons, honor
-  in battlegrounds) go through `ns.TraceRoutine`: three of each kind per
-  session, so they can't push PvP lines out. Your deaths with no enemy player
-  in sight or on the meter, and deaths where they don't count, are saved
-  quietly too.
+  in battlegrounds, deaths on your side) go through `ns.TraceRoutine`: three of
+  each kind per session, so they can't push PvP lines out. Your deaths with no
+  enemy player in sight or on the meter, and deaths where they don't count, are
+  saved quietly too.
 - A death whose recap name matches nobody lists the names that were in view.
 - After each graded ear, a `BREAKDOWN` line says how many players and
   creatures each source on your side reached with damage or healing, from the
