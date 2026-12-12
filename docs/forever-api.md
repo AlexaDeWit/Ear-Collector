@@ -149,11 +149,11 @@ addons such as Details read them instead of a combat log.
 - `PLAYER_REGEN_DISABLED` and `PLAYER_REGEN_ENABLED` fire as you enter and leave
   combat. `UnitAffectingCombat("player")` reports it too. Healing a player who's
   in combat puts you in combat (seen in game).
-- `ADDON_RESTRICTION_STATE_CHANGED(type, state)` fires before a restriction
-  becomes active and after it's lifted (`RestrictedActionsDocumentation.lua`),
-  with `Enum.AddOnRestrictionState.Inactive` once lifted. The `Combat`
-  restriction can still be on after `PLAYER_REGEN_ENABLED`. *Needs the game:*
-  that the event fires when the `Combat` restriction lifts in the open world.
+- The `Combat` addon restriction can still be on after `PLAYER_REGEN_ENABLED`,
+  and the meter stays secret while it is. `ADDON_RESTRICTION_STATE_CHANGED`
+  is documented to fire as it lifts (`RestrictedActionsDocumentation.lua`), but
+  that isn't confirmed in game, so Ear Collector checks again every few seconds
+  instead.
 
 - Grading reads a fight's `DamageTaken`, `DamageDone`, `HealingDone`,
   `Absorbs`, `Interrupts`, `Dispels`, `Deaths` and `EnemyDamageTaken` views.

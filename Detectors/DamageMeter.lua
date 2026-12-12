@@ -13,12 +13,14 @@ ns.DamageMeter = DamageMeter
 
 DamageMeter.SETTLE = 0.5 -- seconds after combat ends before reading the meter
 DamageMeter.QUEUE_SIZE = 1000 -- unclaimed deaths waiting for a check, at most
-DamageMeter.FIGHTS = 1000 -- your fights remembered, at most, while the meter still keeps them
+DamageMeter.FIGHTS = 50 -- your fights remembered, at most, while the meter still keeps them
+DamageMeter.RETRY = 2 -- seconds between checks while the game still reports combat after you left it
 
 local fights = {} -- your fights, oldest first: { start, finish } in GetTime(), and how to find each one's session
 local fight -- the latest of them
 local queue = {} -- unclaimed deaths waiting for the meter
 local checkScheduled = false
+local waiting = false -- the game still reported combat after you left it, last check
 
 local function isTrue(value)
 	return Readable(value) and value == true
@@ -39,15 +41,17 @@ local function latestSessionID(sessions)
 	return latest
 end
 
--- The session IDs in a GetAvailableCombatSessions() list, as a set.
+-- The session IDs in a GetAvailableCombatSessions() list, as a set. Nil when
+-- the list can't be read.
 local function listed(sessions)
+	if not Readable(sessions) or type(sessions) ~= "table" then
+		return nil
+	end
 	local ids = {}
-	if Readable(sessions) and type(sessions) == "table" then
-		for _, session in ipairs(sessions) do
-			local id = Readable(session) and type(session) == "table" and session.sessionID
-			if Readable(id) and type(id) == "number" then
-				ids[id] = true
-			end
+	for _, session in ipairs(sessions) do
+		local id = Readable(session) and type(session) == "table" and session.sessionID
+		if Readable(id) and type(id) == "number" then
+			ids[id] = true
 		end
 	end
 	return ids
@@ -142,12 +146,17 @@ function DamageMeter.SessionOf(f)
 	return newest ~= f.before and newest or nil
 end
 
+local schedule
+
 -- Forget your fights whose session the meter no longer keeps (it keeps a list,
 -- and can be reset): nothing can be read of them. The fight you're in or just
--- left stays until the next begins.
+-- left stays until the next begins. A list that can't be read forgets nothing.
 local function forgetUnlisted()
 	local meter = C_DamageMeter
 	local kept = listed(meter and meter.GetAvailableCombatSessions())
+	if not kept then
+		return
+	end
 	local still = {}
 	for _, f in ipairs(fights) do
 		if not f.settled or kept[f.sessionID] then
@@ -163,11 +172,20 @@ local function check()
 	if not db or #queue == 0 then
 		return
 	elseif Context.InCombat() then
-		-- Leaving combat, or the game lifting its combat restriction, checks again.
-		local why = fight and not fight.finish and "a new fight began" or "the game still reports combat"
-		ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: " .. why)
+		if fight and not fight.finish then -- leaving it checks again
+			ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: a new fight began")
+			return
+		end
+		-- You left combat but the game still reports it: try again shortly, for
+		-- as long as it takes. Nothing is let go for waiting.
+		if not waiting then
+			ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: the game still reports combat")
+		end
+		waiting = true
+		schedule(DamageMeter.RETRY)
 		return
 	end
+	waiting = false
 	local deaths = queue
 	queue = {}
 	forgetUnlisted()
@@ -203,7 +221,7 @@ end
 
 local checkWrapped = Errors.Wrap("damage meter", check)
 
-local function schedule(delay)
+function schedule(delay)
 	if checkScheduled then
 		return
 	end
@@ -264,13 +282,6 @@ ns.On("PLAYER_REGEN_ENABLED", function()
 		fight.finish = GetTime()
 	end
 	if #queue > 0 then
-		schedule(DamageMeter.SETTLE)
-	end
-end)
-
--- The game may lift its combat restriction after you leave combat.
-ns.On("ADDON_RESTRICTION_STATE_CHANGED", function(kind, state)
-	if #queue > 0 and Context.CombatLifted(kind, state) then
 		schedule(DamageMeter.SETTLE)
 	end
 end)

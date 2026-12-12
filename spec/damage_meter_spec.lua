@@ -210,14 +210,14 @@ describe("assists from the damage meter", function()
 			return died
 		end
 
-		it("checks when the game lifts it, and dates the ear from the death", function()
+		it("tries again until it stops, however long, and dates the ear from the death", function()
 			local died = deathInFight(GRIMBASH, "Grimbash")
 			restrictions.Combat = true
 			leaveCombat()
 			wow.advance(120) -- nothing is lost by waiting
 			assert.are.equal(0, #ns.db.ears)
-			wow.liftRestriction("Combat")
-			wow.advance(ns.DamageMeter.SETTLE)
+			restrictions.Combat = nil
+			wow.advance(ns.DamageMeter.RETRY)
 			assert.are.equal(1, #ns.db.ears)
 			assert.are.equal(died, ns.db.ears[1].at)
 			assert.are.same({
@@ -339,6 +339,41 @@ describe("assists from the damage meter", function()
 		wow.advance(ns.Assists.WINDOW + 1)
 		table.sort(read)
 		assert.are.same({ 2, 3 }, read)
+	end)
+
+	describe("your fights, as far back as they're kept", function()
+		-- You hit Grimbash in your first fight, then Velaria in `more` fights after it.
+		local function fights(more)
+			wow.startCombat()
+			wow.meterFight({ { guid = GRIMBASH, name = "Grimbash" } })
+			leaveCombat()
+			for _ = 1, more do
+				wow.startCombat()
+				wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
+				leaveCombat()
+			end
+		end
+
+		local function grimbashFalls()
+			wow.fireEvent("UNIT_DIED", GRIMBASH)
+			wow.advance(ns.Assists.WINDOW + 1)
+		end
+
+		it("keeps them all when the meter's list of fights can't be read", function()
+			fights(2)
+			_G.C_DamageMeter.GetAvailableCombatSessions = function()
+				return wow.secret()
+			end
+			grimbashFalls()
+			assert.are.equal(1, #ns.db.ears)
+		end)
+
+		it("remembers a bounded number", function()
+			ns.DamageMeter.FIGHTS = 2
+			fights(2)
+			grimbashFalls()
+			assert.are.equal(0, #ns.db.ears)
+		end)
 	end)
 
 	it("keeps every enemy death of a long brawl for the meter", function()
