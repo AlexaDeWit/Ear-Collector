@@ -8,16 +8,41 @@ ns.Assists = Assists
 
 Assists.WINDOW = 2.5 -- seconds between a death and its honorable-kill credit
 Assists.KEEP = 15 -- seconds a death or group kill stays available for matching
-Assists.RECENT = 60 -- seconds after your fight ends that a death still counts as part of it, and can be judged
+Assists.LIVES = 1000 -- players whose last death is remembered, before the older half is let go
 
 ---@class EarCollector.AssistTracker
----@field deaths { guid: string, t: number, kill: EarCollector.Kill, used: boolean? }[]
+---@field deaths { guid: string, t: number, since: number?, kill: EarCollector.Kill, used: boolean? }[]
 ---@field groupKills { guid: string, t: number, honorless: boolean?, used: boolean? }[]
 ---@field credits { n: integer, t: number }[]
+---@field lives table<string, { t: number, since: number? }> each player's last death seen, and the one before
+---@field older table<string, { t: number, since: number? }> the older half of `lives`
+---@field count integer players in `lives`
 
 ---@return EarCollector.AssistTracker
 function Assists.New()
-	return { deaths = {}, groupKills = {}, credits = {} }
+	return { deaths = {}, groupKills = {}, credits = {}, lives = {}, older = {}, count = 0 }
+end
+
+--- `guid` died at `t`. Returns when you saw them die before that, if you did:
+--- damage before then went into that death, not this one. A death reported
+--- twice (UNIT_DIED and PARTY_KILL) is the same death.
+---@param tracker EarCollector.AssistTracker
+---@param guid string
+---@param t number GetTime()
+---@return number|nil since
+function Assists.Died(tracker, guid, t)
+	local last = tracker.lives[guid] or tracker.older[guid]
+	if last and math.abs(t - last.t) <= Assists.WINDOW then
+		return last.since
+	end
+	if not tracker.lives[guid] then
+		if tracker.count >= Assists.LIVES then
+			tracker.older, tracker.lives, tracker.count = tracker.lives, {}, 0
+		end
+		tracker.count = tracker.count + 1
+	end
+	tracker.lives[guid] = { t = t, since = last and last.t }
+	return last and last.t
 end
 
 local function prune(list, now)
@@ -34,13 +59,14 @@ end
 ---@param tracker EarCollector.AssistTracker
 ---@param death { guid: string, t: number, kill: EarCollector.Kill }
 function Assists.NoteDeath(tracker, death)
+	local since = Assists.Died(tracker, death.guid, death.t)
 	tracker.deaths = prune(tracker.deaths, death.t)
 	for _, d in ipairs(tracker.deaths) do
 		if d.guid == death.guid and math.abs(d.t - death.t) <= Assists.WINDOW then
 			return -- the same death reported twice (UNIT_DIED and PARTY_KILL)
 		end
 	end
-	tracker.deaths[#tracker.deaths + 1] = { guid = death.guid, t = death.t, kill = death.kill }
+	tracker.deaths[#tracker.deaths + 1] = { guid = death.guid, t = death.t, since = since, kill = death.kill }
 end
 
 --- Your group killed this player and an ear was collected; its credit is not an assist.
@@ -49,6 +75,7 @@ end
 ---@param t number GetTime()
 ---@param honorless boolean? the victim was grey to you, so the kill gave no credit to use up
 function Assists.NoteGroupKill(tracker, guid, t, honorless)
+	Assists.Died(tracker, guid, t)
 	tracker.groupKills = prune(tracker.groupKills, t)
 	tracker.groupKills[#tracker.groupKills + 1] = { guid = guid, t = t, honorless = honorless }
 end
@@ -189,34 +216,45 @@ function Assists.Resolve(tracker, now)
 	return assists, unnamed, #waiting, unclaimed, settling
 end
 
+--- Your fights that went on while `death`'s player was alive: from when you
+--- saw them die before (if you did) to this death. Damage from one of these
+--- went into this death, however long ago in a long battle.
+---@param death { t: number, since: number? }
+---@param fights { start: number, finish: number? }[] your fights, oldest first, GetTime()
+---@return table[]
+function Assists.Fights(death, fights)
+	local out = {}
+	for _, f in ipairs(fights) do
+		local began = f.start <= death.t + Assists.WINDOW
+		if began and not (death.since and f.finish and f.finish < death.since) then
+			out[#out + 1] = f
+		end
+	end
+	return out
+end
+
 --- Unclaimed deaths the damage meter ties to you: you or your group damaged the
---- player, and they died during the death's own fight or within RECENT after it.
---- A fight over for longer than RECENT is too late to judge: the meter may have
---- moved on, and a missed assist is better than a wrong one.
----@param deaths { guid: string, t: number, kill: EarCollector.Kill, fight: table? }[] unclaimed deaths
----@param damaged table<string, any> enemy players on the meter, by GUID
----@param fight { start: number, finish: number? }|nil the fight for deaths without one, GetTime()
----@param now number GetTime()
+--- player in one of your fights while they were alive (Assists.Fights).
+---@param deaths { guid: string, t: number, since: number?, kill: EarCollector.Kill }[] unclaimed deaths
+---@param fights { start: number, finish: number?, id: any }[] your fights; `id` names each one's meter session
+---@param damaged table<any, table<string, any>|false> enemy players on each session, false when unread
 ---@return EarCollector.Kill[] assists
 ---@return { guid: string, reason: string }[] rejected
-function Assists.FromDamage(deaths, damaged, fight, now)
+function Assists.FromDamage(deaths, fights, damaged)
 	local assists, rejected = {}, {}
 	for _, d in ipairs(deaths) do
-		local reason
-		local f = d.fight or fight
-		if not f then
-			reason = "no fight on record"
-		elseif d.t < f.start - Assists.WINDOW or (f.finish and d.t > f.finish + Assists.RECENT) then
-			reason = "not during or just after your last fight"
-		elseif f.finish and now - f.finish > Assists.RECENT then
-			reason = "too late to judge"
-		elseif damaged[d.guid] == nil then
-			reason = "not on the damage meter"
+		local mine, hit = Assists.Fights(d, fights), false
+		for _, f in ipairs(mine) do
+			local seen = f.id ~= nil and damaged[f.id]
+			hit = hit or (seen and seen[d.guid] ~= nil) or false
 		end
-		if reason then
-			rejected[#rejected + 1] = { guid = d.guid, reason = reason }
-		else
+		if hit then
 			assists[#assists + 1] = d.kill
+		else
+			local reason = #fights == 0 and "no fight on record"
+				or #mine == 0 and (d.since and "no fight of yours since they last died" or "no fight of yours before they died")
+				or "not on the damage meter"
+			rejected[#rejected + 1] = { guid = d.guid, reason = reason }
 		end
 	end
 	return assists, rejected

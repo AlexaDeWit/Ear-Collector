@@ -65,7 +65,7 @@ describe("assists from the damage meter", function()
 		wow.startCombat()
 		wow.meterFight({ { guid = GRIMBASH, name = "Grimbash" } })
 		leaveCombat()
-		wow.advance(ns.Assists.RECENT + 10)
+		wow.advance(70)
 		wow.startCombat()
 		wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
 		wow.fireEvent("UNIT_DIED", VELARIA)
@@ -85,23 +85,35 @@ describe("assists from the damage meter", function()
 		assert.are.same({ "no assist: not on the damage meter" }, decisions("DAMAGE_METER"))
 	end)
 
-	it("counts a death soon after your fight, but not long after", function()
+	it("counts a death after your fight however long after, as you lie dead, say", function()
 		wow.startCombat()
 		wow.meterFight({ { guid = GRIMBASH, name = "Grimbash" }, { guid = VELARIA, name = "Velaria" } })
 		wow.advance(10)
 		leaveCombat()
 		wow.advance(30)
-		wow.fireEvent("UNIT_DIED", GRIMBASH) -- a guard finishes them
+		wow.fireEvent("UNIT_DIED", GRIMBASH) -- your side finishes them
 		wow.advance(ns.Assists.WINDOW + 1)
-		assert.are.equal(1, #ns.db.ears)
-		wow.advance(ns.Assists.RECENT)
+		wow.advance(600)
 		wow.fireEvent("UNIT_DIED", VELARIA)
 		wow.advance(ns.Assists.WINDOW + 1)
+		assert.are.equal(2, #ns.db.ears)
+		assert.are.same({ "new ear (assist, damage)", "new ear (assist, damage)" }, decisions("DAMAGE_METER"))
+	end)
+
+	it("doesn't count damage from before you saw them die, once they're back", function()
+		wow.startCombat()
+		wow.meterFight({ { guid = GRIMBASH, name = "Grimbash" } })
+		leaveCombat()
+		wow.fireEvent("UNIT_DIED", GRIMBASH)
+		wow.advance(ns.Assists.WINDOW + 1)
+		wow.advance(ns.db.settings.campWindow + 1)
+		wow.startCombat() -- they're back, and you fight someone else
+		wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
+		wow.fireEvent("UNIT_DIED", GRIMBASH)
+		wow.advance(ns.Assists.WINDOW + 1)
+		leaveCombat()
 		assert.are.equal(1, #ns.db.ears)
-		assert.are.same({
-			"new ear (assist, damage)",
-			"no assist: not during or just after your last fight",
-		}, decisions("DAMAGE_METER"))
+		assert.are.same({ "new ear (assist, damage)", "no assist: not on the damage meter" }, decisions("DAMAGE_METER"))
 	end)
 
 	it("adds nothing when honor already named the death", function()
@@ -198,36 +210,69 @@ describe("assists from the damage meter", function()
 			return died
 		end
 
-		it("tries again a second later, and dates the ear from the death", function()
+		it("checks when the game lifts it, and dates the ear from the death", function()
 			local died = deathInFight(GRIMBASH, "Grimbash")
 			restrictions.Combat = true
 			leaveCombat()
+			wow.advance(120) -- nothing is lost by waiting
 			assert.are.equal(0, #ns.db.ears)
-			wow.advance(1)
-			restrictions.Combat = nil
-			wow.advance(1)
+			wow.liftRestriction("Combat")
+			wow.advance(ns.DamageMeter.SETTLE)
 			assert.are.equal(1, #ns.db.ears)
 			assert.are.equal(died, ns.db.ears[1].at)
 			assert.are.same({
 				"assist check postponed: the game still reports combat",
-				"assist check postponed: the game still reports combat",
 				"new ear (assist, damage)",
 			}, decisions("DAMAGE_METER"))
 		end)
+	end)
 
-		it("judges nothing too late: a death left waiting past RECENT is let go", function()
-			deathInFight(GRIMBASH, "Grimbash")
-			restrictions.Combat = true
+	describe("a death left waiting through the next fight", function()
+		-- Fight on as soon as a fight ends, before the meter is read, for over a minute.
+		local function fightOn(enemies)
+			wow.endCombat()
+			wow.startCombat()
+			wow.meterFight(enemies)
+			wow.advance(90)
 			leaveCombat()
-			wow.advance(ns.DamageMeter.RETRIES + 1) -- the retries run out
-			restrictions.Combat = nil
-			wow.advance(ns.Assists.RECENT)
-			wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
-			wow.fireEvent("UNIT_DIED", VELARIA) -- a death out of combat checks the queue at once
+		end
+
+		it("is judged by its own fight however long it waited", function()
+			wow.startCombat()
+			wow.meterFight({ { guid = GRIMBASH, name = "Grimbash" } })
+			wow.fireEvent("UNIT_DIED", GRIMBASH)
 			wow.advance(ns.Assists.WINDOW + 1)
+			fightOn({ { guid = VELARIA, name = "Velaria" } })
+			assert.are.equal(1, #ns.db.ears)
+			assert.are.equal("Grimbash", ns.db.ears[1].name)
+			assert.is_true(ns.db.ears[1].fight.read) -- graded from that fight, not the later one
+		end)
+
+		it("takes no damage from a later fight", function()
+			wow.startCombat()
+			wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
+			wow.fireEvent("UNIT_DIED", GRIMBASH) -- someone else's kill
+			wow.advance(ns.Assists.WINDOW + 1)
+			fightOn({ { guid = GRIMBASH, name = "Grimbash" } }) -- back on their feet, and you hit them
 			assert.are.equal(0, #ns.db.ears)
-			local said = decisions("DAMAGE_METER")
-			assert.are.equal("no assist: too late to judge", said[#said - 1])
+			assert.are.same({
+				"assist check postponed: a new fight began",
+				"no assist: not on the damage meter",
+			}, decisions("DAMAGE_METER"))
+		end)
+
+		it("belongs to the fight it happened in, though honor settles after the next began", function()
+			wow.startCombat()
+			wow.meterFight({ { guid = GRIMBASH, name = "Grimbash" } })
+			wow.fireEvent("UNIT_DIED", GRIMBASH)
+			wow.endCombat()
+			wow.advance(ns.Assists.WINDOW + 0.2) -- past the window, before honor settles
+			wow.startCombat()
+			wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
+			wow.advance(10)
+			leaveCombat()
+			assert.are.equal(1, #ns.db.ears)
+			assert.are.equal("Grimbash", ns.db.ears[1].name)
 		end)
 	end)
 
@@ -265,6 +310,37 @@ describe("assists from the damage meter", function()
 		assert.are.equal(1, #ns.db.ears)
 	end)
 
+	it("reads the meter's current fight when it hasn't listed yours yet", function()
+		wow.startCombat()
+		wow.meterFight({ { guid = GRIMBASH, name = "Grimbash" } })
+		_G.C_DamageMeter.GetAvailableCombatSessions = function()
+			return {}
+		end
+		wow.fireEvent("UNIT_DIED", GRIMBASH)
+		wow.advance(ns.Assists.WINDOW + 1)
+		leaveCombat()
+		assert.are.equal(1, #ns.db.ears)
+	end)
+
+	it("reads only the fights the meter still keeps", function()
+		for _ = 1, 3 do
+			wow.startCombat()
+			wow.meterFight({ { guid = VELARIA, name = "Velaria" } })
+			leaveCombat()
+		end
+		table.remove(wow.state().damageMeter.sessions, 1) -- the meter lets its oldest go
+		local read = {}
+		local fromID = _G.C_DamageMeter.GetCombatSessionFromID
+		_G.C_DamageMeter.GetCombatSessionFromID = function(id, kind)
+			read[#read + 1] = id
+			return fromID(id, kind)
+		end
+		wow.fireEvent("UNIT_DIED", GRIMBASH)
+		wow.advance(ns.Assists.WINDOW + 1)
+		table.sort(read)
+		assert.are.same({ 2, 3 }, read)
+	end)
+
 	it("keeps every enemy death of a long brawl for the meter", function()
 		local enemies = {}
 		wow.startCombat()
@@ -282,12 +358,13 @@ describe("assists from the damage meter", function()
 	end)
 
 	it("holds a bounded number of deaths for the meter, and says which it let go", function()
+		ns.DamageMeter.QUEUE_SIZE = 5
 		local deaths = {}
+		wow.startCombat()
 		for i = 1, ns.DamageMeter.QUEUE_SIZE + 5 do
 			local guid = ("Player-1-%08X"):format(i)
-			deaths[i] = { guid = guid, t = 0, kill = { guid = guid, name = "V" .. i } }
+			deaths[i] = { guid = guid, t = wow.state().clock, kill = { guid = guid, name = "V" .. i } }
 		end
-		wow.startCombat()
 		ns.DamageMeter.Queue(deaths)
 		wow.endCombat()
 		_G.C_DamageMeter.IsDamageMeterAvailable = function()

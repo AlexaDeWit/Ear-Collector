@@ -84,6 +84,17 @@ describe("grading an ear from its fight", function()
 			assert.are.equal(1, #ns.Toast.Active())
 		end)
 
+		it("is graded when the game lifts its combat restriction after the fight", function()
+			hardFight()
+			wow.state().restrictions.Combat = true
+			endFight()
+			assert.is_true(ns.db.ears[1].pending)
+			wow.liftRestriction("Combat")
+			wow.advance(ns.DamageMeter.SETTLE)
+			assert.are.equal(3, ns.db.ears[1].quality)
+			assert.are.equal(1, wow.printed("You collected"))
+		end)
+
 		it("keeps its ungraded grade when the meter has no record", function()
 			endFight()
 			local ear = ns.db.ears[1]
@@ -145,12 +156,13 @@ describe("grading an ear from its fight", function()
 			assert.is_true(ns.db.ears[1].fight.read)
 		end)
 
-		it("doesn't grade a kill long after a fight from it", function()
+		it("grades a kill after your fight from it however long after, if they were in it", function()
 			aFight()
-			wow.advance(ns.Assists.RECENT + 1)
-			wow.fireEvent("PARTY_KILL", ME, GRIMBASH) -- your group's kill, say, while you weren't fighting
-			assert.is_false(ns.db.ears[1].fight.read)
-			assert.are.equal(2, ns.db.ears[1].quality)
+			wow.advance(600)
+			wow.fireEvent("PARTY_KILL", ME, GRIMBASH) -- your last hit lands as you die, say
+			assert.is_true(ns.db.ears[1].fight.read)
+			wow.fireEvent("PARTY_KILL", ME, KORGA) -- someone the fight never touched
+			assert.is_false(ns.db.ears[2].fight.read)
 		end)
 
 		it("doesn't grade a fight the meter kept no record of from the one before", function()
@@ -180,17 +192,32 @@ describe("grading an ear from its fight", function()
 			assert.is_true(ns.db.ears[1].fight.read)
 		end)
 
-		it("ignores a report long after the fight, or one it can't read", function()
+		it("ignores a report it can't read, and keeps the fight's own after it ends", function()
 			hardFight({ { guid = KORGA, name = "Korga" } }) -- an earlier fight, without the victim
+			hardFight() -- this fight's
 			wow.startCombat()
 			wow.fireEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, wow.secret())
+			wow.fireEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 2)
 			wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
 			wow.endCombat()
-			wow.advance(ns.DamageMeter.LATE + 1)
-			wow.fireEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 1)
-			assert.is_false(ns.db.ears[1].fight.read)
-			assert.is_nil(ns.DamageMeter.SessionOf(ns.DamageMeter.Fight()))
+			wow.fireEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 1) -- your group fights on in another
+			wow.advance(ns.DamageMeter.SETTLE)
+			assert.is_true(ns.db.ears[1].fight.read)
+			assert.are.equal(2, ns.DamageMeter.SessionOf(ns.DamageMeter.Fight()))
 			assert.are.equal(0, #ns.db.errors)
+		end)
+
+		it("takes the first report after the fight when none came during it", function()
+			hardFight({ { guid = KORGA, name = "Korga" } }) -- an earlier fight, without the victim
+			wow.startCombat()
+			wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+			wow.endCombat()
+			hardFight()
+			wow.fireEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 2)
+			hardFight({ { guid = KORGA, name = "Korga" } }) -- your group fights on in another
+			wow.fireEvent("DAMAGE_METER_COMBAT_SESSION_UPDATED", 0, 3)
+			wow.advance(ns.DamageMeter.SETTLE)
+			assert.are.equal(2, ns.DamageMeter.SessionOf(ns.DamageMeter.Fight()))
 		end)
 
 		it("grades a kill in a brawl that comes and goes from the meter's one session for it", function()

@@ -239,6 +239,13 @@ function wow.endCombat()
 	wow.fireEvent("PLAYER_REGEN_ENABLED")
 end
 
+--- The game lifts an addon restriction (an Enum.AddOnRestrictionType name), as
+--- the client reports it.
+function wow.liftRestriction(name)
+	state.restrictions[name] = nil
+	wow.fireEvent("ADDON_RESTRICTION_STATE_CHANGED", _G.Enum.AddOnRestrictionType[name], 0)
+end
+
 --- Your honorable-kill count goes up by `n`, as the client reports it.
 function wow.honorableKill(n)
 	state.lifetimeHonorableKills = state.lifetimeHonorableKills + (n or 1)

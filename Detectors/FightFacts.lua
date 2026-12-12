@@ -5,13 +5,13 @@
 -- graded and announced when combat ends. One taken out of combat is graded at once.
 local _, ns = ...
 
-local Appraisal, Assists, Context, DamageMeter, Errors = ns.Appraisal, ns.Assists, ns.Context, ns.DamageMeter, ns.Errors
+local Appraisal, Context, DamageMeter, Errors = ns.Appraisal, ns.Context, ns.DamageMeter, ns.Errors
 local Readable = Context.Readable
 
 local FightFacts = {}
 ns.FightFacts = FightFacts
 
-FightFacts.PENDING = 20 -- ears waiting for their fight to end, at most
+FightFacts.PENDING = 1000 -- ears waiting for their fight to end, at most
 
 local pending = {} ---@type table[] { ear, kill, fight, secs, health, shown }
 local scheduled = false
@@ -333,7 +333,7 @@ local function settle()
 	scheduled = false
 	local db = ns.db
 	if not db or Context.InCombat() then
-		return -- the next PLAYER_REGEN_ENABLED schedules another
+		return -- leaving combat, or the game lifting its combat restriction, settles again
 	end
 	local entries = pending
 	pending = {}
@@ -352,10 +352,7 @@ local settleWrapped = Errors.Wrap("fight facts", settle)
 ---@param kill EarCollector.Kill with `appraise` set (Appraisal.Appraise's kill)
 ---@return boolean waiting true when the ear waits for its fight to end
 function FightFacts.Hold(db, ear, kill)
-	local fight = DamageMeter.Fight()
-	if fight and fight.finish and GetTime() - fight.finish > Assists.RECENT then
-		fight = nil -- your last fight ended well before this kill, so it isn't this kill's fight
-	end
+	local fight = kill.during or DamageMeter.Fight() -- an assist judged late keeps its own fight
 	local entry = { ear = ear, kill = kill, fight = fight, health = victimHealth(ear.guid) }
 	if fight and fight.start then
 		entry.secs = (fight.finish or GetTime()) - fight.start
@@ -369,13 +366,22 @@ function FightFacts.Hold(db, ear, kill)
 	if #pending > FightFacts.PENDING then
 		local oldest = table.remove(pending, 1)
 		oldest.ear.pending = nil -- keeps its ungraded grade
+		ns.Trace(db, "APPRAISAL", nil, oldest.ear.guid, "too many ears waiting: graded by the kill alone")
 	end
 	return true
 end
 
-ns.On("PLAYER_REGEN_ENABLED", function()
+local function settleSoon()
 	if #pending > 0 and not scheduled then
 		scheduled = true
 		C_Timer.After(DamageMeter.SETTLE, settleWrapped)
+	end
+end
+
+ns.On("PLAYER_REGEN_ENABLED", settleSoon)
+-- The game may lift its combat restriction after you leave combat.
+ns.On("ADDON_RESTRICTION_STATE_CHANGED", function(kind, state)
+	if Context.CombatLifted(kind, state) then
+		settleSoon()
 	end
 end)

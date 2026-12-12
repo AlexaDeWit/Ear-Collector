@@ -164,55 +164,74 @@ describe("Assists", function()
 		end)
 
 		describe("from the damage meter", function()
-			local function kill(guid, t)
-				return { guid = guid, t = t, kill = { guid = guid, name = guid } }
+			local function unclaimed(guid, t, since)
+				return { guid = guid, t = t, since = since, kill = { guid = guid, name = guid } }
 			end
+			local fights = { { start = 100, finish = 130, id = 1 }, { start = 500, finish = 520, id = 2 } }
+			local damaged = { [1] = { [GRIMBASH] = "Grimbash" }, [2] = { [VELARIA] = false } }
 
-			it("names a death you damaged during your fight or soon after", function()
-				local fight = { start = 100, finish = 130 }
+			it("names a death you damaged in any fight while they were alive, however long ago", function()
 				local assists, rejected = Assists.FromDamage({
-					kill(GRIMBASH, 99), -- just before the fight started
-					kill(VELARIA, 130 + Assists.RECENT),
-				}, { [GRIMBASH] = "Grimbash", [VELARIA] = false }, fight, 130 + Assists.RECENT)
-				assert.are.equal(2, #assists)
-				assert.are.same({}, rejected)
+					unclaimed(GRIMBASH, 5000),
+					unclaimed(VELARIA, 99 + 500), -- after the fight they were in
+					unclaimed(ALLY, 120),
+				}, fights, damaged)
+				assert.are.same({ GRIMBASH, VELARIA }, { assists[1].guid, assists[2].guid })
+				assert.are.same({ { guid = ALLY, reason = "not on the damage meter" } }, rejected)
 			end)
 
-			it("rejects a death you didn't damage, or outside your fight", function()
-				local fight = { start = 100, finish = 130 }
+			it("counts only fights from when you saw them die before", function()
 				local _, rejected = Assists.FromDamage({
-					kill(GRIMBASH, 120),
-					kill(VELARIA, 100 - Assists.WINDOW - 1),
-					kill(ALLY, 130 + Assists.RECENT + 1),
-				}, { [VELARIA] = "Velaria", [ALLY] = "Ally" }, fight, 130 + Assists.RECENT)
+					unclaimed(GRIMBASH, 5000, 200), -- they died after the fight you hit them in
+					unclaimed(VELARIA, 5000, 600),
+				}, fights, damaged)
 				assert.are.same({
 					{ guid = GRIMBASH, reason = "not on the damage meter" },
-					{ guid = VELARIA, reason = "not during or just after your last fight" },
-					{ guid = ALLY, reason = "not during or just after your last fight" },
+					{ guid = VELARIA, reason = "no fight of yours since they last died" },
 				}, rejected)
 			end)
 
-			it("names nothing before your first fight, and counts a fight still going", function()
-				local _, rejected = Assists.FromDamage({ kill(GRIMBASH, 100) }, { [GRIMBASH] = "Grimbash" }, nil, 100)
-				assert.are.same({ { guid = GRIMBASH, reason = "no fight on record" } }, rejected)
-				local assists = Assists.FromDamage(
-					{ kill(GRIMBASH, 500) },
-					{ [GRIMBASH] = "Grimbash" },
-					{ start = 100 },
-					5000
-				)
+			it("counts the fight they died and came back in, which the meter can't split", function()
+				local assists = Assists.FromDamage({ unclaimed(GRIMBASH, 140, 120) }, fights, damaged)
 				assert.are.equal(1, #assists)
 			end)
 
-			it("is too late to judge a death whose fight ended over RECENT seconds before", function()
-				local fight = { start = 100, finish = 130 }
-				local _, rejected = Assists.FromDamage(
-					{ kill(GRIMBASH, 120) },
-					{ [GRIMBASH] = "Grimbash" },
-					fight,
-					131 + Assists.RECENT
-				)
-				assert.are.same({ { guid = GRIMBASH, reason = "too late to judge" } }, rejected)
+			it("names nothing before your first fight, and counts a fight still going", function()
+				local _, rejected = Assists.FromDamage({ unclaimed(GRIMBASH, 50) }, fights, damaged)
+				assert.are.same({ { guid = GRIMBASH, reason = "no fight of yours before they died" } }, rejected)
+				_, rejected = Assists.FromDamage({ unclaimed(GRIMBASH, 50) }, {}, damaged)
+				assert.are.same({ { guid = GRIMBASH, reason = "no fight on record" } }, rejected)
+				local going = { { start = 100, id = 1 } }
+				assert.are.equal(1, #Assists.FromDamage({ unclaimed(GRIMBASH, 5000) }, going, damaged))
+			end)
+
+			it("treats a session it couldn't read as no damage", function()
+				local _, rejected = Assists.FromDamage({ unclaimed(GRIMBASH, 140) }, fights, { [1] = false })
+				assert.are.same({ { guid = GRIMBASH, reason = "not on the damage meter" } }, rejected)
+			end)
+		end)
+
+		describe("when you saw each player die", function()
+			it("gives the death before, once per death however it was reported", function()
+				assert.is_nil(Assists.Died(tracker, GRIMBASH, 100))
+				assert.is_nil(Assists.Died(tracker, GRIMBASH, 101)) -- the same death again
+				assert.are.equal(100, Assists.Died(tracker, GRIMBASH, 300))
+				assert.are.equal(300, Assists.Died(tracker, GRIMBASH, 900))
+				assert.is_nil(Assists.Died(tracker, VELARIA, 900))
+			end)
+
+			it("counts your group's kills too", function()
+				Assists.NoteGroupKill(tracker, GRIMBASH, 100)
+				assert.are.equal(100, Assists.Died(tracker, GRIMBASH, 300))
+			end)
+
+			it("remembers a bounded number of players", function()
+				Assists.LIVES = 2
+				for _, guid in ipairs({ GRIMBASH, VELARIA, ALLY, GROUPMATE, ME }) do
+					Assists.Died(tracker, guid, 100) -- every second player, the older half goes
+				end
+				assert.is_nil(Assists.Died(tracker, GRIMBASH, 300))
+				assert.are.equal(100, Assists.Died(tracker, GROUPMATE, 300))
 			end)
 		end)
 	end)
