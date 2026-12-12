@@ -119,6 +119,12 @@ damaged the victim or earned honor for it.
    outside your group finish them. When you leave combat, chat shows a line
    ending in `new ear (assist, damage)`, and a grey assist ear drops. If the
    line ends in `no assist:` instead, take a screenshot: it says why.
+5. Before a big battle, type `/ears debug`. Fight beside players of your own
+   faction who aren't in your group. Players of your faction who die get no
+   line in chat. Afterwards, send your saved files, and say roughly how many
+   enemy players died around you and how many ears you got. Lines ending in
+   `too many deaths waiting for the meter` or `too late to judge` mean the
+   addon missed kills.
 
 ## Your deaths
 

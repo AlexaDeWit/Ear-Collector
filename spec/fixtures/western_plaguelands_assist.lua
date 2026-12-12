@@ -6,6 +6,7 @@ local VICTIM = "Player-6936-0000AB12"
 
 return {
 	setup = {
+		faction = "Horde", -- the victim was a Gnome
 		playerLevel = 52,
 		mapID = 1422,
 		zone = "Western Plaguelands",

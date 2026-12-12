@@ -11,7 +11,7 @@ local DamageMeter = {}
 ns.DamageMeter = DamageMeter
 
 DamageMeter.SETTLE = 0.5 -- seconds after combat ends before reading the meter
-DamageMeter.QUEUE_SIZE = 20 -- unclaimed deaths waiting for a check, at most
+DamageMeter.QUEUE_SIZE = 100 -- unclaimed deaths waiting for a check, at most
 DamageMeter.LATE = 5 -- seconds after combat ends that the meter may still update the fight's session
 DamageMeter.RETRIES = 3 -- checks a second apart while the game still reports combat after it ended
 
@@ -197,7 +197,10 @@ function DamageMeter.Queue(deaths)
 		death.fight = death.fight or fight -- the fight it happened in, or after
 		queue[#queue + 1] = death
 		if #queue > DamageMeter.QUEUE_SIZE then
-			table.remove(queue, 1)
+			local dropped = table.remove(queue, 1)
+			if ns.db then
+				ns.Trace(ns.db, "DAMAGE_METER", nil, dropped.guid, "no assist: too many deaths waiting for the meter")
+			end
 		end
 	end
 	if #queue == 0 then

@@ -84,7 +84,11 @@ ns.On("UNIT_DIED", function(guid)
 	if not Readable(inGroup) or inGroup then
 		return
 	end
-	if not Context.Current(db.settings) then
+	local counts, _, pvpType = Context.Current(db.settings)
+	if not counts then
+		return
+	elseif ns.OnYourSide(guid, pvpType) then
+		ns.TraceRoutine(db, "UNIT_DIED", nil, guid, "on your side: never an assist")
 		return
 	end
 	local kill = ns.VictimDetails(guid)
