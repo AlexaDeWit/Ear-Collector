@@ -326,7 +326,7 @@ function Toast.ShowDeath(death, debt)
 	if debt >= ns.Deaths.VENGEANCE then
 		toast.detail:SetText(L.VENGEANCE_OWED:format(ns.QUALITY[5].color))
 	else
-		toast.detail:SetText(ns.L.REVENGE_OWED)
+		toast.detail:SetText(debt > 0 and L.REVENGE_OWED or "")
 	end
 	present(toast)
 end

@@ -1,5 +1,5 @@
--- Helpers shared by the detectors: reading a victim's details without touching
--- secret values, and the /ears debug decision log.
+-- Helpers shared by the detectors: reading a victim's details and their side
+-- without touching secret values, and the /ears debug decision log.
 local _, ns = ...
 
 local Context, Chat, Database, Errors = ns.Context, ns.Chat, ns.Database, ns.Errors
@@ -96,6 +96,33 @@ function ns.TraceRoutine(db, event, source, target, decision, key)
 	end
 end
 
+-- The faction each race fights for (docs/forever-api.md, "Races and icons").
+-- Skyborne isn't here: which side a Skyborne player is on isn't known.
+local FACTION = {
+	Human = "Alliance",
+	Dwarf = "Alliance",
+	Gnome = "Alliance",
+	NightElf = "Alliance",
+	Orc = "Horde",
+	Scourge = "Horde",
+	Troll = "Horde",
+	Tauren = "Horde",
+}
+
+--- Whether the player `guid` is on your side here, by their race: never in a
+--- free-for-all area, where anyone outside your group can be an enemy. A race
+--- the game hides, or one not tied to a faction, could be either.
+---@param guid string a readable player GUID
+---@param pvpType string|nil Context.Current's third return
+---@return boolean
+function ns.OnYourSide(guid, pvpType)
+	if pvpType == "arena" then
+		return false
+	end
+	local race, yours = select(4, GetPlayerInfoByGUID(guid)), UnitFactionGroup("player")
+	return Readable(race) and Readable(yours) and FACTION[race] == yours
+end
+
 --- What the client will tell us about a dead player, as the start of an ear.
 --- Returns nil when the details are hidden.
 ---@param guid string a readable player GUID
@@ -140,10 +167,11 @@ end
 ---@param db table
 ---@param killer EarCollector.Kill
 ---@param spell string?
+---@param at number? server time you died; now when not given
 ---@return EarCollector.Death death
 ---@return integer debt
-function ns.RecordDeath(db, killer, spell)
-	local death, debt = ns.Deaths.Record(db, killer, GetServerTime(), spell)
+function ns.RecordDeath(db, killer, spell, at)
+	local death, debt = ns.Deaths.Record(db, killer, at or GetServerTime(), spell)
 	-- UI work runs in its own Errors.Call: a UI bug must never switch off detection.
 	if db.settings.announce then
 		Errors.Call("chat", Chat.AnnounceDeath, death, debt)

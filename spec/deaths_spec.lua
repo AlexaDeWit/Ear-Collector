@@ -37,6 +37,7 @@ describe("deaths and vengeance", function()
 
 	describe("recording who killed you", function()
 		it("records an enemy player in view who landed the killing blow", function()
+			local died = wow.state().now
 			die({ target = GRIMBASH }, recap("Grimbash"))
 			local death = ns.db.deaths[1]
 			assert.are.equal(GRIMBASH, death.guid)
@@ -46,7 +47,7 @@ describe("deaths and vengeance", function()
 			assert.are.equal(60, death.level)
 			assert.are.equal("Hillsbrad Foothills", death.zone)
 			assert.are.equal("Mortal Strike", death.spell)
-			assert.are.equal(wow.state().now, death.at)
+			assert.are.equal(died, death.at) -- when you died, not when the recap was read
 			assert.matches(
 				"Grimbash|r killed you%. Revenge owed: their next ear is worth more%.$",
 				wow.state().printed[#wow.state().printed]
@@ -228,6 +229,20 @@ describe("deaths and vengeance", function()
 				text[#text + 1] = line.text or line.left
 			end
 			assert.matches("\nVengeance for 3 deaths\n", table.concat(text, "\n"))
+		end)
+
+		it("owes nothing when their ear came as you died", function()
+			local died = wow.state().now
+			wow.state().units.target = GRIMBASH
+			wow.state().recap = recap("Grimbash")
+			wow.fireEvent("PLAYER_DEAD")
+			wow.fireEvent("PARTY_KILL", ME, GRIMBASH) -- your last hit lands as you fall
+			wow.state().now = died + 1 -- the recap is read in the next second
+			wow.advance(ns.DeathWatch.RECAP_DELAY)
+			assert.are.equal(died, ns.db.deaths[1].at)
+			assert.are.equal(0, ns.Deaths.Debt(ns.db, GRIMBASH))
+			assert.matches("Grimbash|r killed you%.$", wow.state().printed[#wow.state().printed])
+			assert.are.equal("", ns.Toast.Active()[1].detail:GetText())
 		end)
 
 		it("clears the debt once taken", function()

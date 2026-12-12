@@ -60,7 +60,7 @@ function ns.OnPartyKill(attackerGUID, targetGUID)
 	end
 	-- Location first: inside a dungeon every mob kill is hidden, and those
 	-- aren't kills the game hid from us in a place where they'd count.
-	local counts, reason = Context.Current(db.settings)
+	local counts, reason, pvpType = Context.Current(db.settings)
 	if not counts then
 		traceRoutine(reason)
 		return
@@ -81,6 +81,10 @@ function ns.OnPartyKill(attackerGUID, targetGUID)
 	end
 	local by, killerName = ns.ClassifyKiller(attackerGUID)
 	if not by then
+		if ns.OnYourSide(targetGUID, pvpType) then
+			traceRoutine("on your side: never an assist")
+			return
+		end
 		-- Not ours, but if honor credit arrives for it, it's an assist.
 		Assists.NoteDeath(ns.assistTracker, { guid = targetGUID, t = GetTime(), kill = kill })
 		ns.ScheduleAssistCheck()

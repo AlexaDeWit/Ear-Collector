@@ -89,7 +89,8 @@ end
 --- Read the recap and record the death if the killing blow was an enemy player
 --- seen at the moment of death, or one the damage meter says you hit.
 ---@param seen table<string, string|false>
-local function readRecap(seen)
+---@param at number server time you died
+local function readRecap(seen, at)
 	local db = ns.db
 	if not db then
 		return
@@ -139,7 +140,7 @@ local function readRecap(seen)
 		ns.Trace(db, "PLAYER_DEAD", name, guid, "killer's details hidden")
 		return
 	end
-	local _, debt = ns.RecordDeath(db, killer, spell)
+	local _, debt = ns.RecordDeath(db, killer, spell, at)
 	ns.Trace(
 		db,
 		"PLAYER_DEAD",
@@ -159,11 +160,11 @@ ns.On("PLAYER_DEAD", function()
 		ns.Trace(db, "PLAYER_DEAD", nil, nil, "ignored: " .. reason, true)
 		return
 	end
-	local seen = DeathWatch.EnemiesInView()
+	local seen, at = DeathWatch.EnemiesInView(), GetServerTime()
 	C_Timer.After(
 		DeathWatch.RECAP_DELAY,
 		Errors.Wrap("death recap", function()
-			readRecap(seen)
+			readRecap(seen, at)
 		end)
 	)
 end)

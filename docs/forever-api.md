@@ -46,7 +46,8 @@ confirm are marked, and `docs/in-game-tests.md` tests them.
   kill). *Needs the game:* the same for an enemy player, and whether a pet's kill
   names the pet or its owner.
 - **`UNIT_DIED(guid)`** fires for units that die near you. Most are creatures,
-  whose GUIDs are secret.
+  whose GUIDs are secret. Players on your own side die near you too, and the
+  event doesn't say which side they were on.
 - **Group membership:** `C_PartyInfo.IsGUIDInGroup(guid)`. The global
   `IsGUIDInGroup` is a deprecation shim. Group pets have no GUID lookup, so
   their tokens (`partypetN`, `raidpetN`) are compared one by one.
@@ -168,7 +169,12 @@ addons such as Details read them instead of a combat log.
 ## Races and icons
 
 - Race tokens: `Human`, `Dwarf`, `Gnome`, `NightElf`, `Scourge`, `Orc`, `Troll`,
-  `Tauren`, `Skyborne`.
+  `Tauren`, `Skyborne`. `GetPlayerInfoByGUID` gives a player's race token, but
+  no API gives their faction from a GUID.
+- `Human`, `Dwarf`, `Gnome` and `NightElf` fight for the Alliance, and `Orc`,
+  `Scourge`, `Troll` and `Tauren` for the Horde. Blizzard's tutorial data lists
+  `Skyborne` apart from both (`Blizzard_NewPlayerExperience/Camelot/Blizzard_TutorialData.lua`).
+  *Needs the game:* which side a Skyborne player fights for.
 - Race icons are the atlases `raceicon-<race>-<male|female>` (`GetRaceAtlas` in
   `Blizzard_SharedXML`), with `Scourge` as `undead`. An icon for Skyborne isn't
   confirmed, so check `C_Texture.GetAtlasInfo` before using one.

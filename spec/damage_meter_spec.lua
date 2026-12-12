@@ -265,7 +265,23 @@ describe("assists from the damage meter", function()
 		assert.are.equal(1, #ns.db.ears)
 	end)
 
-	it("holds a bounded number of deaths for the meter", function()
+	it("keeps every enemy death of a long brawl for the meter", function()
+		local enemies = {}
+		wow.startCombat()
+		for i = 1, 40 do
+			local guid = ("Player-4395-%08X"):format(0x1000 + i)
+			wow.addPlayer(guid, { name = "Brawler " .. i, class = "Warrior", race = "Orc", level = 60 })
+			enemies[i] = { guid = guid, name = "Brawler " .. i }
+			wow.fireEvent("UNIT_DIED", guid)
+			wow.advance(2)
+		end
+		wow.meterFight(enemies)
+		leaveCombat()
+		wow.advance(ns.Assists.WINDOW + 1) -- the last death's matching
+		assert.are.equal(40, #ns.db.ears)
+	end)
+
+	it("holds a bounded number of deaths for the meter, and says which it let go", function()
 		local deaths = {}
 		for i = 1, ns.DamageMeter.QUEUE_SIZE + 5 do
 			local guid = ("Player-1-%08X"):format(i)
@@ -278,7 +294,10 @@ describe("assists from the damage meter", function()
 			return false
 		end
 		wow.advance(ns.DamageMeter.SETTLE)
-		assert.are.equal(ns.DamageMeter.QUEUE_SIZE, #decisions("DAMAGE_METER"))
+		local said = decisions("DAMAGE_METER")
+		assert.are.equal(ns.DamageMeter.QUEUE_SIZE + 5, #said)
+		assert.are.equal("no assist: too many deaths waiting for the meter", said[5])
+		assert.are.equal("no assist: damage meter unavailable", said[6])
 	end)
 
 	describe("finding who killed you", function()
