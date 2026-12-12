@@ -590,6 +590,13 @@ L.TALE_GRUDGE = {
 	"They'd made a habit of putting me down. I broke it.",
 	"They kept coming for me. That ended here.",
 }
+-- A slight or a grudge settled in a fight that cost you your life. True whoever
+-- fell first, and whoever finished them.
+L.TALE_TRADED = {
+	"I went down, but so did they. The score is settled.",
+	"It cost me my life, but they paid in full.",
+	"Neither of us walked away from that one. Call it even.",
+}
 -- A grudge you held, settled. It doesn't end the grudge, which stays until you
 -- let it go.
 L.TALE_HELD = {

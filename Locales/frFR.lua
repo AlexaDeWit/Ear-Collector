@@ -568,6 +568,11 @@ L.TALE_GRUDGE = {
 	"Me mettre au tapis, c'était devenu une habitude. Je l'ai brisée.",
 	"Ça revenait sans cesse à la charge. Ça s'est arrêté là.",
 }
+L.TALE_TRADED = {
+	"J'ai mordu la poussière, mais en face aussi. Les comptes sont réglés.",
+	"Ça m'a coûté la vie, mais la dette a été payée rubis sur l'ongle.",
+	"Ni moi ni en face, personne n'a survécu. Match nul.",
+}
 L.TALE_HELD = {
 	"Je n'avais rien oublié.",
 	"Certains noms restent gravés. Le sien en fait partie.",

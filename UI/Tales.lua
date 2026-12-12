@@ -60,7 +60,8 @@ function Tales.Story(ear)
 	local group, told, by = (fight.allies or 1) > 1, {}, {}
 	for _, r in ipairs(ns.Reasons.List(fight, ear)) do
 		if r.key == "revenge" then
-			return pick(debt >= 2 and L.TALE_GRUDGE or L.TALE_SLIGHT, ear)
+			-- A slight or a grudge says this time went your way, so a fight you died in is a trade.
+			return pick(fight.died == true and L.TALE_TRADED or debt >= 2 and L.TALE_GRUDGE or L.TALE_SLIGHT, ear)
 		elseif r.key == "held" then
 			return pick(L.TALE_HELD, ear)
 		end
