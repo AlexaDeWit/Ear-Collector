@@ -11,9 +11,8 @@ local DamageMeter = {}
 ns.DamageMeter = DamageMeter
 
 DamageMeter.SETTLE = 0.5 -- seconds after combat ends before reading the meter
-DamageMeter.QUEUE_SIZE = 100 -- unclaimed deaths waiting for a check, at most
+DamageMeter.QUEUE_SIZE = 1000 -- unclaimed deaths waiting for a check, at most
 DamageMeter.LATE = 5 -- seconds after combat ends that the meter may still update the fight's session
-DamageMeter.RETRIES = 3 -- checks a second apart while the game still reports combat after it ended
 
 local fight -- your latest fight: { start, finish } in GetTime(), and how to find its meter session
 local queue = {} -- unclaimed deaths waiting for the meter
@@ -42,9 +41,10 @@ end
 --- meter sessions `sessionIDs` names), by GUID, with their name when it's
 --- readable (false when not).
 ---@param sessionIDs table<number, true>? more sessions to read
+---@param only boolean? read those sessions alone, not your latest fight
 ---@return table<string, string|false>|nil damaged nil when the meter can't be read
 ---@return string|nil reason why it can't
-function DamageMeter.EnemyPlayers(sessionIDs)
+function DamageMeter.EnemyPlayers(sessionIDs, only)
 	local meter = C_DamageMeter
 	local types = Enum.DamageMeterType
 	local sessionTypes = Enum.DamageMeterSessionType
@@ -83,8 +83,11 @@ function DamageMeter.EnemyPlayers(sessionIDs)
 			end
 		end
 	end
-	read(meter.GetCombatSessionFromType(sessionTypes.Current, types.EnemyDamageTaken))
-	local ids = { [latestSessionID(meter.GetAvailableCombatSessions()) or false] = true }
+	local ids = {}
+	if not only then
+		read(meter.GetCombatSessionFromType(sessionTypes.Current, types.EnemyDamageTaken))
+		ids[latestSessionID(meter.GetAvailableCombatSessions()) or false] = true
+	end
 	for id in pairs(sessionIDs or {}) do
 		ids[id] = true
 	end
@@ -104,6 +107,16 @@ end
 ---@return table|nil
 function DamageMeter.Fight()
 	return fight
+end
+
+--- The fight something happening now belongs to: the one you're in, or your
+--- last if it ended within Assists.RECENT. Nil otherwise.
+---@return table|nil
+function DamageMeter.Recent()
+	if fight and (not fight.finish or GetTime() - fight.finish <= Assists.RECENT) then
+		return fight
+	end
+	return nil
 end
 
 local function newestSession()
@@ -129,43 +142,16 @@ function DamageMeter.SessionOf(f)
 	return newest ~= f.before and newest or nil
 end
 
-local schedule
-
-local function check(tries)
-	checkScheduled = false
-	local db = ns.db
-	if not db or #queue == 0 then
-		return
-	elseif Context.InCombat() then
-		-- In a new fight, leaving it schedules another check. Otherwise combat
-		-- ended and the game says so late: try again shortly, a few times.
-		if fight and not fight.finish then
-			ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: a new fight began")
-		else
-			ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: the game still reports combat")
-			if (tries or 0) < DamageMeter.RETRIES then
-				schedule(1, (tries or 0) + 1)
-			end
-		end
-		return
-	end
-	local deaths = queue
-	queue = {}
-	local sessionIDs = {}
-	for _, death in ipairs(deaths) do
-		local id = DamageMeter.SessionOf(death.fight)
-		if id then
-			sessionIDs[id] = true
-		end
-	end
-	local damaged, reason = DamageMeter.EnemyPlayers(sessionIDs)
+-- Judge `deaths` by what the meter read: `damaged`, or why it couldn't.
+-- `own`: it read their fight's own session alone.
+local function judge(db, deaths, damaged, reason, own)
 	if not damaged then
 		for _, death in ipairs(deaths) do
 			ns.Trace(db, "DAMAGE_METER", nil, death.guid, "no assist: " .. tostring(reason))
 		end
 		return
 	end
-	local assists, rejected = Assists.FromDamage(deaths, damaged, fight, GetTime())
+	local assists, rejected = Assists.FromDamage(deaths, damaged, fight, GetTime(), own)
 	for _, kill in ipairs(assists) do
 		kill.by = "assist"
 		local _, isNew = ns.Collect(db, kill)
@@ -176,25 +162,62 @@ local function check(tries)
 	end
 end
 
+local function check()
+	checkScheduled = false
+	local db = ns.db
+	if not db or #queue == 0 then
+		return
+	elseif Context.InCombat() then
+		-- Leaving combat, or the game lifting its combat restriction, checks again.
+		local why = fight and not fight.finish and "a new fight began" or "the game still reports combat"
+		ns.Trace(db, "DAMAGE_METER", nil, nil, "assist check postponed: " .. why)
+		return
+	end
+	local deaths, now = queue, GetTime()
+	queue = {}
+	-- A death whose fight ended long ago is judged by that fight's own session
+	-- alone, so a later fight can't lend it damage. The rest are read together.
+	local current, sessionIDs, late, order = {}, {}, {}, {}
+	for _, death in ipairs(deaths) do
+		local f, id = death.fight, DamageMeter.SessionOf(death.fight)
+		if id and f.finish and now - f.finish > Assists.RECENT then
+			if not late[id] then
+				late[id], order[#order + 1] = {}, id
+			end
+			table.insert(late[id], death)
+		else
+			current[#current + 1] = death
+			if id then
+				sessionIDs[id] = true
+			end
+		end
+	end
+	if #current > 0 then
+		judge(db, current, DamageMeter.EnemyPlayers(sessionIDs))
+	end
+	for _, id in ipairs(order) do
+		local damaged, reason = DamageMeter.EnemyPlayers({ [id] = true }, true)
+		judge(db, late[id], damaged, reason, true)
+	end
+end
+
 local checkWrapped = Errors.Wrap("damage meter", check)
 
-function schedule(delay, tries)
+local function schedule(delay)
 	if checkScheduled then
 		return
 	end
 	checkScheduled = true
-	C_Timer.After(delay, function()
-		checkWrapped(tries)
-	end)
+	C_Timer.After(delay, checkWrapped)
 end
 
---- Hold deaths no honor named until the meter can say whether you took part.
---- Out of combat, with your last fight settled on the meter, they're checked at
---- once. Runs inside Errors.Call.
+--- Hold deaths no honor named until the meter can say whether you took part,
+--- however long that takes. Out of combat, with your last fight settled on the
+--- meter, they're checked at once. Runs inside Errors.Call.
 ---@param deaths { guid: string, t: number, kill: EarCollector.Kill, fight: table? }[]
 function DamageMeter.Queue(deaths)
 	for _, death in ipairs(deaths) do
-		death.fight = death.fight or fight -- the fight it happened in, or after
+		death.fight = death.fight or death.kill.during or fight -- the fight it happened in, or after
 		queue[#queue + 1] = death
 		if #queue > DamageMeter.QUEUE_SIZE then
 			local dropped = table.remove(queue, 1)
@@ -237,6 +260,13 @@ ns.On("PLAYER_REGEN_ENABLED", function()
 		fight.finish = GetTime()
 	end
 	if #queue > 0 then
+		schedule(DamageMeter.SETTLE)
+	end
+end)
+
+-- The game may lift its combat restriction after you leave combat.
+ns.On("ADDON_RESTRICTION_STATE_CHANGED", function(kind, state)
+	if #queue > 0 and Context.CombatLifted(kind, state) then
 		schedule(DamageMeter.SETTLE)
 	end
 end)

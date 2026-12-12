@@ -115,9 +115,13 @@ at once, from your last fight only if it ended within `Assists.RECENT` (60
 seconds), so a kill your group makes while you aren't fighting isn't graded from
 an old fight. In combat it waits in silence, however long the fight runs, so
 nothing distracts you mid-fight: no chat line, no pop-up. A camped repeat in
-combat goes unsaid too. When combat ends (`PLAYER_REGEN_ENABLED`, then
-`DamageMeter.SETTLE`) the meter's views for that fight are read once, every
-waiting ear is graded, and each gets its chat line and pop-up. A fight's record
+combat goes unsaid too. When combat ends (`PLAYER_REGEN_ENABLED`, or the game
+lifting its combat restriction if that comes later, then `DamageMeter.SETTLE`)
+the meter's views for that fight are read once, every waiting ear is graded,
+and each gets its chat line and pop-up. Up to `FightFacts.PENDING` (1000) ears
+wait; past that the oldest keeps the grade from the kill alone, and the debug
+log says so. An assist is graded from the fight its victim died in, even when
+the meter decides it after a later fight. A fight's record
 grades an ear only if the victim is in it. When the fight's own session doesn't
 have them (a brawl that comes and goes, kept as one session by the meter), the
 meter's current fight serves, if they're in it. With
@@ -195,15 +199,19 @@ A death no credit named is unclaimed, and the damage meter decides it
   the death came during your fight or within `Assists.RECENT` (60) seconds after
   it ended. Grey victims give no honor, so this is the only way they become
   assists.
-- The meter's data is secret in combat, so unclaimed deaths wait until combat
-  ends. Up to `DamageMeter.QUEUE_SIZE` (100) wait, enough for a long battle;
-  past that the oldest is let go, and the debug log says so. A death after
-  your fight is checked as soon as it's unclaimed. If the game still reports
-  combat when the check comes due, it's tried again a second later, up to
-  `DamageMeter.RETRIES` (3) times; the debug log says so.
-- A death whose fight ended over `Assists.RECENT` seconds before its check is
-  too late to judge, and let go: the meter may have moved on, and a missed
-  assist is better than a wrong one.
+- The meter's data is secret in combat, so unclaimed deaths wait, however
+  long it takes, until you've left combat and the game has lifted its combat
+  restriction (`ADDON_RESTRICTION_STATE_CHANGED`). Nothing polls. A death
+  after your fight is checked as soon as it's unclaimed. Up to
+  `DamageMeter.QUEUE_SIZE` (1000) wait; past that the oldest is let go, and
+  the debug log says so.
+- Each death belongs to the fight it happened in or just after, noted as it
+  dies, not when honor settles. Checked within `Assists.RECENT` of that fight's
+  end, it's read with the meter's latest fight too. Checked later, after
+  another fight, it's read from its own fight's session alone, so a later
+  fight can't lend it damage. Only a death whose fight has no session of its
+  own is too late to judge, and let go: a missed assist is better than a wrong
+  one.
 - An assist ear is dated when the player died, not when the meter decided it.
 - Each death is judged against the fight it happened in, and so is each kill's
   grade (`DamageMeter.SessionOf`). A fight's meter session is the one the meter

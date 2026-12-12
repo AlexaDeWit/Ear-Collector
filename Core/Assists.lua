@@ -191,15 +191,18 @@ end
 
 --- Unclaimed deaths the damage meter ties to you: you or your group damaged the
 --- player, and they died during the death's own fight or within RECENT after it.
---- A fight over for longer than RECENT is too late to judge: the meter may have
---- moved on, and a missed assist is better than a wrong one.
+--- Read from that fight's own session, a death can be judged however late.
+--- Otherwise a fight over for longer than RECENT is too late to judge: the
+--- meter's latest fight may be a later one, and a missed assist is better than a
+--- wrong one.
 ---@param deaths { guid: string, t: number, kill: EarCollector.Kill, fight: table? }[] unclaimed deaths
 ---@param damaged table<string, any> enemy players on the meter, by GUID
 ---@param fight { start: number, finish: number? }|nil the fight for deaths without one, GetTime()
 ---@param now number GetTime()
+---@param own boolean? `damaged` comes from the deaths' own fight's session alone
 ---@return EarCollector.Kill[] assists
 ---@return { guid: string, reason: string }[] rejected
-function Assists.FromDamage(deaths, damaged, fight, now)
+function Assists.FromDamage(deaths, damaged, fight, now, own)
 	local assists, rejected = {}, {}
 	for _, d in ipairs(deaths) do
 		local reason
@@ -208,7 +211,7 @@ function Assists.FromDamage(deaths, damaged, fight, now)
 			reason = "no fight on record"
 		elseif d.t < f.start - Assists.WINDOW or (f.finish and d.t > f.finish + Assists.RECENT) then
 			reason = "not during or just after your last fight"
-		elseif f.finish and now - f.finish > Assists.RECENT then
+		elseif f.finish and now - f.finish > Assists.RECENT and not own then
 			reason = "too late to judge"
 		elseif damaged[d.guid] == nil then
 			reason = "not on the damage meter"

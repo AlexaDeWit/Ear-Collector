@@ -124,7 +124,8 @@ damaged the victim or earned honor for it.
    line in chat. Afterwards, send your saved files, and say roughly how many
    enemy players died around you and how many ears you got. Lines ending in
    `too many deaths waiting for the meter` or `too late to judge` mean the
-   addon missed kills.
+   addon missed kills. Lines ending in `assist check postponed` are fine: the
+   deaths wait for the fight to end.
 
 ## Your deaths
 
