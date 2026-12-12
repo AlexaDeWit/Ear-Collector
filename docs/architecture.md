@@ -154,7 +154,8 @@ feeling:
 - The strongest reason picks the tale, and a few pairings have their own (an
   edge and a burst, outnumbered and outlevelled, a tanky foe and your healing).
   A grudge settled takes it over, by degree of spite: a slight, a grudge, a
-  vendetta.
+  vendetta. A slight or a grudge settled in a fight you died in is told as a
+  trade, since neither of you came through it.
 - Lines may colour what the ear saved, never invent an event (no fleeing, no
   ambush) or say what anyone thought or felt. A line that says you came through
   it never shows when you died.

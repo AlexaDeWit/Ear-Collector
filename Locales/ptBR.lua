@@ -526,6 +526,11 @@ L.TALE_GRUDGE = {
 	"Me derrubar já tinha virado rotina. Quebrei a rotina.",
 	"Vivia vindo atrás de mim. Isso acabou aqui.",
 }
+L.TALE_TRADED = {
+	"Caí, mas não fui a única baixa. Estamos quites.",
+	"Me custou a vida, mas a dívida foi paga até o último centavo.",
+	"Dessa, nem eu nem quem estava na minha frente escapamos. Empate.",
+}
 -- Settled for now: the grudge stays until you let it go.
 L.TALE_HELD = {
 	"Não tinha esquecido aquela cara.",

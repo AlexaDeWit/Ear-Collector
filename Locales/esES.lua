@@ -529,6 +529,11 @@ L.TALE_GRUDGE = {
 	"Se había acostumbrado a tumbarme. Le quité la costumbre.",
 	"No paraba de buscarme. Hasta aquí llegó.",
 }
+L.TALE_TRADED = {
+	"Caí, pero también cayó. Cuentas saldadas.",
+	"Me costó la vida, pero lo pagó caro.",
+	"Ni yo ni mi rival salimos con vida de esa. Estamos en paz.",
+}
 L.TALE_HELD = {
 	"No se me había olvidado.",
 	"Hay nombres que no se olvidan. El suyo es uno de ellos.",

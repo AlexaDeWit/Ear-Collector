@@ -227,6 +227,24 @@ describe("the kill in your own words", function()
 			end
 		end)
 
+		it("tells a trade when you died in the fight, never that this time went your way", function()
+			local trades = {
+				["I went down, but so did they. The score is settled."] = true,
+				["It cost me my life, but they paid in full."] = true,
+				["Neither of us walked away from that one. Call it even."] = true,
+			}
+			for i = 1, 6 do
+				for debt = 1, 2 do
+					local facts = fought({ taken = 1.2, sideTaken = 1.2, died = true })
+					local text = Tales.Story(ear({ level = 2, debt = debt }, facts, { guid = "Player-1-trade" .. i }))
+					assert.is_true(trades[text], text)
+				end
+			end
+			-- Vengeance's lines never say you came through it, so they stay.
+			local vendetta = Tales.Story(ear({ level = 2, debt = 3 }, fought({ died = true }), { vengeance = 3 }))
+			assert.is_nil(trades[vendetta])
+		end)
+
 		it("tells the same ear the same way every time, and varies between ears", function()
 			local e = ear({ level = 2, debt = 3 }, fought({}), { vengeance = 3 })
 			assert.are.equal(Tales.Story(e), Tales.Story(e))

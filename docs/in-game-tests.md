@@ -148,6 +148,9 @@ This needs "Your deaths" to work.
    Rivals tab with 1 under Lost, and their row shows "Avenge" in orange.
 2. If you kill them now, the pop-up says "Revenge!", and the ear's tooltip says
    "+ Avenged your death". Their row loses the "Avenge" mark.
+   If a group member kills them while you're dead, you get the same ear, and
+   its gold line says you both went down, such as "It cost me my life, but they
+   paid in full."
 3. Die to the same player three times without killing them. Chat says
    `Vengeance owed`. Kill them: the ear is orange (Legendary), the pop-up says
    "Vengeance!" and plays the legendary loot sound, and the ear's tooltip says

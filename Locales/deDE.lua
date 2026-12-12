@@ -553,6 +553,11 @@ L.TALE_GRUDGE = {
 	"Mich umzuhauen war schon zur Gewohnheit geworden. Die hab ich abgestellt.",
 	"Immer wieder ging's gegen mich. Hier war Schluss damit.",
 }
+L.TALE_TRADED = {
+	"Ich bin gefallen, mein Gegenüber aber auch. Damit ist die Sache erledigt.",
+	"Es hat mich das Leben gekostet, aber die Schuld ist beglichen.",
+	"Lebend ist da niemand von uns beiden rausgekommen. Wir sind quitt.",
+}
 L.TALE_HELD = {
 	"Ich hab nichts vergessen.",
 	"Manche Namen vergisst man nicht. Der hier gehört dazu.",
