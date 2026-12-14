@@ -119,15 +119,33 @@ describe("grading an ear from its fight", function()
 		assert.are.equal(2, wow.printed("You collected"))
 	end)
 
-	it("says nothing of a camped repeat in combat", function()
+	it("says a repeat kill in combat once the fight ends, once per player with its count", function()
 		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+		ns.Toast.Active()[1]:Click("RightButton")
 		wow.startCombat()
 		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
-		assert.are.equal(1, ns.db.ears[1].camped)
-		assert.are.equal(0, wow.printed("Camped"))
-		wow.endCombat()
 		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
-		assert.are.equal(1, wow.printed("Camped"))
+		assert.are.equal(2, ns.db.ears[1].camped)
+		assert.are.equal(0, wow.printed("Camped"))
+		assert.are.equal(0, #ns.Toast.Active())
+		endFight()
+		assert.are.equal(1, wow.printed("Camped .*Grimbash.* again %(kill 3%)"))
+		assert.are.equal(1, #ns.Toast.Active())
+		assert.are.equal("Kill 3 · No new ear", ns.Toast.Active()[1].detail:GetText())
+	end)
+
+	it("says a new ear and its repeats in the same fight in that order", function()
+		wow.startCombat()
+		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
+		endFight()
+		local printed = wow.state().printed
+		assert.matches("You collected", printed[#printed - 1])
+		assert.matches("again %(kill 2%)", printed[#printed])
+		assert.are.same({ "Repeat kill", "Ear collected" }, {
+			ns.Toast.Active()[1].label:GetText(),
+			ns.Toast.Active()[2].label:GetText(),
+		})
 	end)
 
 	it("grades a kill out of combat at once, in one chat line", function()

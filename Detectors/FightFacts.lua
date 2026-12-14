@@ -2,7 +2,8 @@
 -- for Core/Appraisal.lua. At the kill it notes how long the fight had run and
 -- the victim's health; the damage meter is read when the fight ends, since it's
 -- secret in combat. An ear taken in combat waits here in silence, then is
--- graded and announced when combat ends. One taken out of combat is graded at once.
+-- graded and announced when combat ends, and so does a repeat kill made in
+-- combat. One taken out of combat is graded at once.
 local _, ns = ...
 
 local Appraisal, Context, DamageMeter, Errors = ns.Appraisal, ns.Context, ns.DamageMeter, ns.Errors
@@ -13,7 +14,7 @@ ns.FightFacts = FightFacts
 
 FightFacts.PENDING = 1000 -- ears waiting for their fight to end, at most
 
-local pending = {} ---@type table[] { ear, kill, fight, secs, health, shown }
+local pending = {} ---@type table[] { ear, kill, fight, secs, health }, or { ear, again } for a repeat kill
 local scheduled = false
 
 local function number(value)
@@ -318,14 +319,15 @@ local function appraise(db, entry)
 end
 
 local function announce(db, entry)
+	local isNew = not entry.again
 	if db.settings.announce then
-		Errors.Call("chat", ns.Chat.Announce, entry.ear, true)
+		Errors.Call("chat", ns.Chat.Announce, entry.ear, isNew)
 	end
 	if ns.Pouch then
 		Errors.Call("pouch refresh", ns.Pouch.Refresh)
 	end
 	if ns.Toast then
-		Errors.Call("toast", ns.Toast.Show, entry.ear)
+		Errors.Call("toast", isNew and ns.Toast.Show or ns.Toast.ShowRepeat, entry.ear)
 	end
 end
 
@@ -349,12 +351,25 @@ local function settle()
 	local entries = pending
 	pending = {}
 	for _, entry in ipairs(entries) do
-		appraise(db, entry)
+		if not entry.again then
+			appraise(db, entry)
+		end
 		announce(db, entry)
 	end
 end
 
 settleWrapped = Errors.Wrap("fight facts", settle)
+
+-- Add `entry` to what waits for the fight to end. Past FightFacts.PENDING the
+-- oldest goes: an ear keeps its ungraded grade, and neither is announced.
+local function wait(db, entry)
+	pending[#pending + 1] = entry
+	if #pending > FightFacts.PENDING then
+		local oldest = table.remove(pending, 1)
+		oldest.ear.pending = nil
+		ns.Trace(db, "APPRAISAL", nil, oldest.ear.guid, "too many ears waiting: graded by the kill alone")
+	end
+end
 
 --- Grade a new ear from its fight: at once out of combat, else when the fight
 --- ends. Runs inside ns.Collect.
@@ -373,13 +388,21 @@ function FightFacts.Hold(db, ear, kill)
 		return false
 	end
 	ear.pending = true
-	pending[#pending + 1] = entry
-	if #pending > FightFacts.PENDING then
-		local oldest = table.remove(pending, 1)
-		oldest.ear.pending = nil -- keeps its ungraded grade
-		ns.Trace(db, "APPRAISAL", nil, oldest.ear.guid, "too many ears waiting: graded by the kill alone")
-	end
+	wait(db, entry)
 	return true
+end
+
+--- Hold a repeat kill made in combat until the fight ends, when it's said once
+--- per ear, with the count by then. Runs inside ns.Collect.
+---@param db table
+---@param ear table the ear it added to
+function FightFacts.HoldRepeat(db, ear)
+	for _, entry in ipairs(pending) do
+		if entry.again and entry.ear == ear then
+			return
+		end
+	end
+	wait(db, { ear = ear, again = true })
 end
 
 local function settleSoon()

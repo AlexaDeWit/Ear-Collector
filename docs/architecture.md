@@ -113,8 +113,8 @@ victims give no honor (`Ears.IsTrivial`).
 kill alone, then hands it to `FightFacts.Hold`. Out of combat the ear is graded
 at once, from your last fight however long ago it ended: a big battle goes on
 after you die. In combat it waits in silence, however long the fight runs, so
-nothing distracts you mid-fight: no chat line, no pop-up. A camped repeat in
-combat goes unsaid too. When combat ends (`PLAYER_REGEN_ENABLED`, then
+nothing distracts you mid-fight: no chat line, no pop-up. A repeat kill in
+combat waits too, once per player. When combat ends (`PLAYER_REGEN_ENABLED`, then
 `DamageMeter.SETTLE`, and every `DamageMeter.RETRY` (2) seconds after while the
 game still reports combat) the meter's views for that fight are read once,
 every waiting ear is graded, and each gets its chat line and pop-up. Up to
@@ -169,7 +169,10 @@ feeling:
 
 **Repeat kills.** Killing the same player again within `campWindow` (10 minutes
 by default) adds to that ear's count and restarts the window, instead of
-dropping a new ear.
+dropping a new ear. It still gets a chat line and a pop-up marked "Repeat kill"
+with the count, so it never looks like a missed kill. In combat they wait for
+the fight to end, like a new ear, and a player rekilled several times in one
+fight gets one of each, with the count by then.
 
 **Assists.** An assist starts with an enemy player's death near you:
 `UNIT_DIED`, or a `PARTY_KILL` by someone outside your group. A player whose
@@ -448,7 +451,8 @@ every API return, and repair of saved data on load.
   One loot sound plays per burst unless a grander one follows, and Poor ears are
   silent. It is the addon's own frames on `UIParent`, not Blizzard's alert
   system, which could spread taint. Animation groups fade it, with no
-  `OnUpdate`. Up to `Toast.MAX` (3) stack. Only new ears get one.
+  `OnUpdate`. Up to `Toast.MAX` (3) stack. A repeat kill shows the ear it added
+  to, greyed, with the kill count and no sound.
 - **The options page** uses the Settings API. Checkboxes bind straight to
   `db.settings`. The repeat-kill slider is a proxy setting (minutes on screen,
   seconds saved) whose getter and setter run in `Errors.Call`, because Blizzard

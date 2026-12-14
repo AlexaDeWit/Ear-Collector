@@ -85,12 +85,21 @@ describe("loot toast", function()
 		assert.are.equal("Legendary · Level 60 Orc Warrior · Assist · Avenged 3 deaths", Toast.Detail(ear))
 	end)
 
-	it("doesn't pop up for a camped repeat kill", function()
+	it("pops up a repeat kill greyed and marked, with its count and no sound", function()
 		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
 		wow.state().now = wow.state().now + 60
 		wow.fireEvent("PARTY_KILL", ME, GRIMBASH)
-		assert.are.equal(1, #Toast.Active())
+		assert.are.equal(2, #Toast.Active())
+		local toast = Toast.Active()[1]
+		assert.are.equal("Repeat kill", toast.label:GetText())
+		assert.matches("Grimbash's Ear", toast.title:GetText())
+		assert.are.equal("Kill 2 · No new ear", toast.detail:GetText())
+		assert.is_true(toast.icon.desaturated)
+		assert.is_false(Toast.Active()[2].icon.desaturated)
 		assert.are.equal(1, #wow.state().sounds)
+		toast:Click("LeftButton") -- opens the pouch on the ear, as any ear's pop-up does
+		assert.is_true(ns.Pouch.IsShown())
+		assert.is_true(ns.EarsTab.Widgets().slots[1].highlightLocked)
 	end)
 
 	it("goes away when it has faded, and reuses its frame next time", function()

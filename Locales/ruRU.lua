@@ -225,6 +225,8 @@ L.TOAST_TOOK_YOUR_EAR = "%s забирает ваше ухо"
 L.TOAST_KILLING_BLOW = "Смертельный удар: %s"
 L.TOAST_YOUR_GROUP = "ваша группа"
 L.TOAST_ASSIST = "Ассист"
+L.TOAST_REPEAT = "Повторное убийство"
+L.TOAST_REPEAT_DETAIL = "%d-е убийство · Нового уха нет"
 L.VENGEANCE_OWED = "|c%sВозмездие:|r следующее ухо легендарное"
 -- "ПКМ", the right mouse button, as the client writes it.
 L.TOAST_HINT_EAR =
