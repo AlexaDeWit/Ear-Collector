@@ -108,7 +108,8 @@ gold line tells it in your own words: "They had the edge on me. They never had
 the time." or "They should have quit while they were ahead."
 
 Killing the same player again within 10 minutes adds to that ear instead of
-dropping a new one. The options set the window.
+dropping a new one, and a pop-up marked "Repeat kill" says so. The options set
+the window.
 
 ### Rivals
 

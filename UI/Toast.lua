@@ -272,21 +272,32 @@ local function present(toast)
 	toast.leave:Play()
 end
 
---- Pop up a newly collected ear, unless pop-ups are off or it's below the
---- grade the options ask for (a Vengeance ear is Legendary, so it always shows).
----@param ear table
----@param label string? replaces the top line, e.g. while the fight is still on
-function Toast.Show(ear, label)
+-- A pop-up for `ear`, framed and named in its grade's colour, or nil when
+-- pop-ups are off or it's below the grade the options ask for (a Vengeance ear
+-- is Legendary, so it always shows).
+local function earToast(ear, grey)
 	local db = ns.db
 	if not db or not db.settings.toast or (ear.quality or 2) < db.settings.toastMinQuality then
-		return
+		return nil
 	end
 	local toast = table.remove(pool) or build()
 	toast.ear, toast.death = ear, nil
 	local quality = ns.Quality(ear.quality)
 	colour(toast, PANEL, { quality.r, quality.g, quality.b })
 	toast.icon:SetTexture(Art.EarTexture(ear.race, ear.guid))
-	toast.icon:SetDesaturated(ear.quality == 0)
+	toast.icon:SetDesaturated(grey or ear.quality == 0)
+	toast.title:SetText(("|c%s%s|r"):format(quality.color, ns.L.EAR_NAME:format(ear.name)))
+	return toast
+end
+
+--- Pop up a newly collected ear.
+---@param ear table
+---@param label string? replaces the top line, e.g. while the fight is still on
+function Toast.Show(ear, label)
+	local toast = earToast(ear)
+	if not toast then
+		return
+	end
 	local revenge = type(ear.fight) == "table" and type(ear.fight.debt) == "number" and ear.fight.debt > 0
 	local held = type(ear.fight) == "table" and ear.fight.held ~= nil
 	local L = ns.L
@@ -298,13 +309,25 @@ function Toast.Show(ear, label)
 			or ear.by == "assist" and L.TOAST_ASSIST_COLLECTED
 			or L.TOAST_EAR_COLLECTED
 	)
-	toast.title:SetText(("|c%s%s|r"):format(quality.color, L.EAR_NAME:format(ear.name)))
 	toast.detail:SetText(Toast.Detail(ear))
 	if toast.detail:GetStringWidth() > toast.detail:GetWidth() then -- a longer language
 		toast.detail:SetText(Toast.Detail(ear, true))
 	end
 	present(toast)
-	playSound(db, ear.quality)
+	playSound(ns.db, ear.quality)
+end
+
+--- Pop up a repeat kill: the ear it added to, greyed and marked as a repeat
+--- with its count. No sound, since no new ear dropped.
+---@param ear table
+function Toast.ShowRepeat(ear)
+	local toast = earToast(ear, true)
+	if not toast then
+		return
+	end
+	toast.label:SetText(ns.L.TOAST_REPEAT)
+	toast.detail:SetText(ns.L.TOAST_REPEAT_DETAIL:format(ear.camped + 1))
+	present(toast)
 end
 
 --- Pop up a death to an enemy player: "Grimbash took your ear", in red.

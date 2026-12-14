@@ -326,6 +326,11 @@ you can target.
    there, and still does after `/reload`. `/ears popup reset` puts it back near
    the top.
 9. `/ears sound off` mutes it, and `/ears popup off` stops it.
+10. Kill the same enemy player again within 10 minutes. A pop-up shows their
+    ear greyed out, says "Repeat kill" at the top and "Kill 2 · No new ear"
+    under the name, and plays no sound. Chat says `Camped <name> again (kill
+    2). No new ear.` In a fight, both wait until the fight ends, and killing
+    them a third time before then shows one pop-up saying "Kill 3".
 
 ## Escape
 
