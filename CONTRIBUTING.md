@@ -250,7 +250,8 @@ where an issue completes.
 - **Keep workflows injection-free**. Never interpolate untrusted
   `${{ github.event.* }}` or `${{ github.head_ref }}` into `run:` blocks. Pass
   them through `env:`.
-- **Keep secrets in the `release` environment**, never at the repository level.
+- **Keep secrets in an environment**, never at the repository level: `release` for
+  publishing, `claude-review` for the review workflow's Claude token.
   Pass a secret only to the step that needs it, never to a whole job or a
   called workflow. Never use `pull_request_target`.
 
